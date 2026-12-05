@@ -30,7 +30,10 @@
   .cta li { margin: 4px 0; }
   .cta .soon { color: var(--dim); font-size: .85rem; }
   figure.hl { margin: 26px 0 0; text-align: center; }
-  figure.hl img { max-width: 100%; max-height: 520px; border-radius: 8px; border: 1px solid var(--line);
+  /* Rule (Steve 2026-12-05): the first screen never needs scrolling or zooming; the image fits what is left of the window. */
+  main { padding-top: 24px; }
+  figure.hl { margin-top: 18px; }
+  figure.hl img { max-width: 100%; max-height: calc(100vh - 380px); min-height: 160px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line);
                   opacity: 1; transition: opacity .8s; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
   figure.hl img.fade { opacity: 0; }
   figure.hl figcaption { color: var(--dim); font-size: .85rem; margin-top: 6px; }
@@ -39,6 +42,7 @@
 <body>
 <div id="backdrop"></div>
 <main>
+  <p style="margin:0 0 10px;font-size:.9rem"><a href="../">&larr; Frenchy Jamography</a></p>
   <h1>Zeta Cauliflower</h1>
   <p class="tag">Jamestown, New York &middot; about 1987 to 2000</p>
 
