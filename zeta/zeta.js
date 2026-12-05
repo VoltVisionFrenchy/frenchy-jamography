@@ -12,8 +12,8 @@
     ["img/tape-zeta-studio.jpg", "Tape: Zeta Studio"]
   ];
   let i = Math.floor(Math.random() * IMGS.length);
-  const img = document.getElementById("hl"), cap = document.getElementById("hlcap"), bd = document.getElementById("backdrop");
-  function show(){ const [src, text] = IMGS[i]; if (img) { img.src = base + src; cap.textContent = text; }
+  const img = document.getElementById("hl"), bd = document.getElementById("backdrop");
+  function show(){ const [src, text] = IMGS[i]; if (img) { img.src = base + src; img.alt = text; }
                    if (bd) bd.style.backgroundImage = `url('${base + src}')`; }
   show();
   setInterval(()=>{ if (img) img.classList.add("fade");
