@@ -237,8 +237,8 @@
    "songs": [
     {
      "title": "Contender (2nd half)",
-     "start": 20,
-     "confirmed": false
+     "start": 0,
+     "confirmed": true
     },
     {
      "title": "New song",

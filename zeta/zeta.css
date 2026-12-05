@@ -33,7 +33,10 @@ main.hero figcaption { color: var(--dim); font-size: .85rem; margin-top: 4px; }
 .show { background: var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0; }
 .show audio { width: 100%; margin-top: 6px; height: 36px; }
 .songs { font-size: .9rem; margin-top: 4px; }
-.est { color: var(--dim); font-size: .8rem; margin-left: 3px; }
+/* song times as pills, apart from the song name; dashed = estimate (~), solid = confirmed (Steve 2026-12-05) */
+.est { display:inline-block; color: var(--dim); font-size: .72rem; margin: 0 2px 0 5px; padding: 0 7px; border: 1px dashed #555;
+       border-radius: 999px; font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.est.ok { color: var(--text); border: 1px solid var(--accent); background: #c9b6ff1a; }
 /* songs */
 .song { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .song .st { font-weight: 600; margin-right: 8px; }
