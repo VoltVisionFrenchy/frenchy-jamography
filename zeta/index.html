@@ -3,111 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Not for search engines until the band decides how to publish (vov1607-frenchy-zeta-cauliflower issue 9). -->
+<!-- Hidden from search engines until the band decides how to publish (vov1607-frenchy-zeta-cauliflower issue 9). -->
 <meta name="robots" content="noindex, nofollow">
 <title>Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<style>
-  :root { --bg:#0f0f0f; --card:#1a1a1a; --line:#2a2a2a; --text:#eaeaea; --dim:#9a9a9a; --accent:#c9b6ff; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height:1.6; }
-  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
-  h1 { font-size: 2.6rem; margin: 0; letter-spacing: 1px; }
-  .tag { color: var(--dim); margin: 4px 0 28px; }
-  h2 { font-size: 1.15rem; color: var(--accent); margin: 34px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--dim); font-weight: 600; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
-  .dim { color: var(--dim); }
-  ul { padding-left: 20px; }
-  footer { margin-top: 48px; color: var(--dim); font-size: .85rem; }
-  a { color: var(--accent); }
-  /* rotating backdrop + highlight (2026-12-05) */
-  #backdrop { position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center;
-              filter: blur(14px) brightness(.22); transform: scale(1.1); transition: background-image 1s; }
-  .cta ul { margin: 6px 0 0; }
-  .cta li { margin: 4px 0; }
-  .cta .soon { color: var(--dim); font-size: .85rem; }
-  figure.hl { margin: 26px 0 0; text-align: center; }
-  /* Rule (Steve 2026-12-05): the first screen never needs scrolling or zooming; the image fits what is left of the window. */
-  main { padding-top: 24px; }
-  figure.hl { margin-top: 18px; }
-  figure.hl img { max-width: 100%; max-height: calc(100vh - 380px); min-height: 160px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line);
-                  opacity: 1; transition: opacity .8s; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
-  figure.hl img.fade { opacity: 0; }
-  figure.hl figcaption { color: var(--dim); font-size: .85rem; margin-top: 6px; }
-</style>
+<link rel="stylesheet" href="zeta.css">
 </head>
 <body>
 <div id="backdrop"></div>
-<main>
-  <p style="margin:0 0 10px;font-size:.9rem"><a href="../">&larr; Frenchy Jamography</a></p>
+<!-- One screen, never scrolls (Steve 2026-12-05). Detail lives on the Shows and Songs pages. -->
+<main class="hero">
+  <nav class="top"><a href="../">&larr; Frenchy Jamography</a><span>
+    <a href="shows/">Shows</a><a href="songs/">Songs</a><a href="join/">Tape Tree</a><a href="upload/">Share</a></span></nav>
   <h1>Zeta Cauliflower</h1>
-  <p class="tag">Jamestown, New York &middot; about 1987 to 2000</p>
+  <p class="tag">Jamestown, New York &middot; about 1987 to 2000 &middot; <a href="shows/">listen to the live shows</a></p>
 
-  <div class="card cta">
-    <strong>Call to Action:</strong>
+  <div class="card">
+    <strong>Join the Tape Tree</strong>
     <ul>
-      <li><a id="join" href="join/">Click here to join the insiders club.</a></li>
-      <li>Zeta's live recordings, the <em>Big Blue Ball</em> CD, posters and stories are being gathered, transferred and catalogued.</li>
-      <li><a id="upload" href="upload/">Click here to upload media from your collection</a> (you will get credit).</li>
+      <li><a href="join/">Get on the list</a> for first dibs on rescued shows.</li>
+      <li>Got Zeta tapes, flyers or photos? <a href="upload/">Add them to the rescue</a> and get credit.</li>
     </ul>
   </div>
 
-  <figure class="hl"><img id="hl" alt="Zeta Cauliflower archive"><figcaption id="hlcap"></figcaption></figure>
-
-  <h2>Shows transferred so far (from the 2020 tape project)</h2>
-  <table>
-    <tr><th>Date</th><th>Where</th><th>Notes</th></tr>
-    <tr><td>1997-05-02</td><td>WNY Music Fest, Buffalo NY</td><td>bus trip; short set, good sound</td></tr>
-    <tr><td>1997-05-03</td><td>Emanon Fest, Rochester NY</td><td>bus trip; rough recording</td></tr>
-    <tr><td>1998-02-14</td><td>10pin, Jamestown</td><td>with DJ Bloomquist</td></tr>
-    <tr><td>1998-03-22</td><td>Cornerstone Lounge, Warren PA</td><td></td></tr>
-    <tr><td>1998-05-30</td><td>Shawbucks</td><td>tape 2 of 2</td></tr>
-    <tr><td>1998-07-04</td><td>Blue Heron Dance Tent</td><td>plus a fill show, 1998-07-11 Mineral Well, Warren PA</td></tr>
-    <tr><td>1998-10-03</td><td>Frewsburg Firemans Hall</td><td></td></tr>
-    <tr><td>1998-10-30</td><td>Goodbar / Beggars Banquet</td><td></td></tr>
-    <tr><td>1998-12-31</td><td>Big Blue Ball 2, Jamestown NY</td><td>New Year's Eve</td></tr>
-    <tr><td>199?</td><td>Live in Ohio</td><td>date to be found</td></tr>
-    <tr><td>?</td><td>Studio rough mix</td><td>Yo Town, Duckbutter</td></tr>
-  </table>
-
-  <h2>Songs that keep coming up</h2>
-  <p>Some Strange Punishment &middot; Smokin Ozone &middot; Prez &middot; She Was Excited &middot; Uprise &middot;
-     Contender &middot; Watch Me Stand &middot; Over the Outside &middot; You Want To &middot; Buick &middot; Dream &middot;
-     Bee &middot; Hang 10 Rob &middot; Simplethink</p>
-
-  <h2>Coming next</h2>
-  <ul>
-    <li><em>Big Blue Ball</em> CD, ripped losslessly</li>
-    <li>The rest of the cassette box, transferred and catalogued</li>
-    <li>A shortlist of songs to remaster</li>
-    <li>How and where the music will be shared</li>
-  </ul>
-
-  <footer>
-    Part of <a href="../">Frenchy Jamography</a>, the catalog of the bands Steve French has played in.
-  </footer>
+  <figure><img id="hl" alt="Zeta Cauliflower archive"><figcaption id="hlcap"></figcaption></figure>
 </main>
-<script>
-// Rotating highlight + blurred backdrop: random start, a new image every 7 seconds.
-const IMGS = [
-  ["img/niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
-  ["img/schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
-  ["img/poster-blue-heron-1998.jpg", "1998 Great Blue Heron Music Festival poster"],
-  ["img/poster-blue-heron-2000.jpg", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
-  ["img/tape-1997-05-02-wny-musicfest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
-  ["img/tape-1998-10-03-frewsburg.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
-  ["img/tape-1998-10-30-beggars-banquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
-  ["img/tape-zeta-studio.jpg", "Tape: Zeta Studio"]
-];
-let i = Math.floor(Math.random() * IMGS.length);
-const img = document.getElementById("hl"), cap = document.getElementById("hlcap"), bd = document.getElementById("backdrop");
-function show(){ const [src, text] = IMGS[i]; img.src = src; cap.textContent = text; bd.style.backgroundImage = `url('${src}')`; }
-show();
-setInterval(()=>{ img.classList.add("fade"); setTimeout(()=>{ i = (i + 1) % IMGS.length; show(); img.classList.remove("fade"); }, 800); }, 7000);
-</script>
-</main>
+<script src="zeta.js"></script>
 </body>
 </html>

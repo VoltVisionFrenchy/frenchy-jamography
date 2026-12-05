@@ -1,0 +1,295 @@
+{
+ "_note": "start times in seconds; confirmed=false means an estimate (Steve fine-tunes later)",
+ "shows": [
+  {
+   "date": "1997-05-02",
+   "where": "WNY Music Fest, Buffalo NY",
+   "note": "bus trip; short set, good sound",
+   "file": "1997-05-02_ZetaCauliflower_BusTrip_WNYmusicFest_BuffaloNY.mp3",
+   "duration": 2393,
+   "songs": []
+  },
+  {
+   "date": "1997-05-03",
+   "where": "Emanon Fest, Rochester NY",
+   "note": "bus trip; rough recording",
+   "file": "1997-05-03_ZetaCauliflower_BusTrip_EmanonFest_RochesterNY.mp3",
+   "duration": 2055,
+   "songs": [
+    {
+     "title": "You Want To",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "Watch Me Stand",
+     "start": 523,
+     "confirmed": false
+    },
+    {
+     "title": "Softball",
+     "start": 1027,
+     "confirmed": false
+    },
+    {
+     "title": "Over the Outside",
+     "start": 1531,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "1998-02-14",
+   "where": "10pin, Jamestown (set 2, side A)",
+   "note": "with DJ Bloomquist",
+   "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideA.mp3",
+   "duration": 2643,
+   "songs": [
+    {
+     "title": "Watch Me Stand",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "Plasma Jam",
+     "start": 887,
+     "confirmed": false
+    },
+    {
+     "title": "Over the Outside",
+     "start": 1755,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "1998-02-14",
+   "where": "10pin, Jamestown (set 2, side B)",
+   "note": "Humility jam",
+   "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideB.mp3",
+   "duration": 1510,
+   "songs": []
+  },
+  {
+   "date": "1998-03-22",
+   "where": "Cornerstone Lounge, Warren PA (side A)",
+   "note": "",
+   "file": "1998-03-22_ZetaCauliflower_CornerstoneLoungeWarrenPA_sideA.mp3",
+   "duration": 1778,
+   "songs": [
+    {
+     "title": "Simplethink",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "Bee",
+     "start": 367,
+     "confirmed": false
+    },
+    {
+     "title": "Buzz",
+     "start": 715,
+     "confirmed": false
+    },
+    {
+     "title": "Electric Avenue",
+     "start": 1063,
+     "confirmed": false
+    },
+    {
+     "title": "Prez",
+     "start": 1411,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "1998-03-22",
+   "where": "Cornerstone Lounge, Warren PA (side B)",
+   "note": "Smokin Ozone: quintessential Zeta",
+   "file": "1998-03-22_ZetaCauliflower_CornerstoneLoungeWarrenPA_sideB.mp3",
+   "duration": 1750,
+   "songs": [
+    {
+     "title": "Uprise",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "Superstition",
+     "start": 362,
+     "confirmed": false
+    },
+    {
+     "title": "Smokin Ozone",
+     "start": 1050,
+     "confirmed": false
+    },
+    {
+     "title": "Buick",
+     "start": 1046,
+     "confirmed": false
+    },
+    {
+     "title": "You Want To",
+     "start": 1388,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "1998-05-30",
+   "where": "Shawbucks (tape 2 of 2)",
+   "note": "end of a long night",
+   "file": "1998-05-30_ZetaCauliflower_Shawbucks_Tape2of2.mp3",
+   "duration": 1431,
+   "songs": []
+  },
+  {
+   "date": "1998-07-04",
+   "where": "Blue Heron Dance Tent",
+   "note": "",
+   "file": "1998-07-04_ZetaCauliflower_BlueHeronDanceTent_Side3of3.mp3",
+   "duration": 509,
+   "songs": []
+  },
+  {
+   "date": "1998-07-11",
+   "where": "Mineral Well, Warren PA",
+   "note": "fill show on the Blue Heron tape",
+   "file": "1998-07-11_ZetaCauliflower_MineralWell_WarrenPA_TapeFill_1998GBH_Side3of3.mp3",
+   "duration": 1353,
+   "songs": []
+  },
+  {
+   "date": "1998-10-03",
+   "where": "Frewsburg Fire Hall (side 3 of 4)",
+   "note": "",
+   "file": "1998-10-03_ZetaCauliflower_FrewsburgFireHall_Side3of4.mp3",
+   "duration": 2726,
+   "songs": []
+  },
+  {
+   "date": "1998-10-03",
+   "where": "Frewsburg Fire Hall (side 4 of 4)",
+   "note": "",
+   "file": "1998-10-03_ZetaCauliflower_FrewsburgFireHall_Side4of4.mp3",
+   "duration": 2733,
+   "songs": []
+  },
+  {
+   "date": "1998-10-30",
+   "where": "Goodbar / Beggars Banquet (side A)",
+   "note": "",
+   "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideA.mp3",
+   "duration": 2516,
+   "songs": []
+  },
+  {
+   "date": "1998-10-30",
+   "where": "Goodbar / Beggars Banquet (side B)",
+   "note": "",
+   "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideB.mp3",
+   "duration": 1160,
+   "songs": []
+  },
+  {
+   "date": "1998-12-31",
+   "where": "Big Blue Ball 2, Jamestown NY (side A)",
+   "note": "New Year's Eve",
+   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
+   "duration": 2792,
+   "songs": [
+    {
+     "title": "Hang 10 Rob",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "Bee",
+     "start": 570,
+     "confirmed": false
+    },
+    {
+     "title": "Watch Me Stand",
+     "start": 1120,
+     "confirmed": false
+    },
+    {
+     "title": "Dream",
+     "start": 1671,
+     "confirmed": false
+    },
+    {
+     "title": "Contender",
+     "start": 2221,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "1998-12-31",
+   "where": "Big Blue Ball 2, Jamestown NY (side B)",
+   "note": "New Year's Eve",
+   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideB.mp3",
+   "duration": 2784,
+   "songs": [
+    {
+     "title": "Contender (2nd half)",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "New song",
+     "start": 477,
+     "confirmed": false
+    },
+    {
+     "title": "She Was Excited",
+     "start": 934,
+     "confirmed": false
+    },
+    {
+     "title": "Kiss (Prince cover)",
+     "start": 1392,
+     "confirmed": false
+    },
+    {
+     "title": "Over the Outside",
+     "start": 1849,
+     "confirmed": false
+    },
+    {
+     "title": "You Want To",
+     "start": 2307,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "date": "?",
+   "where": "Studio rough mix",
+   "note": "Yo Town, I Went Back to Yesterday, Duckbutter",
+   "file": "ZetaStudio_Whim_Unmixed3songs.mp3",
+   "duration": 909,
+   "songs": [
+    {
+     "title": "Yo Town",
+     "start": 20,
+     "confirmed": false
+    },
+    {
+     "title": "I Went Back to Yesterday",
+     "start": 309,
+     "confirmed": false
+    },
+    {
+     "title": "Duckbutter",
+     "start": 599,
+     "confirmed": false
+    }
+   ]
+  }
+ ]
+}
