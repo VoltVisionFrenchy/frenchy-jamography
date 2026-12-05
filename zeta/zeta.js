@@ -19,16 +19,36 @@
   setInterval(()=>{ if (img) img.classList.add("fade");
     setTimeout(()=>{ i = (i + 1) % IMGS.length; show(); if (img) img.classList.remove("fade"); }, img ? 800 : 0); }, 7000);
 
-  // Shows: a song link jumps that show's player to the song's (estimated) start.
-  document.querySelectorAll("a.seek").forEach(a => a.addEventListener("click", e => {
-    e.preventDefault();
-    const p = document.querySelector(`audio[data-file="${a.dataset.file}"]`);
-    document.querySelectorAll("audio").forEach(x => { if (x !== p) x.pause(); });
-    const go = () => { p.currentTime = +a.dataset.t; p.play(); };
-    if (p.readyState >= 1) go(); else { p.preload = "metadata"; p.addEventListener("loadedmetadata", go, {once:true}); p.load(); }
-  }));
-  document.querySelectorAll("audio[data-file]").forEach(p => p.addEventListener("play", () =>
-    document.querySelectorAll("audio").forEach(x => { if (x !== p) x.pause(); })));
+  // Shows: one shared player in a bar at the bottom (Steve 2026-12-05: one thing plays at a time, so one
+  // timeline). A show's play button starts it; a song link jumps the player to the song's start.
+  const player = document.getElementById("player");
+  if (player) {
+    const np = document.getElementById("np");
+    const sync = () => document.querySelectorAll(".show").forEach(s => {
+      const on = s.dataset.file === player.dataset.file;
+      s.classList.toggle("on", on);
+      s.querySelector("button.play").innerHTML = on && !player.paused ? "&#10074;&#10074;" : "&#9654;";
+    });
+    const playFrom = (file, t, label) => {
+      document.body.classList.add("playing"); np.textContent = label;
+      const go = () => { player.currentTime = t; player.play(); };
+      if (player.dataset.file !== file) {
+        player.dataset.file = file; player.src = base + "audio/" + file;
+        player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
+      } else go();
+    };
+    document.querySelectorAll("button.play").forEach(b => b.addEventListener("click", () => {
+      const show = b.closest(".show");
+      if (player.dataset.file === show.dataset.file) { player.paused ? player.play() : player.pause(); }
+      else playFrom(show.dataset.file, 0, show.dataset.label);
+    }));
+    document.querySelectorAll("a.seek").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      const show = a.closest(".show");
+      playFrom(show.dataset.file, +a.dataset.t, show.dataset.label + " · " + a.textContent);
+    }));
+    player.addEventListener("play", sync); player.addEventListener("pause", sync);
+  }
 
   // Songs: hover (or tap) a date to hear 30 seconds from the song's start.
   const pv = document.getElementById("preview");
