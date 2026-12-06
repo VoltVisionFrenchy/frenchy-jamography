@@ -30,11 +30,15 @@ fetch("../songs.json").then(r => r.json()).then(d => {
   const isMoment = t => /^\s*(banter|joke|note|moment|flub)\s*:/i.test(t);
   const sh = d.shows, all = sh.flatMap(s => s.songs), songs = all.filter(s => !isMoment(s.title)), moments = all.length - songs.length, secs = sh.reduce((a, s) => a + s.duration, 0);
   const ok = songs.filter(s => s.confirmed).length, gold = songs.filter(s => s.gold).length;
+  const heard = songs.filter(s => s.listened).length, cred = songs.filter(s => s.credits).length;
+  const rated = sh.filter(s => s.sound != null), snd = rated.length ? (rated.reduce((a, s) => a + s.sound, 0) / rated.length).toFixed(1) : null;
   const titles = new Set(songs.map(s => s.title)).size;
   document.getElementById("stats").innerHTML =
     `<strong>${sh.length}</strong> tape sides rescued (${Math.floor(secs / 3600)} h ${Math.round(secs % 3600 / 60)} min) &middot; ` +
-    `<strong>${titles}</strong> songs found &middot; <strong>${ok}</strong> of ${songs.length} start times checked` +
+    `<strong>${titles}</strong> songs found` +
     (gold ? ` &middot; <strong>${gold}</strong> gold` : "") + (moments ? ` &middot; <strong>${moments}</strong> moments` : "") +
+    `<br>&#9201; <strong>${ok}</strong>/${songs.length} times checked &middot; &#128066; <strong>${heard}</strong> listened &middot; &#9733; <strong>${gold}</strong> gold &middot; &#9997; <strong>${cred}</strong> credited` +
+    (snd ? ` &middot; &#127898; ${rated.length} tapes rated, average ${snd}/10` : "") +
     `<div style="margin-top:8px;height:8px;background:#333;border-radius:4px"><div style="height:8px;border-radius:4px;background:var(--accent);width:${Math.round(100 * ok / songs.length)}%"></div></div>`;
 });
 </script>
