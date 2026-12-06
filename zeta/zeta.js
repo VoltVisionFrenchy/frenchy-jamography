@@ -14,6 +14,13 @@
       return `<a class="g${on ? " on" : ""}" href="${base}${h}"><b>${g}</b><small>${w}</small></a>`;
     }).join("");
   }
+  // Opened straight from disk (file://), a folder link shows a file listing instead of the page (Steve
+  // 2026-12-05), so point relative folder links at their index.html. The website itself does not need this.
+  if (location.protocol === "file:")
+    document.querySelectorAll("a[href]").forEach(a => {
+      const h = a.getAttribute("href");
+      if (!/^[a-z]+:|^#/i.test(h) && (h === "" || h.endsWith("/"))) a.setAttribute("href", h + "index.html");
+    });
   const IMGS = [
     ["img/niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
     ["img/schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
