@@ -19,6 +19,45 @@
   setInterval(()=>{ if (img) img.classList.add("fade");
     setTimeout(()=>{ i = (i + 1) % IMGS.length; show(); if (img) img.classList.remove("fade"); }, img ? 800 : 0); }, 7000);
 
+  // Home: the rosette from the A of the old ZETA sticker (vov1607 GL#15). One Spirograph line: a wheel of
+  // w = 8 teeth rolling inside a ring of n = 13 (13 loops, the first pointing down), hole 0.49 of the outer
+  // size. It rests as on the sticker, then now and then breathes and swirls with motion trails, and comes
+  // back to rest exactly (every motion term is multiplied by m, which eases 0 -> 0.94 -> 0).
+  const ro = document.getElementById("rosette");
+  if (ro) {
+    const g = ro.getContext("2d"), N = 13, W = 8, HOLE = 0.49, LAPS = 8, K = (N - W) / W;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CYCLE = 30, REST = 9, RAMP = 3;   // seconds: rest, ramp up, swirl, ramp down
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : (1 - Math.cos(Math.PI * x)) / 2;
+    const t0 = performance.now();
+    const draw = now => {
+      const t = (now - t0) / 1000, c = t % CYCLE;
+      const m = still ? 0 : 0.94 * (c < REST ? 0 : c < REST + RAMP ? ease((c - REST) / RAMP)
+                                   : c < CYCLE - RAMP ? 1 : ease((CYCLE - c) / RAMP));
+      const size = ro.width, cx = size / 2, cy = size / 2, outer = 0.46 * size;
+      const hole = HOLE + 0.2 * m * Math.sin(t * 1.1), inner = hole * outer;
+      const cc = (outer + inner) / 2, dd = (outer - inner) / 2;
+      const phi = 2.5 * m * Math.sin(t * 0.45);           // swirl: shifts the loops, the line stays closed
+      const rot = Math.PI / 2 + 0.8 * m * Math.sin(t * 0.3);
+      if (m > 0.01) {                                      // motion trails: fade what was drawn before
+        g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,0.12)";
+        g.fillRect(0, 0, size, size); g.globalCompositeOperation = "source-over";
+      } else g.clearRect(0, 0, size, size);
+      g.strokeStyle = "#e8e2cf"; g.lineWidth = size / 110; g.lineJoin = "round";
+      g.beginPath();
+      const steps = 360 * LAPS;
+      for (let i = 0; i <= steps; i++) {
+        const a = 2 * Math.PI * LAPS * i / steps;
+        const x = cc * Math.cos(a) + dd * Math.cos(K * a + phi), y = cc * Math.sin(a) - dd * Math.sin(K * a + phi);
+        const X = cx + x * Math.cos(rot) - y * Math.sin(rot), Y = cy + x * Math.sin(rot) + y * Math.cos(rot);
+        i ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.closePath(); g.stroke();
+      if (!still) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+
   // Shows: one shared player in a bar at the bottom (Steve 2026-12-05: one thing plays at a time, so one
   // timeline). A show's play button starts it; a song link jumps the player to the song's start.
   const player = document.getElementById("player");
