@@ -163,7 +163,9 @@ details.show[open]::after { content: ""; display: block; clear: both; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 main.hero .logo { position: relative; width: min(100%, 860px, 150vh); margin: auto auto 0; }
 main.hero .logo img { width: 100%; display: block; }
-main.hero .logo #rosette { position: absolute; left: 77.8%; top: 42.4%; width: 10.08%; height: auto; aspect-ratio: 1; }
+/* the live rosette sits where the spirograph is in the ORIGINAL logo (viewBox 785 x 210, centre 646.5, 167.16, radius 40;
+   canvas 87 units so the drawn edge (0.46 of the canvas) meets radius 40) (Steve 2026-12-06) */
+main.hero .logo #rosette { position: absolute; left: 76.82%; top: 58.89%; width: 11.08%; height: auto; aspect-ratio: 1; }
 main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .5px; }
 
 /* Tapes: by show / by song / highlights switch (Steve 2026-12-05) */

@@ -112,7 +112,7 @@
       if (p.m < 0.001 && restDrawn) return;                // at rest: the picture is already there
       const size = ro.width;
       g.clearRect(0, 0, size, size);
-      g.strokeStyle = "#e8e2cf"; g.lineWidth = Math.max(1, size / 110); g.lineJoin = "round";
+      g.strokeStyle = "#ffffff"; g.lineWidth = Math.max(1, size / 110);   // white, like the original logo (2026-12-06) g.lineJoin = "round";
       if (p.m > 0.01) for (let k = 5; k >= 1; k--) line(shape(t - k * 0.05), size, 0.12 * p.m * (6 - k) / 5);   // trails
       line(p, size, 1); g.globalAlpha = 1;
       restDrawn = p.m < 0.001;
