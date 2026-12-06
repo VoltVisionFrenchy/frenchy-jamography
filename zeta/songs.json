@@ -117,68 +117,69 @@
      "confirmed": true
     },
     {
-     "title": "Banter: zeppelin thing",
-     "start": 94,
-     "confirmed": true
+     "title": "Zeppelin Interlude",
+     "start": 0,
+     "confirmed": true,
+     "listened": true,
+     "credits": "with DJ Drama and Laczi on drums"
     },
     {
      "title": "She Was Excited",
-     "start": 254,
-     "confirmed": false,
-     "suggest": true
+     "start": 246,
+     "confirmed": true,
+     "listened": true,
+     "suggest": true,
+     "credits": "with DJ Drama"
     },
     {
-     "title": "Prez",
-     "start": 658,
-     "confirmed": false,
-     "suggest": true
+     "title": "Banter: Shout out to Prez",
+     "start": 628,
+     "confirmed": true
     },
     {
-     "title": "Banter: bloom",
-     "start": 672,
+     "title": "Banter: Shout out to Bloom (Drama)",
+     "start": 667,
      "confirmed": true
     },
     {
      "title": "Watch Me Stand",
-     "start": 696,
-     "confirmed": false
+     "start": 678,
+     "confirmed": true,
+     "listened": true
     },
     {
      "title": "Plasma Jam",
      "start": 1096,
-     "confirmed": false
-    },
-    {
-     "title": "Banter: exit dropbox",
-     "start": 1160,
-     "confirmed": true
+     "confirmed": false,
+     "listened": true
     },
     {
      "title": "Over the Outside",
-     "start": 1186,
-     "confirmed": false
-    },
-    {
-     "title": "Banter: Alien Invasion",
-     "start": 1650,
+     "start": 1183,
      "confirmed": true
     },
     {
-     "title": "Banter: mailing list",
-     "start": 1688,
+     "title": "Banter: Alien Invasion",
+     "start": 1638,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Frenchy forgot the mailing list",
+     "start": 1684,
      "confirmed": true
     },
     {
      "title": "Humility",
-     "start": 1798,
-     "confirmed": false
+     "start": 1789,
+     "confirmed": true
     },
     {
      "title": "Superstition",
      "start": 2282,
      "confirmed": false
     }
-   ]
+   ],
+   "sound": 8
   },
   {
    "date": "1998-02-14",
@@ -427,11 +428,12 @@
      "title": "Contender (2nd half)",
      "start": 0,
      "confirmed": true,
+     "listened": true,
      "suggest": true
     },
     {
-     "title": "Banter: New Fucking Song Announcement",
-     "start": 98,
+     "title": "Banter: Jeff's New Fucking Song Announcement",
+     "start": 85,
      "confirmed": true
     },
     {
