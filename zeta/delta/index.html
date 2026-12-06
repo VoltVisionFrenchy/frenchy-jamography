@@ -12,13 +12,13 @@
 <div id="backdrop"></div>
 <main>
 <nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
-<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Recordings</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&delta; Progress</h1>
 <p class="tag">Delta means change: what has been rescued so far.</p>
 <div class="card" id="stats">Counting...</div>
 <h2 style="font-size:1.1rem;margin-top:18px">Next up</h2>
 <div class="card"><ul>
-<li>Check every song start time (red on Recordings means not checked yet).</li>
+<li>Check every song start time (red on Beta Tapes means not checked yet).</li>
 <li>Rip the Big Blue Ball CD.</li>
 <li>Inventory the cassette box and transfer the rest.</li>
 <li>Pick the highlights with Jeff.</li>
@@ -34,11 +34,11 @@ fetch("../songs.json").then(r => r.json()).then(d => {
   const rated = sh.filter(s => s.sound != null), snd = rated.length ? (rated.reduce((a, s) => a + s.sound, 0) / rated.length).toFixed(1) : null;
   const titles = new Set(songs.map(s => s.title)).size;
   document.getElementById("stats").innerHTML =
-    `<strong>${sh.length}</strong> recordings rescued (${Math.floor(secs / 3600)} h ${Math.round(secs % 3600 / 60)} min) &middot; ` +
+    `<strong>${sh.length}</strong> tape sides rescued (${Math.floor(secs / 3600)} h ${Math.round(secs % 3600 / 60)} min) &middot; ` +
     `<strong>${titles}</strong> songs found` +
     (gold ? ` &middot; <strong>${gold}</strong> gold` : "") + (moments ? ` &middot; <strong>${moments}</strong> moments` : "") +
     `<br>&#9201; <strong>${ok}</strong>/${songs.length} times checked &middot; &#128066; <strong>${heard}</strong> listened &middot; &#9733; <strong>${gold}</strong> gold &middot; &#9997; <strong>${cred}</strong> credited` +
-    (snd ? ` &middot; &#127898; ${rated.length} recordings rated, average ${snd}/10` : "") +
+    (snd ? ` &middot; &#127898; ${rated.length} tapes rated, average ${snd}/10` : "") +
     `<div style="margin-top:8px;height:8px;background:#333;border-radius:4px"><div style="height:8px;border-radius:4px;background:var(--accent);width:${Math.round(100 * ok / songs.length)}%"></div></div>`;
 });
 </script>

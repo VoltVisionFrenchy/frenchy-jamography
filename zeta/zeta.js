@@ -17,7 +17,7 @@
 
   // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
   // The links written in each page are the fallback when scripts are off.
-  const MENU = [["alpha/", "&alpha;", "Story"], ["shows/", "&beta;", "Recordings"], ["join/", "&gamma;", "Fans"],
+  const MENU = [["alpha/", "&alpha;", "Story"], ["shows/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
                 ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["", "&zeta;", "Home"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
