@@ -162,3 +162,4 @@ main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .
 .views a { padding: 3px 14px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; color: var(--text); font-size: .9rem; }
 .views a.on { background: var(--accent); color: #111; font-weight: 600; }
 .views a:hover { background: #c9b6ff33; }
+.views.inline { display: inline-flex; margin: 0 0 0 6px; vertical-align: middle; }

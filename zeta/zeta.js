@@ -33,10 +33,11 @@
   if (h1 && (onShows || onSongs)) {
     const sw = document.createElement("div");
     sw.className = "views";
-    sw.innerHTML = `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; By show</a>` +
-                   `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; By song</a>` +
-                   `<a href="${base}highlights/">&#128293; Highlights</a>`;
-    h1.after(sw);
+    sw.innerHTML = `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; by Show</a>` +
+                   `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; by Song</a>` +
+                   `<a href="${base}highlights/">&#128293; by Highlight</a>`;
+    const slot = document.getElementById("browse");      // "Browse:" line (Steve 2026-12-05)
+    if (slot) { sw.classList.add("inline"); slot.append(" ", sw); } else h1.after(sw);
   }
   // Opened straight from disk (file://), a folder link shows a file listing instead of the page (Steve
   // 2026-12-05), so point relative folder links at their index.html. The website itself does not need this.
