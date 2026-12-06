@@ -1,6 +1,8 @@
 // Zeta Cauliflower pages: rotating archive images, seek links on Shows, 30 s previews on Songs.
 (function(){
-  const base = document.querySelector('link[href$="zeta.css"]').getAttribute("href").replace("zeta.css", "");
+  // base folder from the style link; the link may carry a version tag, zeta.css?v=... (scripts/bump_assets.py)
+  const base = document.querySelector('link[href*="zeta.css"]').getAttribute("href").replace(/zeta\.css.*$/, "");
+  const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -140,7 +142,7 @@
     };
     if (wv) {
       const sc = document.createElement("script");
-      sc.src = base + "wave.js";
+      sc.src = base + "wave.js" + (ver ? "?v=" + ver : "");
       sc.onload = () => { wave = ZetaWave(wv, player); if (player.dataset.file) setWave(); };
       document.head.appendChild(sc);
     }
