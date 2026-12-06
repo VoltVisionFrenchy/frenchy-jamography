@@ -1161,7 +1161,18 @@
    "note": "fill show on the Blue Heron tape",
    "file": "1998-07-11_ZetaCauliflower_MineralWell_WarrenPA_TapeFill_1998GBH_Side3of3.mp3",
    "duration": 1353,
-   "songs": []
+   "songs": [
+    {
+     "title": "Sympathy for the Devil",
+     "start": 0.0,
+     "confirmed": true
+    },
+    {
+     "title": "You Want To",
+     "start": 508.5,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-10-03",
