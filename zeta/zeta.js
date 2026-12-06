@@ -88,11 +88,31 @@
       s.classList.toggle("on", on);
       s.querySelector("button.play").innerHTML = on && !player.paused ? "&#10074;&#10074;" : "&#9654;";
     });
+    // Timeline: the tape's waveform with its songs and moments (wave.js, peaks from zeta/peaks).
+    const wv = document.getElementById("wave");
+    let wave = null;
+    const setWave = () => {
+      const show = document.querySelector(`.show[data-file="${player.dataset.file}"]`);
+      if (!wave || !show) return;
+      wave.load(base + "peaks/" + player.dataset.file.replace(/\.mp3$/, ".json"));
+      wave.marks([...show.querySelectorAll("a.seek")].map(a => {
+        const moment = a.classList.contains("moment"), pill = a.nextElementSibling;
+        return {t: +a.dataset.t, label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
+                kind: moment ? (a.classList.contains("fire") ? "fire" : "moment")
+                             : (pill && pill.classList.contains("ok") ? "song" : "est")};
+      }));
+    };
+    if (wv) {
+      const sc = document.createElement("script");
+      sc.src = base + "wave.js";
+      sc.onload = () => { wave = ZetaWave(wv, player); if (player.dataset.file) setWave(); };
+      document.head.appendChild(sc);
+    }
     const playFrom = (file, t, label) => {
       document.body.classList.add("playing"); np.textContent = label;
       const go = () => { player.currentTime = t; player.play(); };
       if (player.dataset.file !== file) {
-        player.dataset.file = file; player.src = base + "audio/" + file;
+        player.dataset.file = file; player.src = base + "audio/" + file; setWave();
         player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
       } else go();
     };
