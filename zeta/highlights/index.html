@@ -14,6 +14,8 @@
   .clip.on { border-color: #ff8c3a; background: #2e1f12; }
   .clip .f { font-size: 1.3rem; } .clip .in { color: var(--accent); font-size: .9rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
   .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .reels button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  .clip .r { font-size: .75rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 7px; }
   .ctl button { background: #222; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 4px 14px; cursor: pointer; font: inherit; }
   .hlbar { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
   #hlplay { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: #111; cursor: pointer; }
@@ -26,7 +28,9 @@
 <nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&#128293; Highlights</h1>
-<p class="tag">The fire sections from the tapes, one after another. Each clip plays to its marked end (30 s where no end is marked yet).</p>
+<p class="tag">Clips from the tapes, best-rated first. Pick a reel and play it straight through; each clip plays to its marked end (30 s where no end is marked yet).</p>
+<!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Quote = a tease of another tune -->
+<div class="ctl reels"><button data-reel="fire" title="the peaks: the band on fire">&#128293; Fire</button><button data-reel="groove" title="steady grooves, usable as background tracks">&#127754; Groove</button><button data-reel="quote" title="teases and quotes of other tunes">&#127917; Quote</button></div>
 <div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button><span class="dim" id="now"></span></div>
 <!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
 <div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span></div>
@@ -37,30 +41,44 @@
 <script src="../zeta.js?v=5f6468dc"></script>
 <script src="../wave.js?v=2badbb09"></script>
 <script>
-// Highlights reel (Steve 2026-12-05): every "Fire: ..." moment in songs.json, played back to back.
+// Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
+// one reel per type, best-rated first (the average of the band's stars; unrated last), played back to back.
 (function(){
   const au = document.getElementById("hl-player"), reel = document.getElementById("reel"), now = document.getElementById("now");
   const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
+  const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove|quote)!*\s*:/i) || [])[1];
+  const ICON = {fire: "&#128293;", groove: "&#127754;", quote: "&#127917;"}, NAME = {fire: "fire", groove: "groove", quote: "quote"};
   const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
-  const label = t => t.replace(/^\s*\(?\s*fire!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
+  const label = t => t.replace(/^\s*\(?\s*(fire|groove|quote)!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
+  const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  let clips = [], cur = -1, auto = false;
+  let all = [], clips = [], cur = -1, auto = false, reelKind = "fire";
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
-    d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x => {
+    d.shows.forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
-      clips.push({file: s.file, archive: s.archive, start: x.start, len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
-                   text: label(x.title),
-                  song: song ? song.title : "", where: `${s.date} ${s.where}`, show: s});
+      all.push({kind: kindOf(x.title).toLowerCase(), file: s.file, archive: s.archive, start: x.start,
+                len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
+                text: label(x.title), stars: stars(x), song: song ? song.title : "", where: `${s.date} ${s.where}`, show: s});
     }));
-    if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the Recording Markup, press N and start the line with "Fire:".</p>'; return; }
-    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span><span class="in"></span>
+    showReel(new URLSearchParams(location.search).get("reel") || "fire");
+    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
+  });
+  // one reel at a time: its clips, best-rated first (unrated last), then by date
+  function showReel(k){
+    if (!ICON[k]) k = "fire";
+    stop(); reelKind = k;
+    document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", b.dataset.reel === k));
+    clips = all.filter(c => c.kind === k).sort((a, b) => b.stars - a.stars || a.where.localeCompare(b.where) || a.start - b.start);
+    if (!clips.length) { reel.innerHTML = `<p class="dim">No ${NAME[k]} clips marked yet. In Recording Markup: N, pick ${ICON[k]} ${NAME[k]}, type the words; press F where it ends.</p>`; return; }
+    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">${ICON[k]}</span><span class="t"></span><span class="in"></span>
+      ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}
       <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${Math.round(c.len)} s</span></div>`).join("");
     reel.querySelectorAll(".clip .t").forEach((el, i) => el.textContent = clips[i].text);
     reel.querySelectorAll(".clip .in").forEach((el, i) => el.textContent = clips[i].song ? "in " + clips[i].song : "");
-    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
-  });
+  }
+  document.querySelectorAll("[data-reel]").forEach(b => b.onclick = () => showReel(b.dataset.reel));
   const wave = ZetaWave(document.getElementById("wave"), au), mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const isMo2 = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
   document.getElementById("hlplay").onclick = () => { au.paused ? au.play() : au.pause(); };
