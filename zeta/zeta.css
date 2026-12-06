@@ -48,6 +48,10 @@ body.playing main { padding-bottom: 110px; }
 .est { display:inline-block; color: var(--dim); font-size: .72rem; margin: 0 2px 0 5px; padding: 0 7px; border: 1px dashed #555;
        border-radius: 999px; font-variant-numeric: tabular-nums; vertical-align: 1px; }
 .est.ok { color: var(--text); border: 1px solid var(--accent); background: #c9b6ff1a; }
+/* not vetted yet (time still an estimate): red, so the to-do list shows at a glance (Steve 2026-12-05) */
+.est:not(.ok) { color: #ff8a8a; border-color: #ff6b6b; background: #ff6b6b14; }
+.ver:not([title$="start confirmed"]) { color: #ff8a8a; border-color: #ff6b6b; }
+.ver.playing:not([title$="start confirmed"]) { background: #ff6b6b; color: #111; }
 /* songs */
 .song { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .song .st { font-weight: 600; margin-right: 8px; }
