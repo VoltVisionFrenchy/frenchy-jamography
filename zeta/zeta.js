@@ -77,31 +77,47 @@
     const CYCLE = 30, REST = 9, RAMP = 3;   // seconds: rest, ramp up, swirl, ramp down
     const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : (1 - Math.cos(Math.PI * x)) / 2;
     const t0 = performance.now();
-    const draw = now => {
-      const t = (now - t0) / 1000, c = t % CYCLE;
+    // Steve 2026-12-05: the logo "occasionally freezes and pixelates". The old trails faded the canvas a little
+    // each frame, which never quite reaches zero and left a gritty residue; and a 300-px canvas shrunk to about
+    // 90 px made the thin line shimmer. Now: the canvas matches its on-screen size (sharp on any screen), every
+    // frame is cleared, and the trail is the last few shapes redrawn fainter. Drawing stops while the
+    // rosette is at rest or the tab is hidden.
+    const shape = t => {
+      const c = t % CYCLE;
       const m = still ? 0 : 0.94 * (c < REST ? 0 : c < REST + RAMP ? ease((c - REST) / RAMP)
                                    : c < CYCLE - RAMP ? 1 : ease((CYCLE - c) / RAMP));
-      const size = ro.width, cx = size / 2, cy = size / 2, outer = 0.46 * size;
-      const hole = HOLE + 0.2 * m * Math.sin(t * 1.1), inner = hole * outer;
-      const cc = (outer + inner) / 2, dd = (outer - inner) / 2;
-      const phi = 2.5 * m * Math.sin(t * 0.45);           // swirl: shifts the loops, the line stays closed
-      const rot = Math.PI / 2 + 0.8 * m * Math.sin(t * 0.3);
-      if (m > 0.01) {                                      // motion trails: fade what was drawn before
-        g.globalCompositeOperation = "destination-out"; g.fillStyle = "rgba(0,0,0,0.12)";
-        g.fillRect(0, 0, size, size); g.globalCompositeOperation = "source-over";
-      } else g.clearRect(0, 0, size, size);
-      g.strokeStyle = "#e8e2cf"; g.lineWidth = size / 110; g.lineJoin = "round";
-      g.beginPath();
+      return {m, hole: HOLE + 0.2 * m * Math.sin(t * 1.1), phi: 2.5 * m * Math.sin(t * 0.45),   // swirl keeps the line closed
+              rot: Math.PI / 2 + 0.8 * m * Math.sin(t * 0.3)};
+    };
+    const line = (p, size, alpha) => {
+      const cx = size / 2, cy = size / 2, outer = 0.46 * size, inner = p.hole * outer;
+      const cc = (outer + inner) / 2, dd = (outer - inner) / 2, cr = Math.cos(p.rot), sr = Math.sin(p.rot);
+      g.globalAlpha = alpha; g.beginPath();
       const steps = 360 * LAPS;
       for (let i = 0; i <= steps; i++) {
         const a = 2 * Math.PI * LAPS * i / steps;
-        const x = cc * Math.cos(a) + dd * Math.cos(K * a + phi), y = cc * Math.sin(a) - dd * Math.sin(K * a + phi);
-        const X = cx + x * Math.cos(rot) - y * Math.sin(rot), Y = cy + x * Math.sin(rot) + y * Math.cos(rot);
+        const x = cc * Math.cos(a) + dd * Math.cos(K * a + p.phi), y = cc * Math.sin(a) - dd * Math.sin(K * a + p.phi);
+        const X = cx + x * cr - y * sr, Y = cy + x * sr + y * cr;
         i ? g.lineTo(X, Y) : g.moveTo(X, Y);
       }
       g.closePath(); g.stroke();
-      if (!still) requestAnimationFrame(draw);
     };
+    let restDrawn = false;
+    const draw = now => {
+      if (!still) requestAnimationFrame(draw);
+      const t = (now - t0) / 1000, p = shape(t);
+      const want = Math.max(60, Math.round(ro.getBoundingClientRect().width * (window.devicePixelRatio || 1)));
+      const resized = ro.width !== want;
+      if (resized) { ro.width = ro.height = want; restDrawn = false; }
+      if (p.m < 0.001 && restDrawn) return;                // at rest: the picture is already there
+      const size = ro.width;
+      g.clearRect(0, 0, size, size);
+      g.strokeStyle = "#e8e2cf"; g.lineWidth = Math.max(1, size / 110); g.lineJoin = "round";
+      if (p.m > 0.01) for (let k = 5; k >= 1; k--) line(shape(t - k * 0.05), size, 0.12 * p.m * (6 - k) / 5);   // trails
+      line(p, size, 1); g.globalAlpha = 1;
+      restDrawn = p.m < 0.001;
+    };
+    window.addEventListener("resize", () => { restDrawn = false; });
     requestAnimationFrame(draw);
   }
 
