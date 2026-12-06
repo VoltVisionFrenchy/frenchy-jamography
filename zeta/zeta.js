@@ -53,10 +53,10 @@
     ["img/schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
     ["img/poster-blue-heron-1998.jpg", "1998 Great Blue Heron Music Festival poster"],
     ["img/poster-blue-heron-2000.jpg", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
-    ["img/tape-1997-05-02-wny-musicfest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
-    ["img/tape-1998-10-03-frewsburg.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
-    ["img/tape-1998-10-30-beggars-banquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
-    ["img/tape-zeta-studio.jpg", "Tape: Zeta Studio"]
+    ["liner/1997-05-02_BusTrip_WNYmusicFest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
+    ["liner/1998-10-03_FrewsburgFireHall_Tape2of2.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
+    ["liner/1998-10-30_BeggarsBanquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
+    ["liner/ZetaStudio.jpg", "Tape: Zeta Studio"]
   ];
   let i = Math.floor(Math.random() * IMGS.length);
   const img = document.getElementById("hl"), bd = document.getElementById("backdrop");
