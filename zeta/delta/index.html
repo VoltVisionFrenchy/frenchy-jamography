@@ -27,7 +27,7 @@
 <script src="../zeta.js"></script>
 <script>
 fetch("../songs.json").then(r => r.json()).then(d => {
-  const isMoment = t => /^\s*(banter|joke|note|moment|flub)\s*:/i.test(t);
+  const isMoment = t => /^\s*(banter|joke|note|moment|flub|fire)\s*:/i.test(t);
   const sh = d.shows, all = sh.flatMap(s => s.songs), songs = all.filter(s => !isMoment(s.title)), moments = all.length - songs.length, secs = sh.reduce((a, s) => a + s.duration, 0);
   const ok = songs.filter(s => s.confirmed).length, gold = songs.filter(s => s.gold).length;
   const heard = songs.filter(s => s.listened).length, cred = songs.filter(s => s.credits).length;

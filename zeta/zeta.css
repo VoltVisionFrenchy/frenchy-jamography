@@ -102,3 +102,6 @@ nav.top span a.g.on { background: var(--accent); color: #111; }
 .show.done { border-color: #6fcf7f; }
 .snd { font-size: .75rem; padding: 0 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; border: 1px solid; }
 .snd.hi { color: #6fcf7f; border-color: #6fcf7f; } .snd.mid { color: #ffd27a; border-color: #ffd27a; } .snd.lo { color: #ff8a8a; border-color: #ff6b6b; }
+
+/* "Fire:" moments, a hot section of a song (Steve 2026-12-05) */
+.songs a.moment.fire { color: #ffb36b; font-style: normal; font-weight: 600; }
