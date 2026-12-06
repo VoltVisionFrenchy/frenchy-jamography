@@ -171,3 +171,7 @@ main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .
 #nbtime { font-variant-numeric: tabular-nums; color: var(--text); font-size: .9rem; min-width: 7.5em; }
 body.playing main { padding-bottom: 150px; }
 #nowbar { background: #0b0b0b; }
+
+/* taller timeline in the Tapes player bar (Steve 2026-12-05: 2x) */
+#wave { height: 156px; }
+body.playing main { padding-bottom: 230px; }
