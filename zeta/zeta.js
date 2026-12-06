@@ -156,7 +156,8 @@
       const snd = x => +(x.dataset.sound || 0);
       if (sort === "sound") [...shows].sort((a, b) => snd(b) - snd(a)).forEach(x => list.insertBefore(x, list.querySelector("#nowbar")));
       else items.forEach(x => list.insertBefore(x, list.querySelector("#nowbar")));
-      shows.forEach(x => x.style.display = snd(x) >= min ? "" : "none");
+      // min -1 = "unrated": only tapes without a sound score yet
+      shows.forEach(x => x.style.display = (min < 0 ? !x.dataset.sound : snd(x) >= min) ? "" : "none");
       items.filter(x => x.matches(".yr")).forEach(y => {
         let n = y.nextElementSibling, any = false;
         while (n && n.matches("details.show")) { if (n.style.display !== "none") any = true; n = n.nextElementSibling; }
