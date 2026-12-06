@@ -167,6 +167,33 @@
     player.addEventListener("play", sync); player.addEventListener("pause", sync);
   }
 
+  // Liner notes open in a floating viewer: Esc closes, left and right arrows step through that show's scans
+  // (Steve 2026-12-05). Uses the gallery's #lb look.
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a.liner"); if (!a) return;
+    e.preventDefault();
+    const set = [...a.closest(".show").querySelectorAll("a.liner")].map(x => x.getAttribute("href"));
+    let i = set.indexOf(a.getAttribute("href"));
+    let lb = document.getElementById("lb");
+    if (!lb) {
+      lb = document.createElement("div"); lb.id = "lb";
+      lb.innerHTML = '<button class="navb prev" aria-label="previous">&lsaquo;</button><img alt="liner notes"><p></p>' +
+                     '<button class="navb next" aria-label="next">&rsaquo;</button>';
+      document.body.appendChild(lb);
+    }
+    const img = lb.querySelector("img"), cap = lb.querySelector("p");
+    const show = k => { i = (k + set.length) % set.length; img.src = set[i];
+                        cap.textContent = `${a.closest(".show").dataset.label}  (${i + 1} of ${set.length})  Esc to close`; };
+    show(i); lb.classList.add("on");
+    lb.onclick = ev => { if (!ev.target.closest(".navb")) lb.classList.remove("on"); };
+    lb.querySelector(".prev").onclick = () => show(i - 1);
+    lb.querySelector(".next").onclick = () => show(i + 1);
+    document.onkeydown = ev => { if (!lb.classList.contains("on")) return;
+      if (ev.key === "Escape") lb.classList.remove("on");
+      if (ev.key === "ArrowLeft") show(i - 1);
+      if (ev.key === "ArrowRight") show(i + 1); };
+  });
+
   // Tapes: filter by sound quality, sort by date or best sound (Steve 2026-12-05). Unrated tapes count as 0.
   const filt = document.querySelector(".filt");
   if (filt) {
