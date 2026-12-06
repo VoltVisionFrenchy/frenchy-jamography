@@ -19,13 +19,14 @@
        "text": "",
        "at": "2026-12-05"
       }
-     ]
+     ],
+     "gold": true,
+     "listened": true
     },
     {
      "title": "Watch Me Stand",
      "start": 322,
      "confirmed": true,
-     "gold": true,
      "reviews": [
       {
        "by": "frenchy",
@@ -33,18 +34,36 @@
        "text": "",
        "at": "2026-12-05"
       }
-     ]
+     ],
+     "gold": true,
+     "listened": true
     },
     {
      "title": "Fire: PeterGunn-style section",
      "start": 720,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
      "gold": true
     },
     {
      "title": "Banter: Thanks to the Bus Trip",
      "start": 813,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Buick",
@@ -428,8 +447,15 @@
      "title": "Contender (2nd half)",
      "start": 0,
      "confirmed": true,
-     "listened": true,
-     "suggest": true
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Banter: Jeff's New Fucking Song Announcement",
@@ -496,7 +522,8 @@
      "start": 599,
      "confirmed": false
     }
-   ]
+   ],
+   "sound": 3
   }
  ]
 }
