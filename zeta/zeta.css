@@ -139,3 +139,6 @@ details.show button.play { margin-right: 0; }
 /* timeline in the player bar (Steve 2026-12-05) */
 #wave { width: 100%; height: 78px; display: block; cursor: pointer; margin: 2px 0 4px; }
 body.playing main { padding-bottom: 190px; }
+
+/* Gamma Crew: the credit promise as a coloured pill (Steve 2026-12-05) */
+.credit { display: inline-block; background: #ffd27a; color: #111; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: 1px 10px; margin-left: 6px; }
