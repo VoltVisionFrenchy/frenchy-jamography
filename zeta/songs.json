@@ -1403,7 +1403,7 @@
    "songs": [
     {
      "title": "Contender (2nd half)",
-     "start": 0,
+     "start": 0.0,
      "confirmed": true,
      "reviews": [
       {
@@ -1417,44 +1417,44 @@
     },
     {
      "title": "Banter: Jeff's New Fucking Song Announcement",
-     "start": 85,
+     "start": 85.0,
      "confirmed": true
     },
     {
      "title": "New song",
-     "start": 477,
-     "confirmed": false
+     "start": 201.0,
+     "confirmed": true
     },
     {
      "title": "She Was Excited",
-     "start": 538,
-     "confirmed": false,
+     "start": 544.0,
+     "confirmed": true,
      "suggest": true
     },
     {
      "title": "Banter: Frenchy 1999 announcement",
-     "start": 1258,
+     "start": 1258.0,
      "confirmed": true
     },
     {
      "title": "Banter: Jonny Shout out for Love",
-     "start": 1338,
+     "start": 1338.0,
      "confirmed": true
     },
     {
      "title": "Kiss (Prince cover)",
-     "start": 1388,
-     "confirmed": false
+     "start": 1379.0,
+     "confirmed": true
     },
     {
      "title": "Over the Outside",
-     "start": 1636,
-     "confirmed": false
+     "start": 1632.0,
+     "confirmed": true
     },
     {
      "title": "You Want To",
-     "start": 2298,
-     "confirmed": false
+     "start": 2428.0,
+     "confirmed": true
     }
    ]
   },
