@@ -1467,21 +1467,21 @@
    "songs": [
     {
      "title": "Yo Town",
-     "start": 20,
-     "confirmed": false
+     "start": 1.0,
+     "confirmed": true
     },
     {
      "title": "I Went Back to Yesterday",
-     "start": 309,
-     "confirmed": false
+     "start": 306.5,
+     "confirmed": true
     },
     {
      "title": "Duckbutter",
-     "start": 599,
-     "confirmed": false
+     "start": 610.5,
+     "confirmed": true
     }
    ],
-   "sound": 3
+   "sound": 2
   }
  ]
 }
