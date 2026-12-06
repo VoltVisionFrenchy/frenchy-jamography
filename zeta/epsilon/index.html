@@ -15,6 +15,8 @@
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&epsilon; Gallery</h1>
 <p class="tag">Epsilon means a small amount: the little things. Posters, press, tapes. Tap one to see it full size.</p>
+<!-- filters (Steve 2026-12-06): one row of pills, like the Tapes page -->
+<div class="filt" id="gfilt"><button data-cat="" class="on">all</button><button data-cat="poster">posters and flyers</button><button data-cat="photo">photos</button><button data-cat="tape">tapes and CDs</button><button data-cat="press">press</button></div>
 <div class="grid" id="grid"></div>
 <div id="lb"><button class="navb prev" aria-label="previous">&lsaquo;</button><img alt=""><p></p>
 <button class="navb next" aria-label="next">&rsaquo;</button></div>
@@ -23,30 +25,39 @@
 <script>
 (function(){
   const IMGS = [
-    ["photo-band-five.jpg", "The band (from N8)"],
-    ["flyer-end-of-summer-bash-1990.jpg", "Flyer: End of Summer Bash '90, Five Cubic Feet and Zeta Cauliflower, Labor Day weekend, Commons Mall (from N8)"],
-    ["flyer-requiem-for-a-heavyweight-mad-murdocks.jpg", "Flyer: Zeta, Requiem for a Heavyweight, Mad Murdock's (from N8)"],
-    ["poster-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival poster (from Jeff)"],
-    ["cd-1998-07-dream-contender-surfy-rob.jpg", "CD-R: Zeta, July 98: Dream, Contender, Surfy Rob"],
-    ["niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
-    ["schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
-    ["poster-blue-heron-1998.jpg", "1998 Great Blue Heron Music Festival poster"],
-    ["poster-blue-heron-2000.jpg", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
-    ["tape-1997-05-02-wny-musicfest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
-    ["tape-1998-10-03-frewsburg.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
-    ["tape-1998-10-30-beggars-banquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
-    ["tape-zeta-studio.jpg", "Tape: Zeta Studio"]
+    ["photo-band-five.jpg", "photo", "The band (from N8)"],
+    ["flyer-end-of-summer-bash-1990.jpg", "poster", "Flyer: End of Summer Bash '90, Five Cubic Feet and Zeta Cauliflower, Labor Day weekend, Commons Mall (from N8)"],
+    ["flyer-requiem-for-a-heavyweight-mad-murdocks.jpg", "poster", "Flyer: Zeta, Requiem for a Heavyweight, Mad Murdock's (from N8)"],
+    ["poster-blue-heron-1995.jpg", "poster", "1995 Great Blue Heron Music Festival poster (from Jeff)"],
+    ["cd-1998-07-dream-contender-surfy-rob.jpg", "tape", "CD-R: Zeta, July 98: Dream, Contender, Surfy Rob"],
+    ["niteline-magazine.jpg", "press", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
+    ["schedule-blue-heron-1995.jpg", "poster", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
+    ["poster-blue-heron-1998.jpg", "poster", "1998 Great Blue Heron Music Festival poster"],
+    ["poster-blue-heron-2000.jpg", "poster", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
+    ["tape-1997-05-02-wny-musicfest.jpg", "tape", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
+    ["tape-1998-10-03-frewsburg.jpg", "tape", "Tape: 1998-10-03 Frewsburg Fire Hall"],
+    ["tape-1998-10-30-beggars-banquet.jpg", "tape", "Tape: 1998-10-30 Beggars Banquet"],
+    ["tape-zeta-studio.jpg", "tape", "Tape: Zeta Studio"]
   ];
   const grid = document.getElementById("grid"), lb = document.getElementById("lb");
   const big = lb.querySelector("img"), cap = lb.querySelector("p");
-  let cur = 0;
-  const open = i => { cur = (i + IMGS.length) % IMGS.length; big.src = "../img/" + IMGS[cur][0];
-                      cap.textContent = IMGS[cur][1]; lb.classList.add("on"); };
-  IMGS.forEach(([f, t], i) => {
-    const fig = document.createElement("figure");
+  // each picture: [file, category, caption]; the viewer's arrows step through the pictures the filter shows
+  let cur = 0, shown = IMGS.map((_, i) => i);
+  const open = k => { cur = (k + shown.length) % shown.length; const [f, , t] = IMGS[shown[cur]];
+                      big.src = "../img/" + f; cap.textContent = t; lb.classList.add("on"); };
+  const figs = IMGS.map(([f, c, t], i) => {
+    const fig = document.createElement("figure"); fig.dataset.cat = c;
     fig.innerHTML = `<img loading="lazy" src="../img/${f}" alt=""><figcaption></figcaption>`;
     fig.querySelector("img").alt = t; fig.querySelector("figcaption").textContent = t;
-    fig.addEventListener("click", () => open(i)); grid.appendChild(fig);
+    fig.addEventListener("click", () => open(shown.indexOf(i))); grid.appendChild(fig); return fig;
+  });
+  const gf = document.getElementById("gfilt");
+  // the count on each pill, so empty categories are obvious
+  gf.querySelectorAll("button").forEach(b => { const n = IMGS.filter(x => !b.dataset.cat || x[1] === b.dataset.cat).length; b.textContent += ` (${n})`; });
+  gf.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    gf.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    shown = [];
+    figs.forEach((fig, i) => { const on = !b.dataset.cat || IMGS[i][1] === b.dataset.cat; fig.style.display = on ? "" : "none"; if (on) shown.push(i); });
   });
   lb.addEventListener("click", () => lb.classList.remove("on"));
   lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); open(cur - 1); });
