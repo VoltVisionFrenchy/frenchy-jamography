@@ -14,9 +14,9 @@
 <nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&epsilon; Gallery</h1>
-<p class="tag">Epsilon means a small amount: the little things. Posters, press, tapes. Tap one to see it full size.</p>
+<p class="tag">Epsilon means a small amount: the little things. Posters, press, J-cards, CDs. Tap one to see it full size.</p>
 <!-- filters (Steve 2026-12-06): one row of pills, like the Tapes page -->
-<div class="filt" id="gfilt"><button data-cat="" class="on">all</button><button data-cat="poster">posters and flyers</button><button data-cat="photo">photos</button><button data-cat="tape">tapes and CDs</button><button data-cat="press">press</button><button data-cat="sticker">stickers and logos</button></div>
+<div class="filt" id="gfilt"><button data-cat="" class="on">all</button><button data-cat="poster">posters and flyers</button><button data-cat="photo">photos</button><button data-cat="jcard">J-cards</button><button data-cat="tape">tapes and CDs</button><button data-cat="press">press</button><button data-cat="sticker">stickers and logos</button></div>
 <div class="grid" id="grid"></div>
 <div id="lb"><button class="navb prev" aria-label="previous">&lsaquo;</button><img alt=""><p></p>
 <button class="navb next" aria-label="next">&rsaquo;</button></div>
@@ -25,6 +25,17 @@
 <script>
 (function(){
   const IMGS = [
+    ["../liner/1997-05-02_BusTrip_WNYmusicFest.jpg", "jcard", "J-card: 1997-05-02 WNY Music Fest, Buffalo (tape and case)"],
+    ["../liner/1997-05-02_BusTrip_WNYmusicFest_BuffaloNY_TapeSideA.jpg", "jcard", "J-card: 1997-05-02 WNY Music Fest, Buffalo (side A)"],
+    ["../liner/1997-05-03_BusTrip_EmanonFest_RochesterNY_TapeSideB.jpg", "jcard", "J-card: 1997-05-03 Emanon Fest, Rochester (side B)"],
+    ["../liner/1998-02-14_10pin_wDJbloomquist.jpg", "jcard", "J-card: 1998-02-14 10pin, Jamestown, with DJ Bloomquist"],
+    ["../liner/1998-03-22_CornerstoneLoungeWarrenPA.jpg", "jcard", "J-card: 1998-03-22 Cornerstone Lounge, Warren PA"],
+    ["../liner/1998-05-30_Shawbucks_Tape2of2.jpg", "jcard", "J-card: 1998-05-30 Shawbucks (tape 2 of 2)"],
+    ["../liner/1998-07-04_BlueHeron_DanceTent_Tape2of2_wFill.jpg", "jcard", "J-card: 1998-07-04 Blue Heron dance tent (tape 2 of 2, with fill)"],
+    ["../liner/1998-10-03_FrewsburgFireHall_Tape2of2.jpg", "jcard", "J-card: 1998-10-03 Frewsburg Fire Hall (tape 2 of 2)"],
+    ["../liner/1998-10-30_BeggarsBanquet.jpg", "jcard", "J-card: 1998-10-30 Beggars Banquet"],
+    ["../liner/1998-12-31_BigBlueBall2_JamestownNY.jpg", "jcard", "J-card: 1998-12-31 Big Blue Ball 2, Jamestown"],
+    ["../liner/ZetaStudio.jpg", "jcard", "J-card: Zeta Studio"],
     ["photo-band-five.jpg", "photo", "The band (from N8)"],
     ["first-sticker.jpg", "sticker", "The first sticker: the original ZETA logo by Nate Arnone (from Chris Laczi)"],
     ["chris-cymbal-shl-1996.jpg", "photo", "Chris's cymbal, broken at SHL 1996 (photo: Chris Laczi)"],
@@ -40,20 +51,16 @@
     ["schedule-blue-heron-1995.jpg", "poster", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
     ["poster-blue-heron-1998.jpg", "poster", "1998 Great Blue Heron Music Festival poster"],
     ["poster-blue-heron-2000.jpg", "poster", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
-    ["tape-1997-05-02-wny-musicfest.jpg", "tape", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
-    ["tape-1998-10-03-frewsburg.jpg", "tape", "Tape: 1998-10-03 Frewsburg Fire Hall"],
-    ["tape-1998-10-30-beggars-banquet.jpg", "tape", "Tape: 1998-10-30 Beggars Banquet"],
-    ["tape-zeta-studio.jpg", "tape", "Tape: Zeta Studio"]
   ];
   const grid = document.getElementById("grid"), lb = document.getElementById("lb");
   const big = lb.querySelector("img"), cap = lb.querySelector("p");
   // each picture: [file, category, caption]; the viewer's arrows step through the pictures the filter shows
   let cur = 0, shown = IMGS.map((_, i) => i);
   const open = k => { cur = (k + shown.length) % shown.length; const [f, , t] = IMGS[shown[cur]];
-                      big.src = "../img/" + f; cap.textContent = t; lb.classList.add("on"); };
+                      big.src = f.includes("/") ? f : "../img/" + f; cap.textContent = t; lb.classList.add("on"); };
   const figs = IMGS.map(([f, c, t], i) => {
     const fig = document.createElement("figure"); fig.dataset.cat = c;
-    fig.innerHTML = `<img loading="lazy" src="../img/${f}" alt=""><figcaption></figcaption>`;
+    fig.innerHTML = `<img loading="lazy" src="${f.includes("/") ? f : "../img/" + f}" alt=""><figcaption></figcaption>`;
     fig.querySelector("img").alt = t; fig.querySelector("figcaption").textContent = t;
     fig.addEventListener("click", () => open(shown.indexOf(i))); grid.appendChild(fig); return fig;
   });
