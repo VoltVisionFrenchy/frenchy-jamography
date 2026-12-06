@@ -85,3 +85,12 @@ body.playing main { padding-bottom: 110px; }
 
 /* a song with a note: small pencil; point at the song to read the note (Steve 2026-12-05) */
 .songs .hasnote { color: #ffd27a; font-size: .75rem; margin-left: 3px; text-decoration: none; display: inline-block; }
+
+/* menu pills: Greek letter on top, purpose underneath (Steve 2026-12-05) */
+nav.top span a.g { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05;
+                   padding: 3px 12px 4px; border-radius: 12px; min-width: 3.6em; }
+nav.top span a.g b { font-size: 1.15rem; font-weight: 600; }
+nav.top span a.g small { font-size: .68rem; color: var(--dim); letter-spacing: .3px; }
+nav.top span a.g:hover small, nav.top span a.g.on small { color: inherit; }
+nav.top span a.g.on { background: var(--accent); color: #111; }
+@media (max-width: 500px) { nav.top span a.g { padding: 2px 7px 3px; min-width: 0; } nav.top span { gap: 4px; } }

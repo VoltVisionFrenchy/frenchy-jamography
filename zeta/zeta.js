@@ -1,6 +1,19 @@
 // Zeta Cauliflower pages: rotating archive images, seek links on Shows, 30 s previews on Songs.
 (function(){
   const base = document.querySelector('link[href$="zeta.css"]').getAttribute("href").replace("zeta.css", "");
+
+  // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
+  // The links written in each page are the fallback when scripts are off.
+  const MENU = [["alpha/", "&alpha;", "Story"], ["shows/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
+                ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["", "&zeta;", "Home"]];
+  const menu = document.querySelector("nav.top span");
+  if (menu) {
+    const here = location.pathname.replace(/index\.html$/, "");
+    menu.innerHTML = MENU.map(([h, g, w]) => {
+      const on = here.endsWith("/zeta/" + h) || (h === "shows/" && here.endsWith("/zeta/songs/"));
+      return `<a class="g${on ? " on" : ""}" href="${base}${h}"><b>${g}</b><small>${w}</small></a>`;
+    }).join("");
+  }
   const IMGS = [
     ["img/niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
     ["img/schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
