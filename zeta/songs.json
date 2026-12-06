@@ -18,23 +18,43 @@
    "songs": [
     {
      "title": "You Want To",
-     "start": 20,
-     "confirmed": false
+     "start": 0,
+     "confirmed": true
     },
     {
      "title": "Watch Me Stand",
-     "start": 523,
-     "confirmed": false
+     "start": 371,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Frenchy-Come on Jeffrey!",
+     "start": 803,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Frenchy-We got a wierd one for you",
+     "start": 809,
+     "confirmed": true
     },
     {
      "title": "Softball",
-     "start": 1027,
-     "confirmed": false
+     "start": 848,
+     "confirmed": true
+    },
+    {
+     "title": "Banter:  Frenchy-BetterThankBeingInABeerStinkyBowlingAlley",
+     "start": 1200,
+     "confirmed": true
+    },
+    {
+     "title": "Banter:  Frenchy-ShoutOut to the People who came on the Bus",
+     "start": 1222,
+     "confirmed": true
     },
     {
      "title": "Over the Outside",
-     "start": 1531,
-     "confirmed": false
+     "start": 1234,
+     "confirmed": true
     }
    ]
   },
@@ -46,18 +66,68 @@
    "duration": 2643,
    "songs": [
     {
+     "title": "Note: set 2 starts",
+     "start": 30,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: zeppelin thing",
+     "start": 94,
+     "confirmed": true
+    },
+    {
+     "title": "She Was Excited",
+     "start": 254,
+     "confirmed": false
+    },
+    {
+     "title": "Prez",
+     "start": 658,
+     "confirmed": false
+    },
+    {
+     "title": "Banter: bloom",
+     "start": 672,
+     "confirmed": true
+    },
+    {
      "title": "Watch Me Stand",
-     "start": 20,
+     "start": 696,
      "confirmed": false
     },
     {
      "title": "Plasma Jam",
-     "start": 887,
+     "start": 1096,
      "confirmed": false
     },
     {
+     "title": "Banter: exit dropbox",
+     "start": 1160,
+     "confirmed": true
+    },
+    {
      "title": "Over the Outside",
-     "start": 1755,
+     "start": 1186,
+     "confirmed": false
+    },
+    {
+     "title": "Banter: Alien Invasion",
+     "start": 1650,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: mailing list",
+     "start": 1688,
+     "confirmed": true
+    },
+    {
+     "title": "Humility",
+     "start": 1798,
+     "confirmed": false
+    },
+    {
+     "title": "Superstition",
+     "start": 2282,
      "confirmed": false
     }
    ]
@@ -68,7 +138,23 @@
    "note": "Humility jam",
    "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideB.mp3",
    "duration": 1510,
-   "songs": []
+   "songs": [
+    {
+     "title": "Banter: telephone rings",
+     "start": 574,
+     "confirmed": true
+    },
+    {
+     "title": "Buick",
+     "start": 916,
+     "confirmed": false
+    },
+    {
+     "title": "You Want To",
+     "start": 1128,
+     "confirmed": false
+    }
+   ]
   },
   {
    "date": "1998-03-22",
@@ -79,27 +165,47 @@
    "songs": [
     {
      "title": "Simplethink",
-     "start": 20,
+     "start": 51,
+     "confirmed": false
+    },
+    {
+     "title": "Banter: Bass Too Loud",
+     "start": 117,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: harsh riff",
+     "start": 321,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: harsh outro",
+     "start": 339,
+     "confirmed": true
+    },
+    {
+     "title": "Buzz",
+     "start": 429,
+     "confirmed": false
+    },
+    {
+     "title": "Dream",
+     "start": 793,
      "confirmed": false
     },
     {
      "title": "Bee",
-     "start": 367,
-     "confirmed": false
-    },
-    {
-     "title": "Buzz",
-     "start": 715,
+     "start": 1087,
      "confirmed": false
     },
     {
      "title": "Electric Avenue",
-     "start": 1063,
+     "start": 1397,
      "confirmed": false
     },
     {
      "title": "Prez",
-     "start": 1411,
+     "start": 1595,
      "confirmed": false
     }
    ]
@@ -113,17 +219,17 @@
    "songs": [
     {
      "title": "Uprise",
-     "start": 20,
+     "start": 10,
      "confirmed": false
     },
     {
      "title": "Superstition",
-     "start": 362,
+     "start": 378,
      "confirmed": false
     },
     {
      "title": "Smokin Ozone",
-     "start": 1050,
+     "start": 826,
      "confirmed": false
     },
     {
@@ -202,28 +308,58 @@
    "duration": 2792,
    "songs": [
     {
+     "title": "Banter: SwingDancin and Party til 4am",
+     "start": 0,
+     "confirmed": true
+    },
+    {
      "title": "Hang 10 Rob",
-     "start": 20,
+     "start": 59,
      "confirmed": false
     },
     {
+     "title": "Flub: flub up before here",
+     "start": 195,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: StrangePreMidnightPause",
+     "start": 227,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: NYE1999",
+     "start": 299,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Short Announcer --> Prez",
+     "start": 779,
+     "confirmed": true
+    },
+    {
      "title": "Bee",
-     "start": 570,
+     "start": 1011,
      "confirmed": false
     },
     {
      "title": "Watch Me Stand",
-     "start": 1120,
+     "start": 1323,
      "confirmed": false
     },
     {
+     "title": "Banter: Toast to JonnyJ",
+     "start": 1929,
+     "confirmed": true
+    },
+    {
      "title": "Dream",
-     "start": 1671,
+     "start": 2013,
      "confirmed": false
     },
     {
      "title": "Contender",
-     "start": 2221,
+     "start": 2411,
      "confirmed": false
     }
    ]
@@ -241,28 +377,43 @@
      "confirmed": true
     },
     {
+     "title": "Banter: New Fucking Song Announcement",
+     "start": 98,
+     "confirmed": true
+    },
+    {
      "title": "New song",
      "start": 477,
      "confirmed": false
     },
     {
      "title": "She Was Excited",
-     "start": 934,
+     "start": 538,
      "confirmed": false
     },
     {
+     "title": "Banter: Frenchy 1999 announcement",
+     "start": 1258,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Jonny Shout out for Love",
+     "start": 1338,
+     "confirmed": true
+    },
+    {
      "title": "Kiss (Prince cover)",
-     "start": 1392,
+     "start": 1388,
      "confirmed": false
     },
     {
      "title": "Over the Outside",
-     "start": 1849,
+     "start": 1636,
      "confirmed": false
     },
     {
      "title": "You Want To",
-     "start": 2307,
+     "start": 2298,
      "confirmed": false
     }
    ]
