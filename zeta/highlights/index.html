@@ -12,7 +12,7 @@
   .clip { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
           margin: 6px 0; background: var(--card); cursor: pointer; }
   .clip.on { border-color: #ff8c3a; background: #2e1f12; }
-  .clip .f { font-size: 1.3rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
+  .clip .f { font-size: 1.3rem; } .clip .in { color: var(--accent); font-size: .9rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
   .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
   .ctl button { background: #222; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 4px 14px; cursor: pointer; font: inherit; }
   #hl-player { width: 100%; }
@@ -40,19 +40,25 @@
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   let clips = [], cur = -1, auto = false;
   fetch("../songs.json").then(r => r.json()).then(d => {
-    d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x =>
-      clips.push({file: s.file, archive: s.archive, start: x.start, len: lenOf(x.title), text: label(x.title), where: `${s.date} ${s.where}`})));
+    // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
+    const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire)!*\s*:/i.test(t);
+    d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x => {
+      const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
+      clips.push({file: s.file, archive: s.archive, start: x.start, len: lenOf(x.title), text: label(x.title),
+                  song: song ? song.title : "", where: `${s.date} ${s.where}`});
+    }));
     if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the Recording Markup, press N and start the line with "Fire:".</p>'; return; }
-    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span>
+    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span><span class="in"></span>
       <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${c.len} s</span></div>`).join("");
     reel.querySelectorAll(".clip .t").forEach((el, i) => el.textContent = clips[i].text);
+    reel.querySelectorAll(".clip .in").forEach((el, i) => el.textContent = clips[i].song ? "in " + clips[i].song : "");
     reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
   });
   function play(i){
     if (i >= clips.length) { stop(); return; }
     cur = i; const c = clips[i];
     reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
-    now.textContent = `${i + 1} of ${clips.length}: ${c.text}`;
+    now.textContent = `${i + 1} of ${clips.length}: ${c.text}${c.song ? " (in " + c.song + ")" : ""}`;
     const go = () => { au.currentTime = c.start; au.play(); };
     const src = c.archive ? "https://archive.org/download/" + c.archive : "../audio/" + c.file;
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
