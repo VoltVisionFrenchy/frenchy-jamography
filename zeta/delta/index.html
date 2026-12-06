@@ -27,7 +27,7 @@
 <script>
 fetch("../songs.json").then(r => r.json()).then(d => {
   const isMoment = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
-  const sh = d.shows, all = sh.flatMap(s => s.songs), songs = all.filter(s => !isMoment(s.title)), moments = all.length - songs.length, secs = sh.reduce((a, s) => a + s.duration, 0);
+  const sh = d.shows.filter(s => !s.hidden), all =   /* hidden recordings are quarantined (2026-12-06) */ sh.flatMap(s => s.songs), songs = all.filter(s => !isMoment(s.title)), moments = all.length - songs.length, secs = sh.reduce((a, s) => a + s.duration, 0);
   const ok = songs.filter(s => s.confirmed).length, gold = songs.filter(s => s.gold).length;
   const heard = songs.filter(s => s.listened).length, cred = songs.filter(s => s.credits).length;
   const rated = sh.filter(s => s.sound != null), snd = rated.length ? (rated.reduce((a, s) => a + s.sound, 0) / rated.length).toFixed(1) : null;

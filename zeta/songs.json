@@ -1481,7 +1481,8 @@
      "confirmed": true
     }
    ],
-   "sound": 2
+   "sound": 2,
+   "hidden": true
   }
  ]
 }

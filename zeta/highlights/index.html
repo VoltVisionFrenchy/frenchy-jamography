@@ -55,7 +55,7 @@
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
-    d.shows.forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
+    d.shows.filter(s => !s.hidden).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {   // hidden = quarantined
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
       all.push({kind: kindOf(x.title).toLowerCase(), file: s.file, archive: s.archive, start: x.start,
                 len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
