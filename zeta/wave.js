@@ -1,12 +1,24 @@
 // Zeta timeline: a waveform of the whole tape with the songs and moments marked on it, like Ableton or
 // SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's song timer.
-//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"fire"}])
-// Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 1600 points, 0 to 100).
+//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"fire", len}])
+// Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
+// Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans, double-click shows the
+// whole tape again. While zoomed in, the view follows the playhead.
 window.ZetaWave = function (canvas, audio) {
   const g = canvas.getContext("2d");
   let peaks = null, dur = 0, marks = [], hoverX = -1, queued = false;
+  let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
+  let drag = null, dragged = false;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const length = () => audio.duration || dur || 1;
+  const view = () => v1 > v0 ? [v0, v1] : [0, length()];
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+  function clampView(a, b) {
+    const L = length(), w = Math.max(5, Math.min(L, b - a));  // never narrower than 5 s
+    a = Math.max(0, Math.min(L - w, a));
+    if (w >= L - 0.01) { v0 = v1 = 0; } else { v0 = a; v1 = a + w; }
+  }
 
   function draw() {
     queued = false;
@@ -18,20 +30,30 @@ window.ZetaWave = function (canvas, audio) {
     const half = (H - top - bot) / 2, accent = css("--accent") || "#c9b6ff";
     g.clearRect(0, 0, W, H);
     if (!peaks) { g.fillStyle = "#555"; g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.fillText("loading the waveform...", 6 * dpr, mid); return; }
-    const n = peaks.length, bw = W / n, pos = (audio.currentTime || 0) / length() * W;
-    for (let i = 0; i < n; i++) {
-      const x = i * bw, h = Math.max(1, peaks[i] / 100 * half);
+    // follow the playhead while zoomed in and playing
+    const now = audio.currentTime || 0;
+    if (v1 > v0 && !audio.paused && !drag && (now > v1 || now < v0)) clampView(now - (v1 - v0) * 0.1, now + (v1 - v0) * 0.9);
+    const [a, b] = view(), span = b - a, X = t => (t - a) / span * W, L = length();
+    const n = peaks.length, pos = X(now);
+    // one bar per pixel column: the loudest peak that falls in it
+    const cols = Math.max(1, Math.floor(W / Math.max(1, dpr)));
+    for (let c = 0; c < cols; c++) {
+      const t0 = a + c / cols * span, t1 = a + (c + 1) / cols * span;
+      let i0 = Math.floor(t0 / L * n), i1 = Math.max(i0 + 1, Math.ceil(t1 / L * n)), p = 0;
+      for (let i = i0; i < i1 && i < n; i++) p = Math.max(p, peaks[i] || 0);
+      const x = c / cols * W, h = Math.max(1, p / 100 * half);
       g.fillStyle = x < pos ? accent : "#4d4d4d";
-      g.fillRect(x, mid - h, Math.max(1, bw - 0.4), 2 * h);
+      g.fillRect(x, mid - h, Math.max(1, W / cols - 0.4), 2 * h);
     }
     // markers: songs as lines with a label on top, moments as an icon underneath
     g.font = `${10.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
     let labelEnd = -1;
     for (const m of marks) {
-      const x = m.t / length() * W;
+      const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
-        g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / length() * W, H - top - bot);
+        g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
       }
+      if (x < -20 * dpr || x > W + 2) continue;
       if (m.kind === "moment" || m.kind === "fire") {
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
         g.fillText(m.kind === "fire" ? "\u{1F525}" : "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
@@ -44,27 +66,52 @@ window.ZetaWave = function (canvas, audio) {
       const tw = g.measureText(m.label).width;
       if (x > labelEnd) {                                   // skip a label that would overlap the previous one
         g.fillStyle = m.kind === "est" ? "#ff8a8a" : "#eaeaea";
-        g.fillText(m.label, Math.min(x + 3 * dpr, W - tw - 2 * dpr), 1 * dpr);
+        g.fillText(m.label, Math.max(0, Math.min(x + 3 * dpr, W - tw - 2 * dpr)), 1 * dpr);
         labelEnd = x + tw + 8 * dpr;
       }
     }
-    // playhead and hover time
-    g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top - bot + 4 * dpr);
+    // playhead, hover time, zoom badge
+    if (pos >= 0 && pos <= W) { g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top - bot + 4 * dpr); }
     if (hoverX >= 0) {
-      const t = hoverX / W * length(), s = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+      const t = a + hoverX / W * span;
       g.fillStyle = "#ffffff60"; g.fillRect(hoverX, top, dpr, H - top - bot);
-      g.fillStyle = "#fff"; g.fillText(s, Math.min(hoverX + 4 * dpr, W - 40 * dpr), H - bot - 13 * dpr);
+      g.fillStyle = "#fff"; g.fillText(mmss(t), Math.min(hoverX + 4 * dpr, W - 40 * dpr), H - bot - 13 * dpr);
+    }
+    if (v1 > v0) {
+      const s = `zoom ${mmss(a)} to ${mmss(b)}  (double-click: whole tape)`, tw = g.measureText(s).width;
+      g.fillStyle = "#000a"; g.fillRect(W - tw - 10 * dpr, H - bot - 14 * dpr, tw + 8 * dpr, 13 * dpr);
+      g.fillStyle = "#c9b6ff"; g.fillText(s, W - tw - 6 * dpr, H - bot - 13 * dpr);
     }
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   const xOf = e => (e.clientX - canvas.getBoundingClientRect().left) * (window.devicePixelRatio || 1);
-  canvas.addEventListener("click", e => { audio.currentTime = xOf(e) / canvas.width * length(); redraw(); });
+  const tOf = e => { const [a, b] = view(); return a + xOf(e) / canvas.width * (b - a); };
+  canvas.addEventListener("click", e => { if (dragged) { dragged = false; return; } audio.currentTime = tOf(e); redraw(); });
+  canvas.addEventListener("dblclick", () => { v0 = v1 = 0; redraw(); });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const [a, b] = view(), span = b - a;
+    if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {   // pan
+      const d = (e.shiftKey ? e.deltaY : e.deltaX) / 400 * span; clampView(a + d, b + d);
+    } else {                                                        // zoom around the pointer
+      const t = tOf(e), f = Math.exp(e.deltaY / 400);
+      clampView(t - (t - a) * f, t + (b - t) * f);
+    }
+    redraw();
+  }, {passive: false});
+  canvas.addEventListener("mousedown", e => { drag = {x: e.clientX, v: view()}; dragged = false; });
+  window.addEventListener("mousemove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) dragged = true;
+    if (dragged && v1 > v0) { const [a, b] = drag.v, d = -dx / canvas.getBoundingClientRect().width * (b - a); clampView(a + d, b + d); redraw(); }
+  });
+  window.addEventListener("mouseup", () => { drag = null; });
   canvas.addEventListener("mousemove", e => { hoverX = xOf(e); redraw(); });
   canvas.addEventListener("mouseleave", () => { hoverX = -1; redraw(); });
   ["timeupdate", "seeked", "loadedmetadata", "play", "pause"].forEach(ev => audio.addEventListener(ev, redraw));
   window.addEventListener("resize", redraw);
   return {
-    load(url) { peaks = null; redraw(); fetch(url).then(r => r.json()).then(d => { peaks = d.peaks; dur = d.duration; redraw(); }).catch(() => {}); },
+    load(url) { peaks = null; v0 = v1 = 0; redraw(); fetch(url).then(r => r.json()).then(d => { peaks = d.peaks; dur = d.duration; redraw(); }).catch(() => {}); },
     marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); }
   };
 };
