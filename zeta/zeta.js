@@ -310,6 +310,20 @@
       q.forEach(v => send(v).catch(() => store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([v])))); };
     const toast = document.createElement("div"); toast.className = "votetoast"; document.body.appendChild(toast);
     const say = t => { toast.textContent = t; toast.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove("on"), 2200); };
+    // one small box before the first vote: a name for credit, or anonymous; either choice is remembered
+    const askName = then => {
+      const d = document.createElement("div"); d.className = "votename";
+      d.innerHTML = '<div><b>Your vote counts!</b><p>Sign your votes? The band sees the names.</p>' +
+        '<input maxlength="40" placeholder="your name (first name is fine)"><p>' +
+        '<button data-a="name">Vote with my name</button> <button data-a="anon">Stay anonymous</button></p></div>';
+      document.body.appendChild(d);
+      const inp = d.querySelector("input"); inp.focus();
+      const done = name => { store("zetaName", name); d.remove(); then(); };
+      d.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a;
+        if (a === "anon") done(""); else if (a === "name") { if (inp.value.trim()) done(inp.value.trim()); else inp.focus(); }
+        else if (e.target === d) d.remove(); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter" && inp.value.trim()) done(inp.value.trim()); if (e.key === "Escape") d.remove(); });
+    };
     const paint = () => document.querySelectorAll(".song").forEach(row => {
       const song = row.querySelector(".st").textContent, t = tallies[song] || {};
       const top = Math.max(0, ...Object.values(t));
@@ -329,10 +343,12 @@
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, old = mine[song];
           if (old === b.dataset.version) { say("you already picked this one"); return; }
+          // the first vote asks once: sign with a name, or stay anonymous (Steve 2026-12-06); remembered after that
+          if (store("zetaName") === null) { askName(() => b.onclick()); return; }
           if (old) t[old] = Math.max(0, (t[old] || 1) - 1);
           t[b.dataset.version] = (t[b.dataset.version] || 0) + 1;
           mine[song] = b.dataset.version; store("zetaVotes", mine); paint();
-          const vote = {song, version: b.dataset.version, voter, name: ""};
+          const vote = {song, version: b.dataset.version, voter, name: store("zetaName") || ""};
           send(vote).then(() => say("Thanks, your vote counts!"))
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
