@@ -1457,32 +1457,6 @@
      "confirmed": true
     }
    ]
-  },
-  {
-   "date": "?",
-   "where": "Studio rough mix",
-   "note": "Yo Town, I Went Back to Yesterday, Duckbutter",
-   "file": "ZetaStudio_Whim_Unmixed3songs.mp3",
-   "duration": 909,
-   "songs": [
-    {
-     "title": "Yo Town",
-     "start": 1.0,
-     "confirmed": true
-    },
-    {
-     "title": "I Went Back to Yesterday",
-     "start": 306.5,
-     "confirmed": true
-    },
-    {
-     "title": "Duckbutter",
-     "start": 610.5,
-     "confirmed": true
-    }
-   ],
-   "sound": 2,
-   "hidden": true
   }
  ]
 }
