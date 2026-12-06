@@ -8,7 +8,7 @@ window.ZetaWave = function (canvas, audio) {
   const g = canvas.getContext("2d");
   let peaks = null, dur = 0, marks = [], hoverX = -1, queued = false;
   let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
-  let drag = null, dragged = false;
+  let drag = null, dragged = false, pending = null;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const length = () => audio.duration || dur || 1;
   const view = () => v1 > v0 ? [v0, v1] : [0, length()];
@@ -113,7 +113,11 @@ window.ZetaWave = function (canvas, audio) {
   ["timeupdate", "seeked", "loadedmetadata", "play", "pause"].forEach(ev => audio.addEventListener(ev, redraw));
   window.addEventListener("resize", redraw);
   return {
-    load(url) { peaks = null; v0 = v1 = 0; redraw(); fetch(url).then(r => r.json()).then(d => { peaks = d.peaks; dur = d.duration; redraw(); }).catch(() => {}); },
+    load(url) { peaks = null; v0 = v1 = 0; pending = null; redraw();
+                fetch(url).then(r => r.json()).then(d => { peaks = d.peaks; dur = d.duration;
+                  if (pending) { clampView(...pending); pending = null; } redraw(); }).catch(() => {}); },
+    // show only seconds a to b (used by the Highlights reel to frame a fire clip)
+    zoom(a, b) { if (peaks) clampView(a, b); else pending = [a, b]; redraw(); },
     marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); }
   };
 };

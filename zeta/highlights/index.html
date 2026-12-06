@@ -15,7 +15,9 @@
   .clip .f { font-size: 1.3rem; } .clip .in { color: var(--accent); font-size: .9rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
   .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
   .ctl button { background: #222; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 4px 14px; cursor: pointer; font: inherit; }
-  #hl-player { width: 100%; }
+  .hlbar { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+  #hlplay { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: #111; cursor: pointer; }
+  #hltime { font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -26,10 +28,14 @@
 <h1>&#128293; Highlights</h1>
 <p class="tag">The fire sections from the recordings, one after another. Each clip plays its marked length (30 s unless given).</p>
 <div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button><span class="dim" id="now"></span></div>
-<audio id="hl-player" controls preload="none"></audio>
+<!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
+<div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span></div>
+<canvas id="wave" style="width:100%;height:90px;display:block;cursor:pointer" title="click to jump; mouse wheel zooms"></canvas>
+<audio id="hl-player" preload="none"></audio>
 <div class="reel" id="reel">Loading...</div>
 </main>
 <script src="../zeta.js"></script>
+<script src="../wave.js"></script>
 <script>
 // Highlights reel (Steve 2026-12-05): every "Fire: ..." moment in songs.json, played back to back.
 (function(){
@@ -45,7 +51,7 @@
     d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x => {
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
       clips.push({file: s.file, archive: s.archive, start: x.start, len: lenOf(x.title), text: label(x.title),
-                  song: song ? song.title : "", where: `${s.date} ${s.where}`});
+                  song: song ? song.title : "", where: `${s.date} ${s.where}`, show: s});
     }));
     if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the Recording Markup, press N and start the line with "Fire:".</p>'; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span><span class="in"></span>
@@ -54,6 +60,12 @@
     reel.querySelectorAll(".clip .in").forEach((el, i) => el.textContent = clips[i].song ? "in " + clips[i].song : "");
     reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
   });
+  const wave = ZetaWave(document.getElementById("wave"), au), mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const isMo2 = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire)!*\s*:/i.test(t);
+  document.getElementById("hlplay").onclick = () => { au.paused ? au.play() : au.pause(); };
+  ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => au.addEventListener(ev, () => {
+    document.getElementById("hltime").textContent = `${mmss2(au.currentTime || 0)} / ${mmss2(au.duration || 0)}`;
+    document.getElementById("hlplay").innerHTML = au.paused ? "&#9654;" : "&#10074;&#10074;"; }));
   function play(i){
     if (i >= clips.length) { stop(); return; }
     cur = i; const c = clips[i];
@@ -61,6 +73,12 @@
     now.textContent = `${i + 1} of ${clips.length}: ${c.text}${c.song ? " (in " + c.song + ")" : ""}`;
     const go = () => { au.currentTime = c.start; au.play(); };
     const src = c.archive ? "https://archive.org/download/" + c.archive : "../audio/" + c.file;
+    // the clip's recording on the timeline, framed around the fire section, with its songs and moments marked
+    wave.load("../peaks/" + c.file.replace(/\.mp3$/, ".json"));
+    wave.marks(c.show.songs.map(x => isMo2(x.title)
+      ? {t: x.start, kind: isFire(x.title) ? "fire" : "moment", len: lenOf(x.title)}
+      : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}));
+    wave.zoom(Math.max(0, c.start - 45), c.start + c.len + 45);
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();
   }
