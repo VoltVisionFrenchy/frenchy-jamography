@@ -1045,31 +1045,70 @@
    "duration": 1750,
    "songs": [
     {
+     "title": "Banter: Frenchy said: This is dedicated to anyone whos ever talked bad about peoples dreadlocks",
+     "start": 2.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: dreadlocks are cool, as long as they dont get in your spaghetti",
+     "start": 5.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
      "title": "Uprise",
-     "start": 10,
-     "confirmed": false,
+     "start": 11.0,
+     "confirmed": true,
      "suggest": true
     },
     {
      "title": "Superstition",
-     "start": 378,
-     "confirmed": false
+     "start": 365.5,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Frenchy said: lets all have a round of applause for the cornerstone, I like this place, lets tear it up",
+     "start": 377.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Smokin Ozone",
-     "start": 826,
-     "confirmed": false,
+     "start": 819.0,
+     "confirmed": true,
      "suggest": true
     },
     {
      "title": "Buick",
-     "start": 1046,
-     "confirmed": false
+     "start": 1235.0,
+     "confirmed": true
     },
     {
      "title": "You Want To",
-     "start": 1388,
-     "confirmed": false
+     "start": 1417.5,
+     "confirmed": true
     }
    ]
   },
