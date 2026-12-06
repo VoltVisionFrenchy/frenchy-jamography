@@ -29,6 +29,9 @@ window.ZetaWave = function (canvas, audio) {
     let labelEnd = -1;
     for (const m of marks) {
       const x = m.t / length() * W;
+      if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
+        g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / length() * W, H - top - bot);
+      }
       if (m.kind === "moment" || m.kind === "fire") {
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
         g.fillText(m.kind === "fire" ? "\u{1F525}" : "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);

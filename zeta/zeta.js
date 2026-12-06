@@ -97,7 +97,8 @@
       wave.load(base + "peaks/" + player.dataset.file.replace(/\.mp3$/, ".json"));
       wave.marks([...show.querySelectorAll("a.seek")].map(a => {
         const moment = a.classList.contains("moment"), pill = a.nextElementSibling;
-        return {t: +a.dataset.t, label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
+        const lm = a.textContent.match(/(\d+):(\d{2})\s*$/);        // fire length, 30 s unless given
+        return {t: +a.dataset.t, len: lm ? +lm[1] * 60 + +lm[2] : 30, label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
                 kind: moment ? (a.classList.contains("fire") ? "fire" : "moment")
                              : (pill && pill.classList.contains("ok") ? "song" : "est")};
       }));

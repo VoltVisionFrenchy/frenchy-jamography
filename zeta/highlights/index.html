@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Highlights -- Zeta Cauliflower</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
+<link rel="stylesheet" href="../zeta.css">
+<style>
+  .reel { margin-top: 10px; }
+  .clip { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+          margin: 6px 0; background: var(--card); cursor: pointer; }
+  .clip.on { border-color: #ff8c3a; background: #2e1f12; }
+  .clip .f { font-size: 1.3rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
+  .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .ctl button { background: #222; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 4px 14px; cursor: pointer; font: inherit; }
+  #hl-player { width: 100%; }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+<main>
+<nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
+<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<h1>&#128293; Highlights</h1>
+<p class="tag">The fire sections from the tapes, one after another. Each clip plays its marked length (30 s unless given).</p>
+<div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button><span class="dim" id="now"></span></div>
+<audio id="hl-player" controls preload="none"></audio>
+<div class="reel" id="reel">Loading...</div>
+</main>
+<script src="../zeta.js"></script>
+<script>
+// Highlights reel (Steve 2026-12-05): every "Fire: ..." moment in songs.json, played back to back.
+(function(){
+  const au = document.getElementById("hl-player"), reel = document.getElementById("reel"), now = document.getElementById("now");
+  const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
+  const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
+  const label = t => t.replace(/^\s*\(?\s*fire!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  let clips = [], cur = -1, auto = false;
+  fetch("../songs.json").then(r => r.json()).then(d => {
+    d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x =>
+      clips.push({file: s.file, start: x.start, len: lenOf(x.title), text: label(x.title), where: `${s.date} ${s.where}`})));
+    if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the song timer, press N and start the line with "Fire:".</p>'; return; }
+    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span>
+      <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${c.len} s</span></div>`).join("");
+    reel.querySelectorAll(".clip .t").forEach((el, i) => el.textContent = clips[i].text);
+    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
+  });
+  function play(i){
+    if (i >= clips.length) { stop(); return; }
+    cur = i; const c = clips[i];
+    reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
+    now.textContent = `${i + 1} of ${clips.length}: ${c.text}`;
+    const go = () => { au.currentTime = c.start; au.play(); };
+    const src = "../audio/" + c.file;
+    if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
+    else go();
+  }
+  function stop(){ auto = false; au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
+  au.addEventListener("timeupdate", () => {
+    const c = clips[cur]; if (!c || au.paused) return;
+    if (au.currentTime >= c.start + c.len) { if (auto) play(cur + 1); else stop(); }
+  });
+  document.getElementById("playall").onclick = () => { auto = true; play(0); };
+  document.getElementById("stop").onclick = stop;
+})();
+</script>
+</body>
+</html>
