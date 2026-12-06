@@ -1142,7 +1142,18 @@
    "note": "",
    "file": "1998-07-04_ZetaCauliflower_BlueHeronDanceTent_Side3of3.mp3",
    "duration": 509,
-   "songs": []
+   "songs": [
+    {
+     "title": "Hang 10 Rob",
+     "start": 0.0,
+     "confirmed": true
+    },
+    {
+     "title": "You Want To",
+     "start": 166.5,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-07-11",
