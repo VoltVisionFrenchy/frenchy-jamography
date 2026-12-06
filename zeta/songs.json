@@ -1118,7 +1118,23 @@
    "note": "end of a long night",
    "file": "1998-05-30_ZetaCauliflower_Shawbucks_Tape2of2.mp3",
    "duration": 1431,
-   "songs": []
+   "songs": [
+    {
+     "title": "Unidentified (frenchy cannot remember yet, Lyrics@end: and I know, where you want to go)",
+     "start": 0.0,
+     "confirmed": true
+    },
+    {
+     "title": "Over the Outside",
+     "start": 244.0,
+     "confirmed": true
+    },
+    {
+     "title": "You Want To",
+     "start": 1065.5,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-07-04",
