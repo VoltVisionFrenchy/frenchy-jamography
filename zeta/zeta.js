@@ -338,7 +338,7 @@
       row.querySelectorAll(".ver").forEach(v => {
         const b = document.createElement("button");
         b.className = "vote"; b.dataset.version = v.dataset.file; b.title = "vote: the best version of " + song;
-        b.innerHTML = "&#128077;<span></span>";
+        b.innerHTML = "+<span></span>";   // a quiet "+", "+4" once a version has votes (Steve 2026-12-06)
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, old = mine[song];
           if (old === b.dataset.version) { say("you already picked this one"); return; }
