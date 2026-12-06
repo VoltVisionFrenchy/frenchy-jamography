@@ -156,3 +156,9 @@ main.hero .logo { position: relative; width: min(100%, 860px, 150vh); margin: au
 main.hero .logo img { width: 100%; display: block; }
 main.hero .logo #rosette { position: absolute; left: 77.8%; top: 42.4%; width: 10.08%; height: auto; aspect-ratio: 1; }
 main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .5px; }
+
+/* Tapes: by show / by song / highlights switch (Steve 2026-12-05) */
+.views { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
+.views a { padding: 3px 14px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; color: var(--text); font-size: .9rem; }
+.views a.on { background: var(--accent); color: #111; font-weight: 600; }
+.views a:hover { background: #c9b6ff33; }
