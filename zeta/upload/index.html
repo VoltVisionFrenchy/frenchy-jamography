@@ -4,22 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Share your Zeta collection -- Zeta Cauliflower</title>
+<title>Share your Zeta memories -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
+<link rel="stylesheet" href="../zeta.css?v=cd10f236">
 <style>
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0f0f0f;
-         color:#eaeaea; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align:center; padding:20px; }
-  h1 { font-size:2rem; margin:0 0 8px; }
-  p { color:#9a9a9a; margin:6px 0; }
-  a { color:#c9b6ff; }
+  /* Share page (vov1607 GL#21, Steve 2026-12-06): fan uploads go to a Dropbox file request; nothing is public
+     until the band has looked at it. */
+  .share ul { margin: 6px 0 0 18px; padding: 0; } .share li { margin: 4px 0; }
+  .upbtn { display: inline-block; margin: 14px 0 6px; padding: 12px 26px; border-radius: 999px; background: #ffd27a; color: #111;
+           font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+  .upbtn:hover { background: #ffe2a3; }
+  .fine { color: var(--dim); font-size: .88rem; }
 </style>
 </head>
 <body>
-<div>
-  <h1>Share your Zeta collection</h1>
-  <p>Coming soon.</p>
-  <p>Tapes, flyers, photos, stories: send them in and you will be credited.</p>
-  <p style="margin-top:22px"><a href="../">&larr; back to Zeta Cauliflower</a></p>
+<div id="backdrop"></div>
+<main>
+<nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
+<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<h1>Share your Zeta memories</h1>
+<p class="tag">Were you there, 1987 to 2000? Help us rebuild the story. <span class="credit">&lt;&lt; we will give you credit!</span></p>
+<div class="card share">
+<strong>What we are looking for</strong>
+<ul>
+<li>&#128252; <strong>Recordings</strong>: tapes, CDs, video, any show (rips or phone recordings are fine; big files are fine)</li>
+<li>&#128240; <strong>Flyers and posters</strong>, ticket stubs, set lists</li>
+<li>&#128247; <strong>Photos</strong> from shows, parties, the bus trips</li>
+<li>&#128172; <strong>Stories</strong>: a note or a voice memo about a night you remember</li>
+</ul>
+<a class="upbtn" href="https://www.dropbox.com/request/6y6iwkx8fxs19v38uiv5" target="_blank" rel="noopener">&#11014; Upload your files</a>
+<p class="fine">No account needed: Dropbox only asks for your name and email, so we can credit you and say thanks.
+Nothing goes on this site until the band has listened or looked, and asked you if anything is unclear.</p>
+<p class="fine">By uploading you confirm that you made the material or own it, and that Zeta Cauliflower may publish it,
+with credit to you. Tell us in the upload if you would rather stay anonymous.</p>
 </div>
+<p><a href="../join/">&larr; Gamma Crew</a></p>
+</main>
+<script src="../zeta.js?v=5e147b36"></script>
 </body>
 </html>
