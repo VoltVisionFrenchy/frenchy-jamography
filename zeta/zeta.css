@@ -196,3 +196,7 @@ body.playing main { padding-bottom: 230px; }
 /* band rating per song and moment: the average, names on hover (Steve 2026-12-06) */
 .songs .ev .rt { flex: none; font-size: .72rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 7px;
                  font-variant-numeric: tabular-nums; cursor: help; align-self: center; }
+
+/* by Song: a version with its time checked and listened through is green (Steve 2026-12-06) */
+.ver.done { color: #7fe08f; border-color: #6fcf7f; background: #6fcf7f14; }
+.ver.done.playing { background: #6fcf7f; color: #111; }
