@@ -1306,7 +1306,23 @@
    "note": "",
    "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideB.mp3",
    "duration": 1160,
-   "songs": []
+   "songs": [
+    {
+     "title": "Hang 10 Rob",
+     "start": 68.0,
+     "confirmed": true
+    },
+    {
+     "title": "Over the Outside",
+     "start": 198.0,
+     "confirmed": true
+    },
+    {
+     "title": "You want To",
+     "start": 809.5,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-12-31",
