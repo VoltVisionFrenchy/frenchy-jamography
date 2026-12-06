@@ -142,3 +142,10 @@ body.playing main { padding-bottom: 190px; }
 
 /* Gamma Crew: the credit promise as a coloured pill (Steve 2026-12-05) */
 .credit { display: inline-block; background: #ffd27a; color: #111; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: 1px 10px; margin-left: 6px; }
+
+/* liner notes inside an opened show (Steve 2026-12-05) */
+details.show a.liner { float: right; margin: 6px 0 4px 12px; }
+details.show a.liner img { height: 120px; border-radius: 6px; border: 1px solid var(--line); display: block; }
+details.show a.liner:hover img { border-color: var(--accent); }
+details.show[open]::after { content: ""; display: block; clear: both; }
+@media (max-width: 500px) { details.show a.liner { float: none; display: inline-block; margin: 6px 6px 0 0; } details.show a.liner img { height: 90px; } }
