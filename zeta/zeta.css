@@ -184,3 +184,11 @@ body.playing main { padding-bottom: 150px; }
 /* taller timeline in the Tapes player bar (Steve 2026-12-05: 2x) */
 #wave { height: 156px; }
 body.playing main { padding-bottom: 230px; }
+
+/* songs stand out from the moments on a show: numbered and bold, a rule above (Steve 2026-12-06) */
+.songs .ev.sg { margin-top: 4px; padding-top: 4px; border-top: 1px solid #c9b6ff33; }
+.songs .ev.sg:first-child { border-top: 0; margin-top: 0; }
+.songs .ev.sg a.seek { font-weight: 700; font-size: 1.02rem; }
+.songs .ev .num { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--accent); color: #111; font-weight: 800;
+                  font-size: .75rem; display: inline-flex; align-items: center; justify-content: center; align-self: center; }
+.songs .ev.mo .tm { margin-left: calc(2.2em + 1.5em + 8px); }
