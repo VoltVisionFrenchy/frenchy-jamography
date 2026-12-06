@@ -96,8 +96,9 @@
         player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
       } else go();
     };
-    document.querySelectorAll("button.play").forEach(b => b.addEventListener("click", () => {
-      const show = b.closest(".show");
+    document.querySelectorAll("button.play").forEach(b => b.addEventListener("click", e => {
+      e.preventDefault();                       // the button sits in the fold-out line: play, do not fold
+      const show = b.closest(".show"); show.open = true;
       if (player.dataset.file === show.dataset.file) { player.paused ? player.play() : player.pause(); }
       else playFrom(show.dataset.file, 0, show.dataset.label);
     }));
