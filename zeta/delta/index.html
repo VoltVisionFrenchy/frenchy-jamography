@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Delta -- Zeta Cauliflower</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
+<link rel="stylesheet" href="../zeta.css">
+</head>
+<body>
+<div id="backdrop"></div>
+<main>
+<nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
+<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<h1>&delta; Delta</h1>
+<p class="tag">Delta means change: what has been rescued so far.</p>
+<div class="card" id="stats">Counting...</div>
+<h2 style="font-size:1.1rem;margin-top:18px">Next up</h2>
+<div class="card"><ul>
+<li>Check every song start time (red on Beta Tapes means not checked yet).</li>
+<li>Rip the Big Blue Ball CD.</li>
+<li>Inventory the cassette box and transfer the rest.</li>
+<li>Pick the highlights with Jeff.</li>
+</ul></div>
+</main>
+<script src="../zeta.js"></script>
+<script>
+fetch("../songs.json").then(r => r.json()).then(d => {
+  const sh = d.shows, songs = sh.flatMap(s => s.songs), secs = sh.reduce((a, s) => a + s.duration, 0);
+  const ok = songs.filter(s => s.confirmed).length, gold = songs.filter(s => s.gold).length;
+  const titles = new Set(songs.map(s => s.title)).size;
+  document.getElementById("stats").innerHTML =
+    `<strong>${sh.length}</strong> tape sides rescued (${Math.floor(secs / 3600)} h ${Math.round(secs % 3600 / 60)} min) &middot; ` +
+    `<strong>${titles}</strong> songs found &middot; <strong>${ok}</strong> of ${songs.length} start times checked` +
+    (gold ? ` &middot; <strong>${gold}</strong> gold` : "") +
+    `<div style="margin-top:8px;height:8px;background:#333;border-radius:4px"><div style="height:8px;border-radius:4px;background:var(--accent);width:${Math.round(100 * ok / songs.length)}%"></div></div>`;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Epsilon -- Zeta Cauliflower</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
+<link rel="stylesheet" href="../zeta.css">
+</head>
+<body>
+<div id="backdrop"></div>
+<main>
+<nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
+<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<h1>&epsilon; Epsilon</h1>
+<p class="tag">Epsilon means a small amount: the little things. Posters, press, tapes. Tap one to see it full size.</p>
+<div class="grid" id="grid"></div>
+<div id="lb"><button class="navb prev" aria-label="previous">&lsaquo;</button><img alt=""><p></p>
+<button class="navb next" aria-label="next">&rsaquo;</button></div>
+</main>
+<script src="../zeta.js"></script>
+<script>
+(function(){
+  const IMGS = [
+    ["niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
+    ["schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
+    ["poster-blue-heron-1998.jpg", "1998 Great Blue Heron Music Festival poster"],
+    ["poster-blue-heron-2000.jpg", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
+    ["tape-1997-05-02-wny-musicfest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
+    ["tape-1998-10-03-frewsburg.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
+    ["tape-1998-10-30-beggars-banquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
+    ["tape-zeta-studio.jpg", "Tape: Zeta Studio"]
+  ];
+  const grid = document.getElementById("grid"), lb = document.getElementById("lb");
+  const big = lb.querySelector("img"), cap = lb.querySelector("p");
+  let cur = 0;
+  const open = i => { cur = (i + IMGS.length) % IMGS.length; big.src = "../img/" + IMGS[cur][0];
+                      cap.textContent = IMGS[cur][1]; lb.classList.add("on"); };
+  IMGS.forEach(([f, t], i) => {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<img loading="lazy" src="../img/${f}" alt=""><figcaption></figcaption>`;
+    fig.querySelector("img").alt = t; fig.querySelector("figcaption").textContent = t;
+    fig.addEventListener("click", () => open(i)); grid.appendChild(fig);
+  });
+  lb.addEventListener("click", () => lb.classList.remove("on"));
+  lb.querySelector(".prev").addEventListener("click", e => { e.stopPropagation(); open(cur - 1); });
+  lb.querySelector(".next").addEventListener("click", e => { e.stopPropagation(); open(cur + 1); });
+  document.addEventListener("keydown", e => { if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") lb.classList.remove("on");
+    if (e.key === "ArrowLeft") open(cur - 1);
+    if (e.key === "ArrowRight") open(cur + 1); });
+})();
+</script>
+</body>
+</html>
