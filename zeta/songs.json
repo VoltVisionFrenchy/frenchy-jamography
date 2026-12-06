@@ -1180,7 +1180,38 @@
    "note": "",
    "file": "1998-10-03_ZetaCauliflower_FrewsburgFireHall_Side3of4.mp3",
    "duration": 2726,
-   "songs": []
+   "songs": [
+    {
+     "title": "Dream",
+     "start": 77.5,
+     "confirmed": true
+    },
+    {
+     "title": "Bee",
+     "start": 513.0,
+     "confirmed": true
+    },
+    {
+     "title": "Contender",
+     "start": 931.5,
+     "confirmed": true
+    },
+    {
+     "title": "Watch Me Stand",
+     "start": 1372.0,
+     "confirmed": true
+    },
+    {
+     "title": "Prez",
+     "start": 2031.5,
+     "confirmed": true
+    },
+    {
+     "title": "Sympathy for the Devil",
+     "start": 2317.5,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-10-03",
