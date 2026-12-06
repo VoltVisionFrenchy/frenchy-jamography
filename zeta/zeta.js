@@ -153,7 +153,7 @@
         const lm = a.textContent.match(/(\d+):(\d{2})\s*$/);        // fire length, 30 s unless given
         return {t: +a.dataset.t, len: a.dataset.len ? +a.dataset.len : !a.classList.contains("fire") ? 0 : lm ? +lm[1] * 60 + +lm[2] : 30,   // marked end wins (Steve 2026-12-05)
                 label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
-                kind: moment ? (a.classList.contains("fire") ? "fire" : a.classList.contains("note") ? "note" : "moment")
+                kind: moment ? (["fire", "note", "groove", "quote"].find(k => a.classList.contains(k)) || "moment")
                              : (pill && pill.classList.contains("ok") ? "song" : "est")};
       }));
     };
@@ -252,7 +252,7 @@
     let pvFile = null;
     zetaFallback(pv, () => pvFile);
     let timer = null, cur = null, pinned = false, wave = null, data = null;
-    const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire)!*\s*:/i.test(t);
+    const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
     const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
     const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
     const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
@@ -275,7 +275,7 @@
       const show = data && data.shows.find(s => s.file === el.dataset.file), t = +el.dataset.t;
       wave.load(base + "peaks/" + el.dataset.file.replace(/\.mp3$/, ".json"));
       wave.marks(show ? show.songs.map(x => isMo(x.title)
-        ? {t: x.start, kind: isFire(x.title) ? "fire" : /^\s*\(?\s*note!*\s*:/i.test(x.title) ? "note" : "moment", len: x.end > x.start ? x.end - x.start : isFire(x.title) ? lenOf(x.title) : 0}
+        ? {t: x.start, kind: (x.title.match(/^\s*\(?\s*(fire|note|groove|quote)!*\s*:/i) || [, "moment"])[1].toLowerCase(), len: x.end > x.start ? x.end - x.start : isFire(x.title) ? lenOf(x.title) : 0}
         : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}) : []);
       const next = show ? show.songs.filter(x => !isMo(x.title) && x.start > t).map(x => x.start).sort((a, b) => a - b)[0] : null;
       wave.zoom(Math.max(0, t - 20), (next || t + 300) + 20);

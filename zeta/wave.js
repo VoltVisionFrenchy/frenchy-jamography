@@ -63,13 +63,14 @@ window.ZetaWave = function (canvas, audio) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
         g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
-      } else if ((m.kind === "note" || m.kind === "moment") && m.len > 0) {   // any other moment with an end (Steve 2026-12-06)
-        g.fillStyle = m.kind === "note" ? "#7fb6ff2a" : "#ffffff1c"; g.fillRect(x, top, m.len / span * W, H - top - bot);
+      } else if (m.kind !== "song" && m.kind !== "est" && m.len > 0) {   // any other moment with an end (Steve 2026-12-06)
+        g.fillStyle = {note: "#7fb6ff2a", groove: "#3ad0c033", quote: "#c07aff33"}[m.kind] || "#ffffff1c";
+        g.fillRect(x, top, m.len / span * W, H - top - bot);
       }
       if (x < -20 * dpr || x > W + 2) continue;
-      if (m.kind === "moment" || m.kind === "fire" || m.kind === "note") {   // note: a remark on the music (Steve 2026-12-06)
+      if (m.kind !== "song" && m.kind !== "est") {   // moments: fire, note, groove, quote, other (Steve 2026-12-06)
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
-        g.fillText(m.kind === "fire" ? "\u{1F525}" : m.kind === "note" ? "\u{1F3B5}" : "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
+        g.fillText({fire: "\u{1F525}", note: "\u{1F3B5}", groove: "\u{1F30A}", quote: "\u{1F3AD}"}[m.kind] || "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
         g.font = `${10.5 * dpr}px Segoe UI, sans-serif`;
         continue;
       }
