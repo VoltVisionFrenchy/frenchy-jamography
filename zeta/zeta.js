@@ -228,23 +228,53 @@
       if (b.dataset.min) min = +b.dataset.min; if (b.dataset.sort) sort = b.dataset.sort; apply(); });
   }
 
-  // Songs: hover (or tap) a date to hear 30 seconds from the song's start.
+  // Songs: hover (or tap) a date to hear 30 seconds from the song's start. A click keeps it playing, with the
+  // player bar and the marked-up waveform framed around the song (Steve 2026-12-05).
   const pv = document.getElementById("preview");
   if (pv) {
     let pvFile = null;
     zetaFallback(pv, () => pvFile);
-    let timer = null, cur = null;
-    const stop = () => { pv.pause(); clearTimeout(timer); if (cur) cur.classList.remove("playing"); cur = null; };
-    const play = el => {
-      if (cur === el) return; stop(); cur = el; el.classList.add("playing");
+    let timer = null, cur = null, pinned = false, wave = null, data = null;
+    const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire)!*\s*:/i.test(t);
+    const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
+    const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
+    const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+    const wv = document.getElementById("wave"), nbplay = document.getElementById("nbplay"), nbtime = document.getElementById("nbtime");
+    if (wv) {
+      const sc = document.createElement("script");
+      sc.src = base + "wave.js" + (ver ? "?v=" + ver : "");
+      sc.onload = () => { wave = ZetaWave(wv, pv); };
+      document.head.appendChild(sc);
+      fetch(base + "songs.json").then(r => r.json()).then(d => { data = d; });
+      nbplay.onclick = () => { pinned = true; clearTimeout(timer); pv.paused ? pv.play() : pv.pause(); };
+      ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => pv.addEventListener(ev, () => {
+        nbtime.textContent = `${mm(pv.currentTime || 0)} / ${mm(pv.duration || 0)}`;
+        nbplay.innerHTML = pv.paused ? "&#9654;" : "&#10074;&#10074;"; }));
+    }
+    const frame = el => {                     // the bar: this recording's waveform and marks, around the song
+      document.body.classList.add("playing");
+      document.getElementById("np").textContent = el.title.replace(/, start confirmed$/, "") + " · " + el.closest(".song").querySelector(".st").textContent;
+      if (!wave) return;
+      const show = data && data.shows.find(s => s.file === el.dataset.file), t = +el.dataset.t;
+      wave.load(base + "peaks/" + el.dataset.file.replace(/\.mp3$/, ".json"));
+      wave.marks(show ? show.songs.map(x => isMo(x.title)
+        ? {t: x.start, kind: isFire(x.title) ? "fire" : "moment", len: lenOf(x.title)}
+        : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}) : []);
+      const next = show ? show.songs.filter(x => !isMo(x.title) && x.start > t).map(x => x.start).sort((a, b) => a - b)[0] : null;
+      wave.zoom(Math.max(0, t - 20), (next || t + 300) + 20);
+    };
+    const stop = () => { pv.pause(); clearTimeout(timer); if (cur) cur.classList.remove("playing"); cur = null; pinned = false; };
+    const play = (el, keep) => {
+      if (cur === el) { if (keep) { pinned = true; clearTimeout(timer); } return; }
+      stop(); cur = el; pinned = !!keep; el.classList.add("playing"); frame(el);
       const src = zetaSrc(el.dataset.file, el.dataset.archive); pvFile = el.dataset.file;
-      const go = () => { pv.currentTime = +el.dataset.t; pv.play(); timer = setTimeout(stop, 30000); };
-      if (pv.getAttribute("src") !== src) { pv.src = src; pv.addEventListener("loadedmetadata", go, {once:true}); pv.load(); } else go();
+      const go = () => { pv.currentTime = +el.dataset.t; pv.play(); if (!pinned) timer = setTimeout(stop, 30000); };
+      if (pv.getAttribute("src") !== src) { pv.src = src; pv.preload = "metadata"; pv.addEventListener("loadedmetadata", go, {once:true}); pv.load(); } else go();
     };
     document.querySelectorAll(".ver").forEach(el => {
-      el.addEventListener("mouseenter", () => play(el));
-      el.addEventListener("mouseleave", stop);
-      el.addEventListener("click", () => cur === el ? stop() : play(el));
+      el.addEventListener("mouseenter", () => { if (!pinned) play(el); });   // a clicked song keeps playing
+      el.addEventListener("mouseleave", () => { if (!pinned) stop(); });
+      el.addEventListener("click", () => cur === el && pinned ? stop() : play(el, true));
     });
   }
 })();
