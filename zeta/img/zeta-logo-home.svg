@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1270 450" width="1270" height="450">
+<title>ZETA cauliflower</title>
+<g fill="none" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt">
+  <g stroke="#e8e2cf" stroke-width="58"><path d="M45 87 H360 L75 312 H385"/><path d="M690 87 H455 Q415 87 415 127 V272 Q415 312 455 312 H690"/><path d="M415 200 H575"/><path d="M715 87 H965 M840 87 V330"/><path d="M890 330 L1050 72 L1225 330"/></g>
+  <g stroke="#0f0f0f" stroke-width="50"><path d="M45 87 H360 L75 312 H385"/><path d="M690 87 H455 Q415 87 415 127 V272 Q415 312 455 312 H690"/><path d="M415 200 H575"/><path d="M715 87 H965 M840 87 V330"/><path d="M890 330 L1050 72 L1225 330"/></g>
+  <g stroke="#e8e2cf" stroke-width="40"><path d="M45 87 H360 L75 312 H385"/><path d="M690 87 H455 Q415 87 415 127 V272 Q415 312 455 312 H690"/><path d="M415 200 H575"/><path d="M715 87 H965 M840 87 V330"/><path d="M890 330 L1050 72 L1225 330"/></g>
+</g>
+
+<text x="48" y="428" font-family="Century Gothic, Futura, Avenir, Segoe UI, sans-serif" font-weight="300" font-size="54"
+      fill="#e8e2cf" textLength="1175" lengthAdjust="spacing">cauliflower</text>
+</svg>

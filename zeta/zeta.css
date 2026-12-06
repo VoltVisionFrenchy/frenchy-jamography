@@ -149,3 +149,10 @@ details.show a.liner img { height: 120px; border-radius: 6px; border: 1px solid 
 details.show a.liner:hover img { border-color: var(--accent); }
 details.show[open]::after { content: ""; display: block; clear: both; }
 @media (max-width: 500px) { details.show a.liner { float: none; display: inline-block; margin: 6px 6px 0 0; } details.show a.liner img { height: 90px; } }
+
+/* minimal home: the logo, centred, with the live rosette laid exactly over the A (Steve 2026-12-05) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+main.hero .logo { position: relative; width: min(100%, 860px, 150vh); margin: auto auto 0; }
+main.hero .logo img { width: 100%; display: block; }
+main.hero .logo #rosette { position: absolute; left: 77.8%; top: 42.4%; width: 10.08%; height: auto; aspect-ratio: 1; }
+main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .5px; }
