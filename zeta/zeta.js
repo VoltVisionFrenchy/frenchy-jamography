@@ -34,7 +34,7 @@
   let i = Math.floor(Math.random() * IMGS.length);
   const img = document.getElementById("hl"), bd = document.getElementById("backdrop");
   function show(){ const [src, text] = IMGS[i]; if (img) { img.src = base + src; img.alt = text; }
-                   if (bd) bd.style.backgroundImage = `url('${base + src}')`; }
+                   /* background stays plain black (Steve 2026-12-05: less noisy) */ }
   show();
   setInterval(()=>{ if (img) img.classList.add("fade");
     setTimeout(()=>{ i = (i + 1) % IMGS.length; show(); if (img) img.classList.remove("fade"); }, img ? 800 : 0); }, 7000);
