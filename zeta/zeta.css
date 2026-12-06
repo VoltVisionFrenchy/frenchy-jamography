@@ -82,3 +82,6 @@ body.playing main { padding-bottom: 110px; }
 /* moments (banter, jokes, notes) between the songs: small and dim, click to jump (Steve 2026-12-05) */
 .songs a.moment { color: var(--dim); font-style: italic; font-size: .82rem; text-decoration: none; }
 .songs a.moment:hover { color: var(--text); text-decoration: underline; }
+
+/* a song with a note: small pencil; point at the song to read the note (Steve 2026-12-05) */
+.songs .hasnote { color: #ffd27a; font-size: .75rem; margin-left: 3px; text-decoration: none; display: inline-block; }
