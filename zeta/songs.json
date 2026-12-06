@@ -9,24 +9,40 @@
    "duration": 2393,
    "songs": [
     {
-     "title": "Softball at Night (Frenchy Rating: 7/10)",
+     "title": "Softball at Night",
      "start": 3,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-05"
+      }
+     ]
     },
     {
-     "title": "Watch Me Stand (Frenchy Rating: 8/10)",
+     "title": "Watch Me Stand",
      "start": 322,
      "confirmed": true,
-     "gold": true
+     "gold": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-05"
+      }
+     ]
     },
     {
-     "title": "(Fire!!:  PeterGunn-style section)",
+     "title": "Fire: PeterGunn-style section",
      "start": 720,
      "confirmed": true,
      "gold": true
     },
     {
-     "title": "Banter:  Thanks to the Bus Trip",
+     "title": "Banter: Thanks to the Bus Trip",
      "start": 813,
      "confirmed": true
     },
@@ -71,12 +87,12 @@
      "confirmed": true
     },
     {
-     "title": "Banter:  Frenchy-BetterThankBeingInABeerStinkyBowlingAlley",
+     "title": "Banter: Frenchy-BetterThankBeingInABeerStinkyBowlingAlley",
      "start": 1200,
      "confirmed": true
     },
     {
-     "title": "Banter:  Frenchy-ShoutOut to the People who came on the Bus",
+     "title": "Banter: Frenchy-ShoutOut to the People who came on the Bus",
      "start": 1222,
      "confirmed": true
     },
@@ -97,7 +113,7 @@
    "songs": [
     {
      "title": "Note: set 2 starts",
-     "start": 30,
+     "start": 0,
      "confirmed": true
     },
     {
