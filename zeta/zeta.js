@@ -133,7 +133,7 @@
       if (!wave || !show) return;
       wave.load(base + "peaks/" + player.dataset.file.replace(/\.mp3$/, ".json"));
       wave.marks([...show.querySelectorAll("a.seek")].map(a => {
-        const moment = a.classList.contains("moment"), pill = a.nextElementSibling;
+        const moment = a.classList.contains("moment"), pill = a.parentElement.querySelector(".est");
         const lm = a.textContent.match(/(\d+):(\d{2})\s*$/);        // fire length, 30 s unless given
         return {t: +a.dataset.t, len: lm ? +lm[1] * 60 + +lm[2] : 30, label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
                 kind: moment ? (a.classList.contains("fire") ? "fire" : "moment")
@@ -167,6 +167,14 @@
       playFrom(show.dataset.file, +a.dataset.t, show.dataset.label + " · " + a.textContent);
     }));
     player.addEventListener("play", sync); player.addEventListener("pause", sync);
+    // the event list lights the line that is playing (Steve 2026-12-05)
+    let lit = null;
+    player.addEventListener("timeupdate", () => {
+      const show = document.querySelector(`.show[data-file="${player.dataset.file}"]`);
+      let cur = null;
+      if (show) for (const a of show.querySelectorAll(".ev a.seek")) if (+a.dataset.t <= player.currentTime + 0.5) cur = a.parentElement;
+      if (cur !== lit) { if (lit) lit.classList.remove("now"); if (cur) cur.classList.add("now"); lit = cur; }
+    });
   }
 
   // Liner notes open in a floating viewer: Esc closes, left and right arrows step through that show's scans

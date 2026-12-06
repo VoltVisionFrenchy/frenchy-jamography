@@ -106,6 +106,15 @@ nav.top span a.g.on { background: var(--accent); color: #111; }
 /* "Fire:" moments, a hot section of a song (Steve 2026-12-05) */
 .songs a.moment.fire { color: #ffb36b; font-style: normal; font-weight: 600; }
 
+/* a show's events by time, one per line, time first; moments indented under their song (Steve 2026-12-05) */
+details.show .songs { line-height: 1.5; }
+.songs .ev { display: flex; align-items: baseline; gap: 8px; padding: 2px 6px; border-radius: 6px; }
+.songs .ev .est { margin: 0; min-width: 3.6em; text-align: center; }
+.songs .ev .tm { min-width: 3.6em; text-align: center; color: var(--dim); font-size: .72rem; font-variant-numeric: tabular-nums;
+                 padding: 0 7px; margin-left: 2.2em; }
+.songs .ev.mo .hook { color: var(--dim); margin-left: -6px; }
+.songs .ev.now { background: #c9b6ff24; box-shadow: inset 3px 0 0 var(--accent); }
+
 /* alpha timeline (Steve 2026-12-05) */
 .tline div { padding: 7px 0; border-bottom: 1px solid var(--line); }
 .tline .d { display: inline-block; min-width: 7.5em; font-family: Consolas, monospace; font-weight: 700; color: #111;
