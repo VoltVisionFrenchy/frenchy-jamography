@@ -26,7 +26,7 @@
 <nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&#128293; Highlights</h1>
-<p class="tag">The fire sections from the tapes, one after another. Each clip plays its marked length (30 s unless given).</p>
+<p class="tag">The fire sections from the tapes, one after another. Each clip plays to its marked end (30 s where no end is marked yet).</p>
 <div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button><span class="dim" id="now"></span></div>
 <!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
 <div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span></div>
@@ -34,7 +34,7 @@
 <audio id="hl-player" preload="none"></audio>
 <div class="reel" id="reel">Loading...</div>
 </main>
-<script src="../zeta.js?v=a1a83fb8"></script>
+<script src="../zeta.js?v=25e02f20"></script>
 <script src="../wave.js?v=d9582bc2"></script>
 <script>
 // Highlights reel (Steve 2026-12-05): every "Fire: ..." moment in songs.json, played back to back.
@@ -50,12 +50,13 @@
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire)!*\s*:/i.test(t);
     d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x => {
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
-      clips.push({file: s.file, archive: s.archive, start: x.start, len: lenOf(x.title), text: label(x.title),
+      clips.push({file: s.file, archive: s.archive, start: x.start, len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
+                   text: label(x.title),
                   song: song ? song.title : "", where: `${s.date} ${s.where}`, show: s});
     }));
     if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the Recording Markup, press N and start the line with "Fire:".</p>'; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span><span class="in"></span>
-      <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${c.len} s</span></div>`).join("");
+      <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${Math.round(c.len)} s</span></div>`).join("");
     reel.querySelectorAll(".clip .t").forEach((el, i) => el.textContent = clips[i].text);
     reel.querySelectorAll(".clip .in").forEach((el, i) => el.textContent = clips[i].song ? "in " + clips[i].song : "");
     reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
@@ -76,7 +77,7 @@
     // the clip's recording on the timeline, framed around the fire section, with its songs and moments marked
     wave.load("../peaks/" + c.file.replace(/\.mp3$/, ".json"));
     wave.marks(c.show.songs.map(x => isMo2(x.title)
-      ? {t: x.start, kind: isFire(x.title) ? "fire" : "moment", len: lenOf(x.title)}
+      ? {t: x.start, kind: isFire(x.title) ? "fire" : "moment", len: x.end > x.start ? x.end - x.start : lenOf(x.title)}
       : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}));
     wave.zoom(Math.max(0, c.start - 45), c.start + c.len + 45);
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
