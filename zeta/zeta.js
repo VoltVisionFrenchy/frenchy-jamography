@@ -110,6 +110,29 @@
     player.addEventListener("play", sync); player.addEventListener("pause", sync);
   }
 
+  // Tapes: filter by sound quality, sort by date or best sound (Steve 2026-12-05). Unrated tapes count as 0.
+  const filt = document.querySelector(".filt");
+  if (filt) {
+    const list = filt.parentNode, items = [...list.querySelectorAll(".yr, details.show")];
+    let min = 0, sort = "date";
+    const apply = () => {
+      const shows = items.filter(x => x.matches("details.show"));
+      const snd = x => +(x.dataset.sound || 0);
+      if (sort === "sound") [...shows].sort((a, b) => snd(b) - snd(a)).forEach(x => list.insertBefore(x, list.querySelector("#nowbar")));
+      else items.forEach(x => list.insertBefore(x, list.querySelector("#nowbar")));
+      shows.forEach(x => x.style.display = snd(x) >= min ? "" : "none");
+      items.filter(x => x.matches(".yr")).forEach(y => {
+        let n = y.nextElementSibling, any = false;
+        while (n && n.matches("details.show")) { if (n.style.display !== "none") any = true; n = n.nextElementSibling; }
+        y.style.display = sort === "date" && any ? "" : "none";
+      });
+      filt.querySelectorAll("[data-min]").forEach(b => b.classList.toggle("on", +b.dataset.min === min));
+      filt.querySelectorAll("[data-sort]").forEach(b => b.classList.toggle("on", b.dataset.sort === sort));
+    };
+    filt.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.min) min = +b.dataset.min; if (b.dataset.sort) sort = b.dataset.sort; apply(); });
+  }
+
   // Songs: hover (or tap) a date to hear 30 seconds from the song's start.
   const pv = document.getElementById("preview");
   if (pv) {

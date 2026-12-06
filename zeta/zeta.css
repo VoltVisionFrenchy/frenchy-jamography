@@ -129,3 +129,9 @@ details.show .sn { color: var(--dim); font-size: .85rem; margin: 6px 0 0 44px; }
 details.show .songs { margin: 6px 0 2px 44px; line-height: 1.9; }
 details.show button.play { margin-right: 0; }
 @media (max-width: 500px) { details.show .songs, details.show .sn { margin-left: 0; } details.show .m { margin-left: 44px; } }
+
+/* Tapes: sound filter and sort */
+.filt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--dim); font-size: .85rem; margin: 4px 0 6px; }
+.filt button { background: none; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 1px 10px; cursor: pointer; font: inherit; }
+.filt button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+.filt .sep { width: 14px; }
