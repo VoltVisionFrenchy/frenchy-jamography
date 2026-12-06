@@ -294,4 +294,52 @@
       el.addEventListener("click", () => cur === el && pinned ? stop() : play(el, true));
     });
   }
+
+  // Fan votes (vov1607 GL#19, Steve 2026-12-06): on by Song, a visitor picks the best version of each song with one
+  // tap, no signup. Votes go to Steve's Google Sheet (scripts/fan-votes.gs in vov1607); the count goes up at once; a
+  // vote that cannot be sent waits in the browser and is sent again on the next visit. One pick per song per browser
+  // (it can be changed). The version with the most votes is the "Fans' pick".
+  const VOTE_URL = "";                                   // the Sheet's web app address (…/exec); empty = no buttons
+  if (VOTE_URL && document.querySelector(".song .ver")) {
+    const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
+    let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
+    const mine = store("zetaVotes") || {}, queue = store("zetaVoteQueue") || [];
+    let tallies = {};
+    const send = v => fetch(VOTE_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(v)});
+    const flush = () => { const q = store("zetaVoteQueue") || []; store("zetaVoteQueue", []);
+      q.forEach(v => send(v).catch(() => store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([v])))); };
+    const toast = document.createElement("div"); toast.className = "votetoast"; document.body.appendChild(toast);
+    const say = t => { toast.textContent = t; toast.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove("on"), 2200); };
+    const paint = () => document.querySelectorAll(".song").forEach(row => {
+      const song = row.querySelector(".st").textContent, t = tallies[song] || {};
+      const top = Math.max(0, ...Object.values(t));
+      row.querySelectorAll("button.vote").forEach(b => {
+        const n = t[b.dataset.version] || 0;
+        b.querySelector("span").textContent = n || "";
+        b.classList.toggle("mine", mine[song] === b.dataset.version);
+        b.previousElementSibling.classList.toggle("fanpick", top > 0 && n === top);
+      });
+    });
+    document.querySelectorAll(".song").forEach(row => {
+      const song = row.querySelector(".st").textContent;
+      row.querySelectorAll(".ver").forEach(v => {
+        const b = document.createElement("button");
+        b.className = "vote"; b.dataset.version = v.dataset.file; b.title = "vote: the best version of " + song;
+        b.innerHTML = "&#128077;<span></span>";
+        b.onclick = () => {
+          const t = tallies[song] = tallies[song] || {}, old = mine[song];
+          if (old === b.dataset.version) { say("you already picked this one"); return; }
+          if (old) t[old] = Math.max(0, (t[old] || 1) - 1);
+          t[b.dataset.version] = (t[b.dataset.version] || 0) + 1;
+          mine[song] = b.dataset.version; store("zetaVotes", mine); paint();
+          const vote = {song, version: b.dataset.version, voter, name: ""};
+          send(vote).then(() => say("Thanks, your vote counts!"))
+            .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
+        };
+        v.after(b);
+      });
+    });
+    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; paint(); }).catch(() => paint());
+    if (queue.length) flush();
+  }
 })();

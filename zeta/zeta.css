@@ -212,3 +212,14 @@ body.playing main { padding-bottom: 230px; }
 .est.ok { background: #6fcf7f; border-color: #6fcf7f; color: #111; }
 .est.ok.heard { box-shadow: 0 0 0 2px #0f0f0f, 0 0 0 3px #6fcf7f; }
 details.show .deep { font-size: .75rem; color: #7fe08f; border: 1px solid #6fcf7f66; border-radius: 999px; padding: 0 7px; }
+
+/* fan votes on by Song (vov1607 GL#19, Steve 2026-12-06) */
+button.vote { font-size: .75rem; margin: 0 8px 0 -2px; padding: 0 7px; border-radius: 999px; border: 1px solid #555; background: #1a1a1a;
+              color: var(--text); cursor: pointer; vertical-align: 1px; }
+button.vote span:not(:empty) { margin-left: 4px; font-variant-numeric: tabular-nums; }
+button.vote:hover { border-color: var(--accent); }
+button.vote.mine { background: #ffd27a; border-color: #ffd27a; color: #111; }
+.ver.fanpick::before { content: "\1F3C6 "; }
+.votetoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; border: 1px solid #ffd27a;
+             border-radius: 999px; padding: 6px 16px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+.votetoast.on { opacity: 1; }
