@@ -78,3 +78,7 @@ body.playing main { padding-bottom: 110px; }
 .brandrow .tag { margin-bottom: 0; }
 #rosette { width: 110px; height: 110px; flex: none; }
 @media (max-width: 500px) { #rosette { width: 78px; height: 78px; } .brandrow h1 { font-size: 1.8rem; } }
+
+/* moments (banter, jokes, notes) between the songs: small and dim, click to jump (Steve 2026-12-05) */
+.songs a.moment { color: var(--dim); font-style: italic; font-size: .82rem; text-decoration: none; }
+.songs a.moment:hover { color: var(--text); text-decoration: underline; }
