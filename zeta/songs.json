@@ -1267,7 +1267,38 @@
    "note": "",
    "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideA.mp3",
    "duration": 2516,
-   "songs": []
+   "songs": [
+    {
+     "title": "Bee",
+     "start": 127.0,
+     "confirmed": true
+    },
+    {
+     "title": "Prez",
+     "start": 422.0,
+     "confirmed": true
+    },
+    {
+     "title": "Contender",
+     "start": 635.0,
+     "confirmed": true
+    },
+    {
+     "title": "Dream",
+     "start": 1120.0,
+     "confirmed": true
+    },
+    {
+     "title": "Watch me Stand",
+     "start": 1506.0,
+     "confirmed": true
+    },
+    {
+     "title": "She was Excited",
+     "start": 2141.0,
+     "confirmed": true
+    }
+   ]
   },
   {
    "date": "1998-10-30",
