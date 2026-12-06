@@ -228,3 +228,9 @@ button.vote.mine { background: #ffd27a; border-color: #ffd27a; color: #111; }
 .votename p { color: var(--dim); margin: 6px 0; } .votename input { width: 100%; margin: 6px 0; padding: 6px 8px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; }
 .votename button { background: #222; color: #fff; border: 1px solid #555; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .votename button[data-a="name"] { background: #ffd27a; color: #111; border-color: #ffd27a; }
+
+/* a show's tape sides, one block each (Steve 2026-12-06) */
+details.show .sidehd { display: flex; align-items: center; gap: 8px; margin: 12px 0 2px 44px; padding-top: 8px; border-top: 1px dashed #3a3a42; }
+details.show .sidehd .m { margin-left: auto; }
+details.show .sideblk:first-of-type .sidehd { border-top: 0; padding-top: 0; }
+@media (max-width: 500px) { details.show .sidehd { margin-left: 0; } }

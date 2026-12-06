@@ -136,8 +136,11 @@
                            nbplay.innerHTML = player.paused ? "&#9654;" : "&#10074;&#10074;"; };
       ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => player.addEventListener(ev, tick));
     }
+    // a show holds one or more tape sides (.sideblk, one per file), played in order (Steve 2026-12-06)
+    const blk = file => document.querySelector(`.sideblk[data-file="${file}"]`) || document.querySelector(`.show[data-file="${file}"]`);
+    const filesOf = show => (show.dataset.files || show.dataset.file).split(" ");
     const sync = () => document.querySelectorAll(".show").forEach(s => {
-      const on = s.dataset.file === player.dataset.file;
+      const on = filesOf(s).includes(player.dataset.file);
       s.classList.toggle("on", on);
       s.querySelector("button.play").innerHTML = on && !player.paused ? "&#10074;&#10074;" : "&#9654;";
     });
@@ -145,7 +148,7 @@
     const wv = document.getElementById("wave");
     let wave = null;
     const setWave = () => {
-      const show = document.querySelector(`.show[data-file="${player.dataset.file}"]`);
+      const show = blk(player.dataset.file);
       if (!wave || !show) return;
       wave.load(base + "peaks/" + player.dataset.file.replace(/\.mp3$/, ".json"));
       wave.marks([...show.querySelectorAll("a.seek")].map(a => {
@@ -167,7 +170,7 @@
       document.body.classList.add("playing"); np.textContent = label;
       const go = () => { player.currentTime = t; player.play(); };
       if (player.dataset.file !== file) {
-        const sh = document.querySelector(`.show[data-file="${file}"]`);
+        const sh = blk(file);
         player.dataset.file = file; player.src = zetaSrc(file, sh && sh.dataset.archive); setWave();
         player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
       } else go();
@@ -175,19 +178,26 @@
     document.querySelectorAll("button.play").forEach(b => b.addEventListener("click", e => {
       e.preventDefault();                       // the button sits in the fold-out line: play, do not fold
       const show = b.closest(".show"); show.open = true;
-      if (player.dataset.file === show.dataset.file) { player.paused ? player.play() : player.pause(); }
-      else playFrom(show.dataset.file, 0, show.dataset.label);
+      if (filesOf(show).includes(player.dataset.file)) { player.paused ? player.play() : player.pause(); }
+      else { const first = filesOf(show)[0]; playFrom(first, 0, (blk(first) || show).dataset.label); }
     }));
     document.querySelectorAll("a.seek").forEach(a => a.addEventListener("click", e => {
       e.preventDefault();
-      const show = a.closest(".show");
-      playFrom(show.dataset.file, +a.dataset.t, show.dataset.label + " · " + a.textContent);
+      const side = a.closest(".sideblk") || a.closest(".show");
+      playFrom(side.dataset.file, +a.dataset.t, side.dataset.label + " · " + a.textContent);
     }));
     player.addEventListener("play", sync); player.addEventListener("pause", sync);
+    // at the end of a side, roll on to the show's next side
+    player.addEventListener("ended", () => {
+      const show = [...document.querySelectorAll(".show")].find(x => filesOf(x).includes(player.dataset.file));
+      if (!show) return;
+      const fs = filesOf(show), next = fs[fs.indexOf(player.dataset.file) + 1];
+      if (next) playFrom(next, 0, (blk(next) || show).dataset.label);
+    });
     // the event list lights the line that is playing (Steve 2026-12-05)
     let lit = null;
     player.addEventListener("timeupdate", () => {
-      const show = document.querySelector(`.show[data-file="${player.dataset.file}"]`);
+      const show = blk(player.dataset.file);
       let cur = null;
       if (show) for (const a of show.querySelectorAll(".ev a.seek")) if (+a.dataset.t <= player.currentTime + 0.5) cur = a.parentElement;
       if (cur !== lit) { if (lit) lit.classList.remove("now"); if (cur) cur.classList.add("now"); lit = cur; }
