@@ -2,10 +2,21 @@
 // SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's Recording Markup.
 //   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"note"|"fire", len}])  len: fire 30 s by default, others 0 (no span)
 // Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
-// Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans, double-click shows the
-// whole tape again. While zoomed in, the view follows the playhead.
+// Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans. While zoomed in, the
+// view follows the playhead. Buttons in the top-right corner (Steve 2026-12-06, replacing double-click, which also
+// counted as two clicks and made the playhead jump): + zoom in, - zoom out, whole tape.
 window.ZetaWave = function (canvas, audio) {
   const g = canvas.getContext("2d");
+  // the zoom buttons sit over the canvas's top-right corner, in a wrapper that takes the canvas's place
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:relative";
+  canvas.parentNode.insertBefore(wrap, canvas); wrap.appendChild(canvas);
+  const bar = document.createElement("div");
+  bar.style.cssText = "position:absolute;right:2px;top:16px;display:flex;gap:3px;z-index:2";
+  bar.innerHTML = [["in", "+", "zoom in (or mouse wheel)"], ["out", "&minus;", "zoom out"], ["all", "&#10530; whole tape", "show the whole tape"]]
+    .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
+         `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
+  wrap.appendChild(bar);
   let peaks = null, dur = 0, marks = [], hoverX = -1, queued = false;
   let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
   let drag = null, dragged = false, pending = null;
@@ -82,7 +93,7 @@ window.ZetaWave = function (canvas, audio) {
       g.fillStyle = "#fff"; g.fillText(mmss(t), Math.min(hoverX + 4 * dpr, W - 40 * dpr), H - bot - 13 * dpr);
     }
     if (v1 > v0) {
-      const s = `zoom ${mmss(a)} to ${mmss(b)}  (double-click: whole tape)`, tw = g.measureText(s).width;
+      const s = `zoom ${mmss(a)} to ${mmss(b)}`, tw = g.measureText(s).width;
       g.fillStyle = "#000a"; g.fillRect(W - tw - 10 * dpr, H - bot - 14 * dpr, tw + 8 * dpr, 13 * dpr);
       g.fillStyle = "#c9b6ff"; g.fillText(s, W - tw - 6 * dpr, H - bot - 13 * dpr);
     }
@@ -91,7 +102,17 @@ window.ZetaWave = function (canvas, audio) {
   const xOf = e => (e.clientX - canvas.getBoundingClientRect().left) * (window.devicePixelRatio || 1);
   const tOf = e => { const [a, b] = view(); return a + xOf(e) / canvas.width * (b - a); };
   canvas.addEventListener("click", e => { if (dragged) { dragged = false; return; } audio.currentTime = tOf(e); redraw(); });
-  canvas.addEventListener("dblclick", () => { v0 = v1 = 0; redraw(); });
+  // zoom around the playhead when it is in view, otherwise around the middle of the view
+  const zoomBy = f => {
+    const [a, b] = view(), now = audio.currentTime || 0, c = now >= a && now <= b ? now : (a + b) / 2;
+    clampView(c - (c - a) * f, c + (b - c) * f); redraw();
+  };
+  bar.addEventListener("click", e => {
+    const k = e.target.closest("button") && e.target.closest("button").dataset.z; if (!k) return;
+    e.stopPropagation();
+    if (k === "in") zoomBy(0.5); else if (k === "out") zoomBy(2); else { v0 = v1 = 0; redraw(); }
+  });
+  bar.addEventListener("mousedown", e => e.stopPropagation());
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
     const [a, b] = view(), span = b - a;
