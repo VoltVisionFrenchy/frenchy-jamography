@@ -203,3 +203,7 @@ body.playing main { padding-bottom: 230px; }
 
 /* Tapes: a song with its time checked and listened through is green, the same as by Song (Steve 2026-12-06) */
 .est.ok.heard { background: #6fcf7f; border-color: #6fcf7f; color: #111; }
+
+/* song titles in plain white, no underline (Steve 2026-12-06: why purple?); purple shows only on hover */
+.songs .ev.sg a.seek { color: var(--text); text-decoration: none; }
+.songs .ev.sg a.seek:hover { color: var(--accent); text-decoration: underline; }
