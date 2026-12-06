@@ -411,70 +411,303 @@
    "songs": [
     {
      "title": "Note: set 2 starts",
-     "start": 0,
-     "confirmed": true
+     "start": 0.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
-     "title": "Zeppelin Interlude",
-     "start": 0,
+     "title": "Zeppelin Breakdown",
+     "start": 0.0,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
      "listened": true,
      "credits": "with DJ Drama and Laczi on drums"
     },
     {
-     "title": "She Was Excited",
-     "start": 246,
+     "title": "Banter: Jeff said: As usual we are missing our bass player",
+     "start": 174.0,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: Steve, Steve, Steve",
+     "start": 186.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Fresh out of the stall, Mr Stephen French on the bass guitar",
+     "start": 195.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: Finger!!",
+     "start": 204.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: another round of applause for DJ Bloom",
+     "start": 206.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "She Was Excited",
+     "start": 236.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
      "listened": true,
-     "suggest": true,
      "credits": "with DJ Drama"
     },
     {
+     "title": "Fire: Nice jam!!",
+     "start": 425.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "end": 444.4
+    },
+    {
      "title": "Banter: Shout out to Prez",
-     "start": 628,
-     "confirmed": true
+     "start": 628.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Banter: Shout out to Bloom (Drama)",
-     "start": 667,
-     "confirmed": true
+     "start": 667.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Watch Me Stand",
-     "start": 678,
+     "start": 678.0,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "gold": true,
      "listened": true
     },
     {
+     "title": "Fire: Peter Gunn style theme",
+     "start": 963.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "end": 1049.3
+    },
+    {
      "title": "Plasma Jam",
-     "start": 1096,
-     "confirmed": false,
+     "start": 1089.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "gold": true,
      "listened": true
     },
     {
      "title": "Over the Outside",
-     "start": 1183,
-     "confirmed": true
+     "start": 1183.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "gold": true,
+     "listened": true
     },
     {
      "title": "Banter: Alien Invasion",
-     "start": 1638,
-     "confirmed": true
+     "start": 1638.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Banter: Frenchy forgot the mailing list",
-     "start": 1684,
-     "confirmed": true
+     "start": 1684.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: pity party for Steve",
+     "start": 1704.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Chris said: Alien Invasion",
+     "start": 1710.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Humility",
-     "start": 1789,
-     "confirmed": true
+     "start": 1789.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: special tanks, same damn songs",
+     "start": 2220.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Superstition",
-     "start": 2282,
-     "confirmed": false
+     "start": 2277.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     }
    ],
    "sound": 8
@@ -671,48 +904,91 @@
    "duration": 1778,
    "songs": [
     {
+     "title": "Banter: Frenchy said: hes got a story already",
+     "start": 4.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Jeffs gettting ready, we are Zeta Cauliflower",
+     "start": 14.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
      "title": "Simplethink",
-     "start": 51,
-     "confirmed": false
+     "start": 43.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     },
     {
-     "title": "Banter: Bass Too Loud",
-     "start": 117,
-     "confirmed": true
+     "title": "Note: Bass Too Loud",
+     "start": 114.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 2,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
-     "title": "Banter: harsh riff",
-     "start": 321,
+     "title": "Note: harsh riff",
+     "start": 321.0,
      "confirmed": true
     },
     {
      "title": "Banter: harsh outro",
-     "start": 339,
+     "start": 339.0,
      "confirmed": true
     },
     {
      "title": "Buzz",
-     "start": 429,
+     "start": 429.0,
      "confirmed": false
     },
     {
      "title": "Dream",
-     "start": 793,
+     "start": 793.0,
      "confirmed": false
     },
     {
      "title": "Bee",
-     "start": 1087,
+     "start": 1087.0,
      "confirmed": false
     },
     {
      "title": "Electric Avenue",
-     "start": 1397,
+     "start": 1397.0,
      "confirmed": false
     },
     {
      "title": "Prez",
-     "start": 1595,
+     "start": 1595.0,
      "confirmed": false,
      "suggest": true
     }
