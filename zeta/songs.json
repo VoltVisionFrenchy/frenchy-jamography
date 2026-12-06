@@ -94,7 +94,7 @@
      ]
     },
     {
-     "title": "DuckButter",
+     "title": "Smokin Ozone",
      "start": 1134.0,
      "confirmed": true,
      "reviews": [
@@ -272,7 +272,7 @@
   },
   {
    "date": "1997-05-03",
-   "where": "Emanon Fest, Rochester NY",
+   "where": "Emanon Fest, RIT, Rochester NY",
    "note": "bus trip; rough recording",
    "file": "1997-05-03_ZetaCauliflower_BusTrip_EmanonFest_RochesterNY.mp3",
    "duration": 2055,
@@ -1035,7 +1035,8 @@
      "confirmed": true,
      "suggest": true
     }
-   ]
+   ],
+   "prez_no": "70"
   },
   {
    "date": "1998-03-22",
@@ -1110,7 +1111,8 @@
      "start": 1417.5,
      "confirmed": true
     }
-   ]
+   ],
+   "prez_no": "70"
   },
   {
    "date": "1998-05-30",
@@ -1120,14 +1122,15 @@
    "duration": 1431,
    "songs": [
     {
-     "title": "Unidentified (frenchy cannot remember yet, Lyrics@end: and I know, where you want to go)",
-     "start": 0.0,
+     "title": "Humility",
+     "start": 2.0,
      "confirmed": true
     },
     {
      "title": "Over the Outside",
      "start": 244.0,
-     "confirmed": true
+     "confirmed": true,
+     "credits": "w/ Dave Hamilton, drummer from Dr. Hoffman's"
     },
     {
      "title": "You Want To",
