@@ -309,7 +309,7 @@
   // tap, no signup. Votes go to Steve's Google Sheet (scripts/fan-votes.gs in vov1607); the count goes up at once; a
   // vote that cannot be sent waits in the browser and is sent again on the next visit. One pick per song per browser
   // (it can be changed). The version with the most votes is the "Fans' pick".
-  const VOTE_URL = "";                                   // the Sheet's web app address (…/exec); empty = no buttons
+  const VOTE_URL = "https://script.google.com/macros/s/AKfycbx0wkCeVmKcc4Od1opZDNZX1hcJlyn4v9JMqwCZzHjj0QXSPRtkX0j5kRsXrwyi4BpH/exec";   // Steve's "Zeta votes" Sheet (public on purpose)
   if (VOTE_URL && document.querySelector(".song .ver")) {
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
     let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
