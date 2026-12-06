@@ -273,6 +273,14 @@
       wave.zoom(Math.max(0, t - 20), (next || t + 300) + 20);
     };
     const stop = () => { pv.pause(); clearTimeout(timer); if (cur) cur.classList.remove("playing"); cur = null; pinned = false; };
+    // a song cut by a tape flip (pill marked A->B) plays on into the next side from its start
+    pv.addEventListener("ended", () => {
+      if (!cur || !cur.dataset.next) return;
+      const file = cur.dataset.next, sh = document.querySelector(`.ver[data-file="${file}"]`);
+      pvFile = file; pv.src = zetaSrc(file, sh && sh.dataset.archive);
+      pv.addEventListener("loadedmetadata", () => { pv.currentTime = 0; pv.play(); }, {once: true}); pv.load();
+      if (wave) { wave.load(base + "peaks/" + file.replace(/\.mp3$/, ".json")); wave.zoom(0, 120); }
+    });
     const play = (el, keep) => {
       if (cur === el) { if (keep) { pinned = true; clearTimeout(timer); } return; }
       stop(); cur = el; pinned = !!keep; el.classList.add("playing"); frame(el);
@@ -281,9 +289,8 @@
       if (pv.getAttribute("src") !== src) { pv.src = src; pv.preload = "metadata"; pv.addEventListener("loadedmetadata", go, {once:true}); pv.load(); } else go();
     };
     document.querySelectorAll(".ver").forEach(el => {
-      el.addEventListener("mouseenter", () => { if (!pinned) play(el); });   // a clicked song keeps playing
-      el.addEventListener("mouseleave", () => { if (!pinned) stop(); });
-      el.addEventListener("click", () => cur === el && pinned ? stop() : play(el, true));
+      // click to play, click again to stop; no playing on hover (Steve 2026-12-06: "mouseover is a bad idea")
+      el.addEventListener("click", () => cur === el ? stop() : play(el, true));
     });
   }
 

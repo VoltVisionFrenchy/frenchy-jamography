@@ -229,3 +229,6 @@ details.show .sidehd { display: flex; align-items: center; gap: 8px; margin: 12p
 details.show .sidehd .m { margin-left: auto; }
 details.show .sideblk:first-of-type .sidehd { border-top: 0; padding-top: 0; }
 @media (max-width: 500px) { details.show .sidehd { margin-left: 0; } }
+
+/* a song continued after a tape flip (Steve 2026-12-06) */
+.songs .ev .cont { font-weight: 400; color: var(--dim); font-size: .85rem; }
