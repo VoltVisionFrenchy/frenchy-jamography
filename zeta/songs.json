@@ -10,14 +10,14 @@
    "songs": [
     {
      "title": "Softball at Night",
-     "start": 3,
+     "start": 3.0,
      "confirmed": true,
      "reviews": [
       {
        "by": "frenchy",
-       "stars": 7,
+       "stars": 8,
        "text": "",
-       "at": "2026-12-05"
+       "at": "2026-12-06"
       }
      ],
      "gold": true,
@@ -25,7 +25,7 @@
     },
     {
      "title": "Watch Me Stand",
-     "start": 322,
+     "start": 322.0,
      "confirmed": true,
      "reviews": [
       {
@@ -40,7 +40,7 @@
     },
     {
      "title": "Fire: PeterGunn-style section",
-     "start": 720,
+     "start": 720.0,
      "confirmed": true,
      "reviews": [
       {
@@ -50,11 +50,12 @@
        "at": "2026-12-06"
       }
      ],
+     "end": 769.9,
      "gold": true
     },
     {
      "title": "Banter: Thanks to the Bus Trip",
-     "start": 813,
+     "start": 813.0,
      "confirmed": true,
      "reviews": [
       {
@@ -67,8 +68,204 @@
     },
     {
      "title": "Buick",
-     "start": 865,
-     "confirmed": true
+     "start": 865.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Jeff said: Bus Trip 30 people from our homebase",
+     "start": 1102.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "DuckButter",
+     "start": 1134.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: dedicated to yous guys",
+     "start": 1567.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Over the Outside",
+     "start": 1572.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "gold": true,
+     "listened": true
+    },
+    {
+     "title": "Fire: Frenchy said: Tribute to Roger Waters",
+     "start": 1729.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "end": 1903.5
+    },
+    {
+     "title": "Banter: Frenchy said: World Peace Gilmore & Waters",
+     "start": 2025.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Bee",
+     "start": 2041.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Jeff said: Thank you we are Zeta Cauliflower",
+     "start": 2272.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: We only play good when you guys are in front of us",
+     "start": 2286.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Nobody get arrested tonight",
+     "start": 2318.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: his name is Taste N8",
+     "start": 2329.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: N8 said: Band intros",
+     "start": 2340.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Im otherwise known as the Biscuit Lover",
+     "start": 2360.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Dont get mugged, dont get lost and dont get shot",
+     "start": 2384.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     }
    ],
    "sound": 9
