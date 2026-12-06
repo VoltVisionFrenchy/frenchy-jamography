@@ -1,5 +1,5 @@
 // Zeta timeline: a waveform of the whole tape with the songs and moments marked on it, like Ableton or
-// SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's Tape Markup.
+// SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's Recording Markup.
 //   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"fire", len}])
 // Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
 // Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans, double-click shows the
