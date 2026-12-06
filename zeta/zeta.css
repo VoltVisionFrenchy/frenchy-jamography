@@ -200,3 +200,6 @@ body.playing main { padding-bottom: 230px; }
 /* by Song: a version with its time checked and listened through is green (Steve 2026-12-06) */
 .ver.done { color: #7fe08f; border-color: #6fcf7f; background: #6fcf7f14; }
 .ver.done.playing { background: #6fcf7f; color: #111; }
+
+/* Tapes: a song with its time checked and listened through is green, the same as by Song (Steve 2026-12-06) */
+.est.ok.heard { background: #6fcf7f; border-color: #6fcf7f; color: #111; }
