@@ -109,6 +109,15 @@
   if (player) {
     zetaFallback(player, () => player.dataset.file);
     const np = document.getElementById("np");
+    // the bar's own play button and clock (the browser's audio bar is gone: one timeline only)
+    const nbplay = document.getElementById("nbplay"), nbtime = document.getElementById("nbtime");
+    const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+    if (nbplay) {
+      nbplay.onclick = () => { player.paused ? player.play() : player.pause(); };
+      const tick = () => { nbtime.textContent = `${mm(player.currentTime || 0)} / ${mm(player.duration || 0)}`;
+                           nbplay.innerHTML = player.paused ? "&#9654;" : "&#10074;&#10074;"; };
+      ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => player.addEventListener(ev, tick));
+    }
     const sync = () => document.querySelectorAll(".show").forEach(s => {
       const on = s.dataset.file === player.dataset.file;
       s.classList.toggle("on", on);
