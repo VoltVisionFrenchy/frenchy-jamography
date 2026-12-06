@@ -54,7 +54,7 @@
      "gold": true
     },
     {
-     "title": "Banter: Thanks to the Bus Trip",
+     "title": "Banter: Frenchy said: Thanks to the Bus Trip",
      "start": 813.0,
      "confirmed": true,
      "reviews": [
@@ -279,43 +279,125 @@
    "songs": [
     {
      "title": "You Want To",
-     "start": 0,
-     "confirmed": true
+     "start": 0.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Watch Me Stand",
-     "start": 371,
-     "confirmed": true
+     "start": 371.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Banter: Frenchy-Come on Jeffrey!",
-     "start": 803,
-     "confirmed": true
+     "start": 804.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Banter: Frenchy-We got a wierd one for you",
-     "start": 809,
-     "confirmed": true
+     "start": 809.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Softball",
-     "start": 848,
-     "confirmed": true
+     "start": 848.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Banter: Frenchy-BetterThankBeingInABeerStinkyBowlingAlley",
-     "start": 1200,
-     "confirmed": true
+     "start": 1200.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Banter: Frenchy-ShoutOut to the People who came on the Bus",
-     "start": 1222,
-     "confirmed": true
+     "start": 1222.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Over the Outside",
-     "start": 1234,
-     "confirmed": true
+     "start": 1234.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Bee",
+     "start": 1746.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 5,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     }
    ],
    "sound": 3
@@ -405,21 +487,181 @@
    "duration": 1510,
    "songs": [
     {
-     "title": "Banter: telephone rings",
-     "start": 574,
-     "confirmed": true
+     "title": "Note: Note: set 2 continues",
+     "start": 0.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 3,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Its either Cigarettes or Whiskey thats doing it",
+     "start": 7.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: I think I'll keep the whiskey",
+     "start": 13.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Uprise",
+     "start": 20.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Note: Frenchy: Late and sloppy!!",
+     "start": 42.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 2,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Pet Alien responsible for Good Weather lately",
+     "start": 526.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 4,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Telephone rings",
+     "start": 563.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "gold": true,
+     "listened": true
     },
     {
      "title": "Buick",
-     "start": 916,
-     "confirmed": false
+     "start": 886.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: This will be our last one",
+     "start": 1115.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: I was told to settle down, so I will be a little submissive this one",
+     "start": 1120.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: girls screaming",
+     "start": 1131.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: We love you",
+     "start": 1139.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "You Want To",
-     "start": 1128,
-     "confirmed": false
+     "start": 1142.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
     }
-   ]
+   ],
+   "sound": 7
   },
   {
    "date": "1998-03-22",
