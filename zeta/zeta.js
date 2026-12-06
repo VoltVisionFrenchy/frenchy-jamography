@@ -1,4 +1,4 @@
-// Zeta Cauliflower pages: rotating archive images, seek links on Shows, 30 s previews on Songs.
+// Zeta Cauliflower pages: home rosette, seek links on Shows, 30 s previews on Songs.
 (function(){
   // base folder from the style link; the link may carry a version tag, zeta.css?v=... (scripts/bump_assets.py)
   const base = document.querySelector('link[href*="zeta.css"]').getAttribute("href").replace(/zeta\.css.*$/, "");
@@ -48,24 +48,6 @@
       const h = a.getAttribute("href");
       if (!/^[a-z]+:|^#/i.test(h) && (h === "" || h.endsWith("/"))) a.setAttribute("href", h + "index.html");
     });
-  const IMGS = [
-    ["img/niteline-magazine.jpg", "Nite-Line Magazine, August 17: \"Greek vegetables? Not on your life.\""],
-    ["img/schedule-blue-heron-1995.jpg", "1995 Great Blue Heron Music Festival: main stage and dance tent"],
-    ["img/poster-blue-heron-1998.jpg", "1998 Great Blue Heron Music Festival poster"],
-    ["img/poster-blue-heron-2000.jpg", "2000 Great Blue Heron Music Festival: \"Wavelength Navigators, Alt-Rock\""],
-    ["liner/1997-05-02_BusTrip_WNYmusicFest.jpg", "Tape: 1997-05-02 WNY Music Fest, Buffalo"],
-    ["liner/1998-10-03_FrewsburgFireHall_Tape2of2.jpg", "Tape: 1998-10-03 Frewsburg Fire Hall"],
-    ["liner/1998-10-30_BeggarsBanquet.jpg", "Tape: 1998-10-30 Beggars Banquet"],
-    ["liner/ZetaStudio.jpg", "Tape: Zeta Studio"]
-  ];
-  let i = Math.floor(Math.random() * IMGS.length);
-  const img = document.getElementById("hl"), bd = document.getElementById("backdrop");
-  function show(){ const [src, text] = IMGS[i]; if (img) { img.src = base + src; img.alt = text; }
-                   /* background stays plain black (Steve 2026-12-05: less noisy) */ }
-  show();
-  setInterval(()=>{ if (img) img.classList.add("fade");
-    setTimeout(()=>{ i = (i + 1) % IMGS.length; show(); if (img) img.classList.remove("fade"); }, img ? 800 : 0); }, 7000);
-
   // Home: the rosette from the A of the old ZETA sticker (vov1607 GL#15). One Spirograph line: a wheel of
   // w = 8 teeth rolling inside a ring of n = 13 (13 loops, the first pointing down), hole 0.49 of the outer
   // size. It rests as on the sticker, then now and then breathes and swirls with motion trails, and comes
