@@ -47,7 +47,7 @@ window.ZetaWave = function (canvas, audio) {
     }
     // markers: songs as lines with a label on top, moments as an icon underneath
     g.font = `${10.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
-    let labelEnd = -1;
+    const rowEnd = [-1, -1];                                // two label rows, so close songs both keep their names
     for (const m of marks) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
@@ -64,11 +64,13 @@ window.ZetaWave = function (canvas, audio) {
       g.setLineDash(m.kind === "est" ? [3 * dpr, 3 * dpr] : []);
       g.beginPath(); g.moveTo(x + 0.5, top - 2 * dpr); g.lineTo(x + 0.5, H - bot); g.stroke(); g.setLineDash([]);
       const tw = g.measureText(m.label).width;
-      if (x > labelEnd) {                                   // skip a label that would overlap the previous one
-        g.fillStyle = m.kind === "est" ? "#ff8a8a" : "#eaeaea";
-        g.fillText(m.label, Math.max(0, Math.min(x + 3 * dpr, W - tw - 2 * dpr)), 1 * dpr);
-        labelEnd = x + tw + 8 * dpr;
-      }
+      const lx = Math.max(0, Math.min(x + 3 * dpr, W - tw - 2 * dpr));
+      const row = lx > rowEnd[0] ? 0 : lx > rowEnd[1] ? 1 : (rowEnd[0] <= rowEnd[1] ? 0 : 1);
+      const ly = row === 0 ? 1 * dpr : top + 1 * dpr;
+      if (row === 1) { g.fillStyle = "#000c"; g.fillRect(lx - 2 * dpr, ly - 1 * dpr, tw + 4 * dpr, 13 * dpr); }
+      g.fillStyle = m.kind === "est" ? "#ff8a8a" : "#eaeaea";
+      g.fillText(m.label, lx, ly);
+      rowEnd[row] = lx + tw + 8 * dpr;
     }
     // playhead, hover time, zoom badge
     if (pos >= 0 && pos <= W) { g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top - bot + 4 * dpr); }
