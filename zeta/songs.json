@@ -7,7 +7,36 @@
    "note": "bus trip; short set, good sound",
    "file": "1997-05-02_ZetaCauliflower_BusTrip_WNYmusicFest_BuffaloNY.mp3",
    "duration": 2393,
-   "songs": []
+   "songs": [
+    {
+     "title": "Softball at Night (Frenchy Rating: 7/10)",
+     "start": 3,
+     "confirmed": true
+    },
+    {
+     "title": "Watch Me Stand (Frenchy Rating: 8/10)",
+     "start": 322,
+     "confirmed": true,
+     "gold": true
+    },
+    {
+     "title": "(Fire!!:  PeterGunn-style section)",
+     "start": 720,
+     "confirmed": true,
+     "gold": true
+    },
+    {
+     "title": "Banter:  Thanks to the Bus Trip",
+     "start": 813,
+     "confirmed": true
+    },
+    {
+     "title": "Buick",
+     "start": 865,
+     "confirmed": true
+    }
+   ],
+   "sound": 9
   },
   {
    "date": "1997-05-03",
@@ -56,7 +85,8 @@
      "start": 1234,
      "confirmed": true
     }
-   ]
+   ],
+   "sound": 3
   },
   {
    "date": "1998-02-14",
@@ -78,12 +108,14 @@
     {
      "title": "She Was Excited",
      "start": 254,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     },
     {
      "title": "Prez",
      "start": 658,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     },
     {
      "title": "Banter: bloom",
@@ -206,7 +238,8 @@
     {
      "title": "Prez",
      "start": 1595,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     }
    ]
   },
@@ -220,7 +253,8 @@
     {
      "title": "Uprise",
      "start": 10,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     },
     {
      "title": "Superstition",
@@ -230,7 +264,8 @@
     {
      "title": "Smokin Ozone",
      "start": 826,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     },
     {
      "title": "Buick",
@@ -360,7 +395,8 @@
     {
      "title": "Contender",
      "start": 2411,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     }
    ]
   },
@@ -374,7 +410,8 @@
     {
      "title": "Contender (2nd half)",
      "start": 0,
-     "confirmed": true
+     "confirmed": true,
+     "suggest": true
     },
     {
      "title": "Banter: New Fucking Song Announcement",
@@ -389,7 +426,8 @@
     {
      "title": "She Was Excited",
      "start": 538,
-     "confirmed": false
+     "confirmed": false,
+     "suggest": true
     },
     {
      "title": "Banter: Frenchy 1999 announcement",
