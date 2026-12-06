@@ -1,6 +1,6 @@
 // Zeta timeline: a waveform of the whole tape with the songs and moments marked on it, like Ableton or
 // SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's Recording Markup.
-//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"fire", len}])
+//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"note"|"fire", len}])
 // Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
 // Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans, double-click shows the
 // whole tape again. While zoomed in, the view follows the playhead.
@@ -54,9 +54,9 @@ window.ZetaWave = function (canvas, audio) {
         g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
       }
       if (x < -20 * dpr || x > W + 2) continue;
-      if (m.kind === "moment" || m.kind === "fire") {
+      if (m.kind === "moment" || m.kind === "fire" || m.kind === "note") {   // note: a remark on the music (Steve 2026-12-06)
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
-        g.fillText(m.kind === "fire" ? "\u{1F525}" : "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
+        g.fillText(m.kind === "fire" ? "\u{1F525}" : m.kind === "note" ? "\u{1F3B5}" : "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
         g.font = `${10.5 * dpr}px Segoe UI, sans-serif`;
         continue;
       }
