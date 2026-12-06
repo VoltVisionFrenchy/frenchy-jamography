@@ -136,7 +136,7 @@
      "listened": true
     },
     {
-     "title": "Fire: Frenchy said: Tribute to Roger Waters",
+     "title": "Quote: Frenchy said: Tribute to Roger Waters",
      "start": 1729.5,
      "confirmed": true,
      "reviews": [
@@ -306,7 +306,7 @@
      "listened": true
     },
     {
-     "title": "Banter: Frenchy-Come on Jeffrey!",
+     "title": "Banter: Frenchy said: Come on Jeffrey!",
      "start": 804.0,
      "confirmed": true,
      "reviews": [
@@ -319,7 +319,7 @@
      ]
     },
     {
-     "title": "Banter: Frenchy-We got a wierd one for you",
+     "title": "Banter: Frenchy said: We got a wierd one for you",
      "start": 809.0,
      "confirmed": true,
      "reviews": [
@@ -346,7 +346,7 @@
      "listened": true
     },
     {
-     "title": "Banter: Frenchy-BetterThankBeingInABeerStinkyBowlingAlley",
+     "title": "Banter: Frenchy said: Better Thank Being In A Beer Stinky Bowling Alley",
      "start": 1200.0,
      "confirmed": true,
      "reviews": [
@@ -359,7 +359,7 @@
      ]
     },
     {
-     "title": "Banter: Frenchy-ShoutOut to the People who came on the Bus",
+     "title": "Banter: Frenchy said: Shout Out to the People who came on the Bus",
      "start": 1222.0,
      "confirmed": true,
      "reviews": [
@@ -720,7 +720,7 @@
    "duration": 1510,
    "songs": [
     {
-     "title": "Note: Note: set 2 continues",
+     "title": "Note: set 2 continues",
      "start": 0.0,
      "confirmed": true,
      "reviews": [
@@ -944,7 +944,7 @@
      "listened": true
     },
     {
-     "title": "Note: Bass Too Loud",
+     "title": "Note: Bass Too Loud and super trebly",
      "start": 114.0,
      "confirmed": true,
      "reviews": [
@@ -957,39 +957,82 @@
      ]
     },
     {
-     "title": "Note: harsh riff",
-     "start": 321.0,
-     "confirmed": true
-    },
-    {
-     "title": "Banter: harsh outro",
-     "start": 339.0,
-     "confirmed": true
+     "title": "Banter: Frenchy said: How many people out there are here tonight?",
+     "start": 381.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Buzz",
-     "start": 429.0,
-     "confirmed": false
+     "start": 428.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: that was dedicated to every 3rd person in the room",
+     "start": 733.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Dream",
-     "start": 793.0,
-     "confirmed": false
+     "start": 766.0,
+     "confirmed": true
+    },
+    {
+     "title": "Note: Bass Too Loud and super trebly",
+     "start": 787.0,
+     "confirmed": true
     },
     {
      "title": "Bee",
-     "start": 1087.0,
-     "confirmed": false
+     "start": 1044.0,
+     "confirmed": true
+    },
+    {
+     "title": "Banter: Frenchy said: ok, that was dedicated to Jesus himself tonight, thats right",
+     "start": 1308.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-06"
+      }
+     ]
     },
     {
      "title": "Electric Avenue",
-     "start": 1397.0,
-     "confirmed": false
+     "start": 1337.0,
+     "confirmed": true
     },
     {
      "title": "Prez",
-     "start": 1595.0,
-     "confirmed": false,
+     "start": 1593.5,
+     "confirmed": true,
      "suggest": true
     }
    ]
@@ -1109,12 +1152,12 @@
      "confirmed": true
     },
     {
-     "title": "Banter: StrangePreMidnightPause",
+     "title": "Note: StrangePreMidnightPause",
      "start": 227,
      "confirmed": true
     },
     {
-     "title": "Banter: NYE1999",
+     "title": "Note: NYE1999 (to check by ear: countdown, or when midnight hit?)",
      "start": 299,
      "confirmed": true
     },
