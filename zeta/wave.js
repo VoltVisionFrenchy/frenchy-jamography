@@ -1,6 +1,6 @@
 // Zeta timeline: a waveform of the whole tape with the songs and moments marked on it, like Ableton or
 // SoundCloud (Steve 2026-12-05). Used by the Tapes page player bar and by Steve's Recording Markup.
-//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"note"|"fire", len}])
+//   const w = ZetaWave(canvas, audio);  w.load(peaksUrl);  w.marks([{t, label, kind: "song"|"est"|"moment"|"note"|"fire", len}])  len: fire 30 s by default, others 0 (no span)
 // Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
 // Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans, double-click shows the
 // whole tape again. While zoomed in, the view follows the playhead.
@@ -52,6 +52,8 @@ window.ZetaWave = function (canvas, audio) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
         g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
+      } else if ((m.kind === "note" || m.kind === "moment") && m.len > 0) {   // any other moment with an end (Steve 2026-12-06)
+        g.fillStyle = m.kind === "note" ? "#7fb6ff2a" : "#ffffff1c"; g.fillRect(x, top, m.len / span * W, H - top - bot);
       }
       if (x < -20 * dpr || x > W + 2) continue;
       if (m.kind === "moment" || m.kind === "fire" || m.kind === "note") {   // note: a remark on the music (Steve 2026-12-06)
