@@ -41,7 +41,7 @@
   let clips = [], cur = -1, auto = false;
   fetch("../songs.json").then(r => r.json()).then(d => {
     d.shows.forEach(s => s.songs.filter(x => isFire(x.title)).forEach(x =>
-      clips.push({file: s.file, start: x.start, len: lenOf(x.title), text: label(x.title), where: `${s.date} ${s.where}`})));
+      clips.push({file: s.file, archive: s.archive, start: x.start, len: lenOf(x.title), text: label(x.title), where: `${s.date} ${s.where}`})));
     if (!clips.length) { reel.innerHTML = '<p class="dim">No fire marked yet. In the song timer, press N and start the line with "Fire:".</p>'; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">&#128293;</span><span class="t"></span>
       <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${c.len} s</span></div>`).join("");
@@ -54,7 +54,7 @@
     reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
     now.textContent = `${i + 1} of ${clips.length}: ${c.text}`;
     const go = () => { au.currentTime = c.start; au.play(); };
-    const src = "../audio/" + c.file;
+    const src = c.archive ? "https://archive.org/download/" + c.archive : "../audio/" + c.file;
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();
   }

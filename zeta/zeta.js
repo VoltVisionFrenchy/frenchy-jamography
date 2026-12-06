@@ -2,6 +2,19 @@
 (function(){
   const base = document.querySelector('link[href$="zeta.css"]').getAttribute("href").replace("zeta.css", "");
 
+  // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
+  // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
+  // fails to load, the copy on this site takes over at the same spot. Without "archive" it plays from this site.
+  window.zetaSrc = (file, archive) => archive ? "https://archive.org/download/" + archive : base + "audio/" + file;
+  // If the archive.org copy fails, switch to this site's copy at the same spot (once per element).
+  window.zetaFallback = (el, fileOf) => el.addEventListener("error", () => {
+    const file = fileOf(); if (!file || !/archive\.org/.test(el.currentSrc || el.src)) return;
+    const t = el.currentTime || +(el.dataset.t || 0);
+    el.src = base + "audio/" + file; el.load();
+    el.addEventListener("loadedmetadata", () => { el.currentTime = t; el.play(); }, {once: true});
+  });
+
+
   // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
   // The links written in each page are the fallback when scripts are off.
   const MENU = [["alpha/", "&alpha;", "Story"], ["shows/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
@@ -82,6 +95,7 @@
   // timeline). A show's play button starts it; a song link jumps the player to the song's start.
   const player = document.getElementById("player");
   if (player) {
+    zetaFallback(player, () => player.dataset.file);
     const np = document.getElementById("np");
     const sync = () => document.querySelectorAll(".show").forEach(s => {
       const on = s.dataset.file === player.dataset.file;
@@ -113,7 +127,8 @@
       document.body.classList.add("playing"); np.textContent = label;
       const go = () => { player.currentTime = t; player.play(); };
       if (player.dataset.file !== file) {
-        player.dataset.file = file; player.src = base + "audio/" + file; setWave();
+        const sh = document.querySelector(`.show[data-file="${file}"]`);
+        player.dataset.file = file; player.src = zetaSrc(file, sh && sh.dataset.archive); setWave();
         player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
       } else go();
     };
@@ -157,11 +172,13 @@
   // Songs: hover (or tap) a date to hear 30 seconds from the song's start.
   const pv = document.getElementById("preview");
   if (pv) {
+    let pvFile = null;
+    zetaFallback(pv, () => pvFile);
     let timer = null, cur = null;
     const stop = () => { pv.pause(); clearTimeout(timer); if (cur) cur.classList.remove("playing"); cur = null; };
     const play = el => {
       if (cur === el) return; stop(); cur = el; el.classList.add("playing");
-      const src = base + "audio/" + el.dataset.file;
+      const src = zetaSrc(el.dataset.file, el.dataset.archive); pvFile = el.dataset.file;
       const go = () => { pv.currentTime = +el.dataset.t; pv.play(); timer = setTimeout(stop, 30000); };
       if (pv.getAttribute("src") !== src) { pv.src = src; pv.addEventListener("loadedmetadata", go, {once:true}); pv.load(); } else go();
     };
