@@ -296,16 +296,22 @@
 
   // Simple view by default, a "Show details" switch on Tapes and by Song (Steve 2026-12-06 21:57); remembered per browser
   if (document.querySelector("details.show, .song .ver")) {
-    const sw = document.createElement("button"); sw.className = "dtlsw";
+    // Detail: Simple · Full, a two-choice group like Sound and Sort (Steve 2026-12-06 22:35)
+    const sw = document.createElement("div"); sw.className = "fgrp dtl-grp";
+    sw.innerHTML = '<span class="flbl">Detail:</span><button data-d="">Simple</button><button data-d="1"' +
+      ' title="banter, fire and other moments, notes, credits, ratings">Full</button>';
     const set = on => { document.body.classList.toggle("details", on); localStorage.setItem("zetaDetails", on ? "1" : "");
-      sw.textContent = on ? "Hide details" : "Show details";
-      sw.title = on ? "back to the simple view" : "ratings, banter and notes, tracking colours (the band's markup)"; };
+      sw.querySelectorAll("button").forEach(b => b.classList.toggle("on", !!b.dataset.d === on)); };
     set(!!localStorage.getItem("zetaDetails"));
-    sw.onclick = () => set(!document.body.classList.contains("details"));
+    sw.querySelectorAll("button").forEach(b => b.onclick = () => set(!!b.dataset.d));
     const h1 = document.querySelector("main h1");
-    // one shaded filter bar: Browse, Sound and Sort, and the details switch at its right end (Steve 2026-12-06 22:29)
+    // one shaded filter bar, labelled View · Filter · Sort · Detail (Steve 2026-12-06 22:29 and 22:35)
     if (h1) { const bar = document.createElement("div"); bar.className = "fbar"; h1.after(bar);
-      [document.getElementById("browse"), document.querySelector(".filt"), sw].forEach(x => x && bar.append(x)); }
+      const browse = document.getElementById("browse"), filt = document.querySelector(".filt");
+      if (browse && browse.firstChild && browse.firstChild.nodeType === 3) browse.firstChild.textContent = "View: ";
+      if (filt) filt.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent
+        .replace("Sound:", "Filter by sound:").replace("Sort:", "Sort:"); });
+      [browse, filt, sw].forEach(x => x && bar.append(x)); }
   }
 
   // Fan +1s (vov1607 GL#19, Steve 2026-12-06): a visitor +1s every version they like, as many as they like (21:56:
