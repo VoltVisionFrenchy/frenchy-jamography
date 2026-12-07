@@ -423,7 +423,7 @@
      ]
     },
     {
-     "title": "Zeppelin Breakdown",
+     "title": "The Zeppelin Thing",
      "start": 0.0,
      "confirmed": true,
      "reviews": [
@@ -435,7 +435,8 @@
       }
      ],
      "listened": true,
-     "credits": "with DJ Drama and Laczi on drums"
+     "credits": "with DJ Drama and Laczi on drums",
+     "note": "The guest DJ scratching Led Zeppelin songs, remix style"
     },
     {
      "title": "Banter: Jeff said: As usual we are missing our bass player",
@@ -1162,6 +1163,7 @@
    "date": "1998-07-11",
    "where": "Mineral Well, Warren PA",
    "note": "fill show on the Blue Heron tape",
+   "prez_rating": "AA+",
    "file": "1998-07-11_ZetaCauliflower_MineralWell_WarrenPA_TapeFill_1998GBH_Side3of3.mp3",
    "duration": 1353,
    "songs": [
