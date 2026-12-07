@@ -299,3 +299,6 @@ details.show summary .m { font-size: .9rem; }
 
 /* the date pill in outline, so the filled Play pill is the only button-looking thing on the line (2026-12-06) */
 details.show .dp { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+/* date pills in the cover yellow (Steve 2026-12-06 22:27: try it live; the blue outline is the alternative) */
+details.show .dp { background: var(--yellow); color: #111; border: 1px solid var(--yellow); }
