@@ -294,16 +294,29 @@
     });
   }
 
-  // Fan votes (vov1607 GL#19, Steve 2026-12-06): on by Song, a visitor picks the best version of each song with one
-  // tap, no signup. Votes go to Steve's Google Sheet (scripts/fan-votes.gs in vov1607); the count goes up at once; a
-  // vote that cannot be sent waits in the browser and is sent again on the next visit. One pick per song per browser
-  // (it can be changed). The version with the most votes is the "Fans' pick".
+  // Simple view by default, a "Show details" switch on Tapes and by Song (Steve 2026-12-06 21:57); remembered per browser
+  if (document.querySelector("details.show, .song .ver")) {
+    const sw = document.createElement("button"); sw.className = "dtlsw";
+    const set = on => { document.body.classList.toggle("details", on); localStorage.setItem("zetaDetails", on ? "1" : "");
+      sw.textContent = on ? "Hide details" : "Show details";
+      sw.title = on ? "back to the simple view" : "ratings, banter and notes, tracking colours (the band's markup)"; };
+    set(!!localStorage.getItem("zetaDetails"));
+    sw.onclick = () => set(!document.body.classList.contains("details"));
+    const h1 = document.querySelector("main h1"); if (h1) h1.after(sw);
+  }
+
+  // Fan +1s (vov1607 GL#19, Steve 2026-12-06): a visitor +1s every version they like, as many as they like (21:56:
+  // there is no "the best"), no signup; a second tap takes it back. They go to Steve's Google Sheet
+  // (scripts/fan-votes.gs in vov1607); the count changes at once; a tap that cannot be sent waits in the browser and is
+  // sent again on the next visit. Trophies = the versions with the highest counts on the site (two of one song is fine).
   const VOTE_URL = "https://script.google.com/macros/s/AKfycbx0wkCeVmKcc4Od1opZDNZX1hcJlyn4v9JMqwCZzHjj0QXSPRtkX0j5kRsXrwyi4BpH/exec";   // Steve's "Zeta votes" Sheet (public on purpose)
-  // Tapes votes too (Steve 2026-12-06): each song line there has a "+" for that version; one pick per song across both pages
+  // Tapes votes too (Steve 2026-12-06): each song line there has a "+" for that version, shared with by Song
   if (VOTE_URL && document.querySelector(".song .ver, .ev.sg[data-song]")) {
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
     let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
-    const mine = store("zetaVotes") || {}, queue = store("zetaVoteQueue") || [];
+    // liked versions, "song|file" -> true; older browsers kept one pick per song (zetaVotes): carried over
+    const liked = store("zetaLikes") || Object.fromEntries(Object.entries(store("zetaVotes") || {}).map(([s, f]) => [s + "|" + f, true]));
+    const queue = store("zetaVoteQueue") || [];
     let tallies = {}, canComment = false;   // comments: only once the Sheet's script says it takes them
     const send = v => fetch(VOTE_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(v)});
     const flush = () => { const q = store("zetaVoteQueue") || []; store("zetaVoteQueue", []);
@@ -329,7 +342,7 @@
       document.querySelectorAll(".votewhy").forEach(x => x.remove());
       const d = document.createElement("div"); d.className = "votewhy";
       d.innerHTML = '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>' +
-        '<input maxlength="500" placeholder="what makes this one the best?"><button data-a="send">Send</button>' +
+        '<input maxlength="500" placeholder="what do you like about this one?"><button data-a="send">Send</button>' +
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
       const inp = d.querySelector("input");
@@ -343,13 +356,17 @@
       inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape") close(); });
       setTimeout(() => { if (document.activeElement !== inp && !inp.value) close(); }, 15000);   // goes away if unused
     };
-    const paint = () => document.querySelectorAll("button.vote").forEach(b => {
-      const song = b.dataset.song, t = tallies[song] || {};
-      const top = Math.max(0, ...Object.values(t)), n = t[b.dataset.version] || 0;
-      b.querySelector("span").textContent = n || "";
-      b.classList.toggle("mine", mine[song] === b.dataset.version);
-      if (b.previousElementSibling.classList.contains("ver")) b.previousElementSibling.classList.toggle("fanpick", top > 0 && n === top);
-    });
+    const paint = () => {
+      // trophy: the 10 highest counts on the site (ties included, at least 2 +1s); two versions of one song is fine
+      const all = Object.values(tallies).flatMap(t => Object.values(t)).sort((a, b) => b - a);
+      const bar = Math.max(2, all[Math.min(9, all.length - 1)] || 0);
+      document.querySelectorAll("button.vote").forEach(b => {
+        const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
+        b.querySelector("span").textContent = n || "";
+        b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
+        if (b.previousElementSibling.classList.contains("ver")) b.previousElementSibling.classList.toggle("fanpick", n >= bar);
+      });
+    };
     // by Song: a "+" after each date; Tapes: a "+" at the end of each song line
     const spots = [];
     document.querySelectorAll(".song").forEach(row => row.querySelectorAll(".ver").forEach(v =>
@@ -359,18 +376,17 @@
     spots.forEach(([song, file, v]) => {
       {
         const b = document.createElement("button");
-        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "vote: the best version of " + song;
+        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "+1: a nice version of " + song;   // no such thing as "the best" (Steve 2026-12-06 21:51)
         b.innerHTML = "+<span></span>";   // a quiet "+", "+4" once a version has votes (Steve 2026-12-06)
         b.onclick = () => {
-          const t = tallies[song] = tallies[song] || {}, old = mine[song];
-          if (old === b.dataset.version) { say("you already picked this one"); return; }
-          // the first vote asks once: sign with a name, or stay anonymous (Steve 2026-12-06); remembered after that
-          if (store("zetaName") === null) { askName(() => b.onclick()); return; }
-          if (old) t[old] = Math.max(0, (t[old] || 1) - 1);
-          t[b.dataset.version] = (t[b.dataset.version] || 0) + 1;
-          mine[song] = b.dataset.version; store("zetaVotes", mine); paint();
-          const vote = {song, version: b.dataset.version, voter, name: store("zetaName") || ""};
-          send(vote).then(() => canComment ? askWhy(vote) : say("Thanks, your vote counts!"))
+          const t = tallies[song] = tallies[song] || {}, key = song + "|" + file, undo = !!liked[key];
+          // the first +1 asks once: sign with a name, or stay anonymous (Steve 2026-12-06); remembered after that
+          if (!undo && store("zetaName") === null) { askName(() => b.onclick()); return; }
+          t[file] = Math.max(0, (t[file] || 0) + (undo ? -1 : 1));
+          if (undo) delete liked[key]; else liked[key] = true;
+          store("zetaLikes", liked); paint();
+          const vote = {song, version: file, voter, name: store("zetaName") || "", action: undo ? "undo" : "+1"};
+          send(vote).then(() => undo ? say("+1 taken back") : canComment ? askWhy(vote) : say("Thanks, your vote counts!"))
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
         v.after(b);

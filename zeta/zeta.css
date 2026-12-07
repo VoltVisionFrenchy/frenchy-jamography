@@ -253,3 +253,17 @@ button.vote.mine { opacity: 1; color: #ffd27a; background: transparent; }
 .votewhy input { flex: 1 1 220px; padding: 6px 8px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; }
 .votewhy button { background: #ffd27a; color: #111; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .votewhy button[data-a="x"] { background: transparent; color: var(--dim); font-size: 1.1rem; padding: 0 4px; }
+
+/* Simple view by default; "Show details" adds the markup layer (Steve 2026-12-06 21:57: all the metadata confuses a
+   normal fan). zeta.js puts class "details" on <body> when the switch is on. */
+body:not(.details) .songs .ev.mo, body:not(.details) .songs .ev .rt, body:not(.details) .songs .hasnote,
+body:not(.details) .songs .hascred, body:not(.details) details.show .deep, body:not(.details) .dtl { display: none; }
+body:not(.details) .songs .ev .est { background: transparent; border-color: transparent; color: var(--dim); box-shadow: none; }
+body:not(.details) .show.done { border-color: var(--line); }
+body:not(.details) .ver.done { color: var(--text); border-color: #555; background: transparent; }
+body:not(.details) .ver.done.playing { background: var(--accent); border-color: var(--accent); color: #111; }
+body.details .smp { display: none; }
+button.dtlsw { background: transparent; color: var(--dim); border: 1px solid #555; border-radius: 999px; padding: 2px 12px;
+  font-size: .8rem; cursor: pointer; margin: 0 0 8px; }
+button.dtlsw:hover { color: var(--text); border-color: var(--accent); }
+body.details button.dtlsw { color: #111; background: var(--accent); border-color: var(--accent); }
