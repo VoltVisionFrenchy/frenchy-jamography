@@ -244,3 +244,12 @@ button.vote.mine { opacity: 1; color: #ffd27a; background: transparent; }
 /* the "+" vote on Tapes song lines (Steve 2026-12-06) */
 .ev.sg button.vote { margin-left: 6px; }
 .ev.sg:hover button.vote { opacity: 1; }
+
+/* after a vote: optional "say why" line (Steve 2026-12-06) */
+.votewhy { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; flex-wrap: wrap;
+  align-items: center; gap: 6px 8px; max-width: min(620px, 94vw); background: #1a1a1a; border: 1px solid #ffd27a; border-radius: 12px;
+  padding: 10px 14px; color: #fff; font-size: .9rem; box-shadow: 0 6px 24px #000a; }
+.votewhy span { color: var(--dim); }
+.votewhy input { flex: 1 1 220px; padding: 6px 8px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; }
+.votewhy button { background: #ffd27a; color: #111; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.votewhy button[data-a="x"] { background: transparent; color: var(--dim); font-size: 1.1rem; padding: 0 4px; }

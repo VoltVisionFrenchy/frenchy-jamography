@@ -304,7 +304,7 @@
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
     let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
     const mine = store("zetaVotes") || {}, queue = store("zetaVoteQueue") || [];
-    let tallies = {};
+    let tallies = {}, canComment = false;   // comments: only once the Sheet's script says it takes them
     const send = v => fetch(VOTE_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(v)});
     const flush = () => { const q = store("zetaVoteQueue") || []; store("zetaVoteQueue", []);
       q.forEach(v => send(v).catch(() => store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([v])))); };
@@ -323,6 +323,25 @@
         if (a === "anon") done(""); else if (a === "name") { if (inp.value.trim()) done(inp.value.trim()); else inp.focus(); }
         else if (e.target === d) d.remove(); });
       inp.addEventListener("keydown", e => { if (e.key === "Enter" && inp.value.trim()) done(inp.value.trim()); if (e.key === "Escape") d.remove(); });
+    };
+    // after a vote: an optional "say why" line (Steve 2026-12-06: comments, option B); private, the band reads them
+    const askWhy = vote => {
+      document.querySelectorAll(".votewhy").forEach(x => x.remove());
+      const d = document.createElement("div"); d.className = "votewhy";
+      d.innerHTML = '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>' +
+        '<input maxlength="500" placeholder="what makes this one the best?"><button data-a="send">Send</button>' +
+        '<button data-a="x" aria-label="close">&times;</button>';
+      document.body.appendChild(d);
+      const inp = d.querySelector("input");
+      const close = () => d.remove();
+      const go = () => { const text = inp.value.trim(); if (!text) return close();
+        const c = {...vote, kind: "comment", text};
+        send(c).then(() => say("Thanks! The band will read it."))
+          .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([c])); say("Saved; it will be sent when you are back online"); });
+        close(); };
+      d.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (a === "send") go(); if (a === "x") close(); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape") close(); });
+      setTimeout(() => { if (document.activeElement !== inp && !inp.value) close(); }, 15000);   // goes away if unused
     };
     const paint = () => document.querySelectorAll("button.vote").forEach(b => {
       const song = b.dataset.song, t = tallies[song] || {};
@@ -351,13 +370,13 @@
           t[b.dataset.version] = (t[b.dataset.version] || 0) + 1;
           mine[song] = b.dataset.version; store("zetaVotes", mine); paint();
           const vote = {song, version: b.dataset.version, voter, name: store("zetaName") || ""};
-          send(vote).then(() => say("Thanks, your vote counts!"))
+          send(vote).then(() => canComment ? askWhy(vote) : say("Thanks, your vote counts!"))
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
         v.after(b);
       }
     });
-    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; paint(); }).catch(() => paint());
+    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; paint(); }).catch(() => paint());
     if (queue.length) flush();
   }
 })();
