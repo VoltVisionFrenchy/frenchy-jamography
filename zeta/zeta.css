@@ -300,5 +300,22 @@ details.show summary .m { font-size: .9rem; }
 /* the date pill in outline, so the filled Play pill is the only button-looking thing on the line (2026-12-06) */
 details.show .dp { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
 
-/* date pills in the cover yellow (Steve 2026-12-06 22:27: try it live; the blue outline is the alternative) */
-details.show .dp { background: var(--yellow); color: #111; border: 1px solid var(--yellow); }
+
+/* one shaded filter bar for Browse, Sound, Sort and Show details (Steve 2026-12-06 22:29) */
+.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 6px 0 18px; padding: 10px 14px;
+  background: #151b29; border: 1px solid #2a3654; border-radius: 12px; }
+.fbar > * { margin: 0 !important; }
+.fbar #browse { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: .85rem; }
+.fbar .views a { font-size: .85rem; padding: 2px 12px; }
+.fbar .filt { gap: 6px; }
+.fbar button.dtlsw { margin-left: auto !important; }
+
+/* the show line says it can open (Steve 2026-12-06 22:31): a round chevron at the right that turns when open, and the
+   whole line lights up on hover */
+details.show summary .fold { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #555;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--text); font-size: .8rem;
+  transition: transform .15s; }
+details.show[open] summary .fold { transform: rotate(180deg); }
+details.show summary:hover .fold { border-color: var(--accent); color: var(--accent); }
+details.show summary:hover { background: #ffffff08; border-radius: 8px; }
+details.show summary .m { margin-left: auto; }

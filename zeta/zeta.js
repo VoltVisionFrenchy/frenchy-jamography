@@ -302,7 +302,10 @@
       sw.title = on ? "back to the simple view" : "ratings, banter and notes, tracking colours (the band's markup)"; };
     set(!!localStorage.getItem("zetaDetails"));
     sw.onclick = () => set(!document.body.classList.contains("details"));
-    const h1 = document.querySelector("main h1"); if (h1) h1.after(sw);
+    const h1 = document.querySelector("main h1");
+    // one shaded filter bar: Browse, Sound and Sort, and the details switch at its right end (Steve 2026-12-06 22:29)
+    if (h1) { const bar = document.createElement("div"); bar.className = "fbar"; h1.after(bar);
+      [document.getElementById("browse"), document.querySelector(".filt"), sw].forEach(x => x && bar.append(x)); }
   }
 
   // Fan +1s (vov1607 GL#19, Steve 2026-12-06): a visitor +1s every version they like, as many as they like (21:56:
