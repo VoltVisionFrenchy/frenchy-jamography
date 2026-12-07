@@ -290,3 +290,12 @@ button.vote.cmt:hover { color: var(--text); border-color: var(--accent); }
 /* keep a song title on one line; the pills move to the next line when space is short (2026-12-06) */
 .songs .ev.sg { flex-wrap: wrap; align-items: center; row-gap: 2px; }
 .songs .ev.sg a.seek { white-space: nowrap; }
+
+/* the show's play button: a labelled, filled pill, so it does not look like a fold-open arrow (Steve 2026-12-06 22:18) */
+.show button.play { width: auto; height: auto; border-radius: 999px; padding: 3px 12px; background: var(--accent); color: #111;
+  border: 1px solid var(--accent); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.show button.play:hover { background: var(--text); border-color: var(--text); color: #111; }
+details.show summary .m { font-size: .9rem; }
+
+/* the date pill in outline, so the filled Play pill is the only button-looking thing on the line (2026-12-06) */
+details.show .dp { background: transparent; color: var(--accent); border: 1px solid var(--accent); }

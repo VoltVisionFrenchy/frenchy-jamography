@@ -124,7 +124,7 @@
     const sync = () => document.querySelectorAll(".show").forEach(s => {
       const on = filesOf(s).includes(player.dataset.file);
       s.classList.toggle("on", on);
-      s.querySelector("button.play").innerHTML = on && !player.paused ? "&#10074;&#10074;" : "&#9654;";
+      s.querySelector("button.play").innerHTML = on && !player.paused ? "&#10074;&#10074; Pause" : "&#9654; Play";   // labelled (2026-12-06)
     });
     // Timeline: the tape's waveform with its songs and moments (wave.js, peaks from zeta/peaks).
     const wv = document.getElementById("wave");
