@@ -56,7 +56,9 @@
   if (ro) {
     const g = ro.getContext("2d"), N = 13, W = 8, HOLE = 0.49, LAPS = 8, K = (N - W) / W;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const CYCLE = 30, REST = 9, RAMP = 3;   // seconds: rest, ramp up, swirl, ramp down
+    const CYCLE = 27, REST = 6, RAMP = 3;   // seconds: rest, ramp up, swirl, ramp down
+    // start moving 1 s after the page opens (Steve 2026-12-06 22:37: it sat still 10+ s on refresh and looked frozen)
+    const START = REST - 1;
     const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : (1 - Math.cos(Math.PI * x)) / 2;
     const t0 = performance.now();
     // Steve 2026-12-05: the logo "occasionally freezes and pixelates". The old trails faded the canvas a little
@@ -65,7 +67,7 @@
     // frame is cleared, and the trail is the last few shapes redrawn fainter. Drawing stops while the
     // rosette is at rest or the tab is hidden.
     const shape = t => {
-      const c = t % CYCLE;
+      const c = (t + START) % CYCLE;
       const m = still ? 0 : 0.94 * (c < REST ? 0 : c < REST + RAMP ? ease((c - REST) / RAMP)
                                    : c < CYCLE - RAMP ? 1 : ease((CYCLE - c) / RAMP));
       return {m, hole: HOLE + 0.2 * m * Math.sin(t * 1.1), phi: 2.5 * m * Math.sin(t * 0.45),   // swirl keeps the line closed

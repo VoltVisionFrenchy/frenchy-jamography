@@ -330,3 +330,7 @@ details.show summary .m { margin-left: auto; }
 .fgrp button { background: none; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 1px 10px; cursor: pointer; font: inherit; }
 .fgrp button.on { background: var(--accent); color: #111; border-color: var(--accent); }
 .fbar .dtl-grp { margin-left: auto !important; }
+
+/* by Song date pills like the Tapes dates: blue outline, blue text; filled while playing (Steve 2026-12-06 22:38) */
+.ver, body:not(.details) .ver.done { color: var(--accent); border-color: var(--accent); background: transparent; font-weight: 600; }
+.ver.playing, body:not(.details) .ver.done.playing { background: var(--accent); color: #111; }
