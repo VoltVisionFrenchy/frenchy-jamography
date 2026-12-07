@@ -332,7 +332,7 @@
      ]
     },
     {
-     "title": "Softball",
+     "title": "Softball at Night",
      "start": 848.0,
      "confirmed": true,
      "reviews": [
@@ -1175,7 +1175,8 @@
     {
      "title": "You Want To",
      "start": 508.5,
-     "confirmed": true
+     "confirmed": true,
+     "credits": "w/ Grady"
     }
    ]
   },

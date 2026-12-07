@@ -299,7 +299,8 @@
   // vote that cannot be sent waits in the browser and is sent again on the next visit. One pick per song per browser
   // (it can be changed). The version with the most votes is the "Fans' pick".
   const VOTE_URL = "https://script.google.com/macros/s/AKfycbx0wkCeVmKcc4Od1opZDNZX1hcJlyn4v9JMqwCZzHjj0QXSPRtkX0j5kRsXrwyi4BpH/exec";   // Steve's "Zeta votes" Sheet (public on purpose)
-  if (VOTE_URL && document.querySelector(".song .ver")) {
+  // Tapes votes too (Steve 2026-12-06): each song line there has a "+" for that version; one pick per song across both pages
+  if (VOTE_URL && document.querySelector(".song .ver, .ev.sg[data-song]")) {
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
     let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
     const mine = store("zetaVotes") || {}, queue = store("zetaVoteQueue") || [];
@@ -323,21 +324,23 @@
         else if (e.target === d) d.remove(); });
       inp.addEventListener("keydown", e => { if (e.key === "Enter" && inp.value.trim()) done(inp.value.trim()); if (e.key === "Escape") d.remove(); });
     };
-    const paint = () => document.querySelectorAll(".song").forEach(row => {
-      const song = row.querySelector(".st").textContent, t = tallies[song] || {};
-      const top = Math.max(0, ...Object.values(t));
-      row.querySelectorAll("button.vote").forEach(b => {
-        const n = t[b.dataset.version] || 0;
-        b.querySelector("span").textContent = n || "";
-        b.classList.toggle("mine", mine[song] === b.dataset.version);
-        b.previousElementSibling.classList.toggle("fanpick", top > 0 && n === top);
-      });
+    const paint = () => document.querySelectorAll("button.vote").forEach(b => {
+      const song = b.dataset.song, t = tallies[song] || {};
+      const top = Math.max(0, ...Object.values(t)), n = t[b.dataset.version] || 0;
+      b.querySelector("span").textContent = n || "";
+      b.classList.toggle("mine", mine[song] === b.dataset.version);
+      if (b.previousElementSibling.classList.contains("ver")) b.previousElementSibling.classList.toggle("fanpick", top > 0 && n === top);
     });
-    document.querySelectorAll(".song").forEach(row => {
-      const song = row.querySelector(".st").textContent;
-      row.querySelectorAll(".ver").forEach(v => {
+    // by Song: a "+" after each date; Tapes: a "+" at the end of each song line
+    const spots = [];
+    document.querySelectorAll(".song").forEach(row => row.querySelectorAll(".ver").forEach(v =>
+      spots.push([row.querySelector(".st").textContent, v.dataset.file, v])));
+    document.querySelectorAll(".ev.sg[data-song]").forEach(ev => {
+      const a = ev.querySelector("a.seek"); spots.push([ev.dataset.song, a.dataset.file, ev.lastElementChild]); });
+    spots.forEach(([song, file, v]) => {
+      {
         const b = document.createElement("button");
-        b.className = "vote"; b.dataset.version = v.dataset.file; b.title = "vote: the best version of " + song;
+        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "vote: the best version of " + song;
         b.innerHTML = "+<span></span>";   // a quiet "+", "+4" once a version has votes (Steve 2026-12-06)
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, old = mine[song];
@@ -352,7 +355,7 @@
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
         v.after(b);
-      });
+      }
     });
     fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; paint(); }).catch(() => paint());
     if (queue.length) flush();
