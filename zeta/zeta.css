@@ -1,5 +1,6 @@
 /* Zeta Cauliflower pages. Rule (Steve 2026-12-05): the home page's first screen never scrolls or zooms. */
-:root { --bg:#0f0f0f; --card:#1a1a1ae6; --line:#2a2a2a; --text:#eaeaea; --dim:#9a9a9a; --accent:#c9b6ff; }
+:root { --bg:#0d0d0f; --card:#1a1a1ae6; --line:#2a2a2a; --text:#fcfaed; --dim:#9a9a9a; --accent:#759ef0;
+  --yellow:#e3d600; --orange:#ff7d4c; }   /* Big Blue Ball CD cover theme (Laczi's art; Steve 2026-12-06 22:13) */
 * { box-sizing: border-box; }
 html, body { margin:0; }
 body { background:var(--bg); color:var(--text); font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height:1.5; }
@@ -13,7 +14,7 @@ nav.top > a { color: var(--dim); text-decoration: none; }
 nav.top > a:hover { color: var(--text); }
 nav.top span { display:flex; flex-wrap:wrap; gap:6px; }
 nav.top span a { padding: 2px 12px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none;
-                 background: #c9b6ff1a; }
+                 background: #759ef01a; }
 nav.top span a:hover { background: var(--accent); color: #111; }
 h1 { font-size: 2.3rem; margin: 12px 0 0; letter-spacing: 1px; }
 .tag { color: var(--dim); margin: 0 0 12px; }
@@ -25,7 +26,7 @@ main.hero { height: 100vh; height: 100dvh; display: flex; flex-direction: column
 /* shows */
 .show { background: var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin:10px 0; }
 .show.on { border-color: var(--accent); }
-.show button.play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--accent); background: #c9b6ff1a;
+.show button.play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--accent); background: #759ef01a;
                     color: var(--text); cursor: pointer; margin-right: 8px; font-size: .75rem; vertical-align: 1px; }
 .show button.play:hover { background: var(--accent); color: #111; }
 /* the one shared player, fixed at the bottom once something plays */
@@ -40,7 +41,7 @@ body.playing main { padding-bottom: 110px; }
 /* song times as pills, apart from the song name; dashed = estimate (~), solid = confirmed (Steve 2026-12-05) */
 .est { display:inline-block; color: var(--dim); font-size: .72rem; margin: 0 2px 0 5px; padding: 0 7px; border: 1px dashed #555;
        border-radius: 999px; font-variant-numeric: tabular-nums; vertical-align: 1px; }
-.est.ok { color: var(--text); border: 1px solid var(--accent); background: #c9b6ff1a; }
+.est.ok { color: var(--text); border: 1px solid var(--accent); background: #759ef01a; }
 /* not vetted yet (time still an estimate): red, so the to-do list shows at a glance (Steve 2026-12-05) */
 .est:not(.ok) { color: #ff8a8a; border-color: #ff6b6b; background: #ff6b6b14; }
 .ver:not([title$="start confirmed"]) { color: #ff8a8a; border-color: #ff6b6b; }
@@ -77,7 +78,7 @@ body.playing main { padding-bottom: 110px; }
 .songs a.moment:hover { color: var(--text); text-decoration: underline; }
 
 /* a song with a note: small pencil; point at the song to read the note (Steve 2026-12-05) */
-.songs .hasnote { color: #ffd27a; font-size: .75rem; margin-left: 3px; text-decoration: none; display: inline-block; }
+.songs .hasnote { color: var(--yellow); font-size: .75rem; margin-left: 3px; text-decoration: none; display: inline-block; }
 
 /* menu pills: Greek letter on top, purpose underneath (Steve 2026-12-05) */
 nav.top span a.g { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05;
@@ -91,13 +92,13 @@ nav.top span a.g.on { background: var(--accent); color: #111; }
 
 /* merit badges (Steve 2026-12-05) */
 .est.ok.heard { background: var(--accent); color: #111; }
-.songs .gold { color: #ffd27a; margin-left: 3px; } .songs .hascred { font-size: .75rem; margin-left: 3px; }
+.songs .gold { color: var(--yellow); margin-left: 3px; } .songs .hascred { font-size: .75rem; margin-left: 3px; }
 .show.done { border-color: #6fcf7f; }
 .snd { font-size: .75rem; padding: 0 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; border: 1px solid; }
-.snd.hi { color: #6fcf7f; border-color: #6fcf7f; } .snd.mid { color: #ffd27a; border-color: #ffd27a; } .snd.lo { color: #ff8a8a; border-color: #ff6b6b; }
+.snd.hi { color: #6fcf7f; border-color: #6fcf7f; } .snd.mid { color: var(--yellow); border-color: var(--yellow); } .snd.lo { color: #ff8a8a; border-color: #ff6b6b; }
 
 /* "Fire:" moments, a hot section of a song (Steve 2026-12-05) */
-.songs a.moment.fire { color: #ffb36b; font-style: normal; font-weight: 600; }
+.songs a.moment.fire { color: var(--orange); font-style: normal; font-weight: 600; }
 
 /* a show's events by time, one per line, time first; moments indented under their song (Steve 2026-12-05) */
 details.show .songs { line-height: 1.5; }
@@ -106,7 +107,7 @@ details.show .songs { line-height: 1.5; }
 .songs .ev .tm { min-width: 3.6em; text-align: center; color: var(--dim); font-size: .72rem; font-variant-numeric: tabular-nums;
                  padding: 0 7px; margin-left: 2.2em; }
 .songs .ev.mo .hook { color: var(--dim); margin-left: -6px; }
-.songs .ev.now { background: #c9b6ff24; box-shadow: inset 3px 0 0 var(--accent); }
+.songs .ev.now { background: #759ef024; box-shadow: inset 3px 0 0 var(--accent); }
 
 /* alpha timeline (Steve 2026-12-05) */
 .tline div { padding: 7px 0; border-bottom: 1px solid var(--line); }
@@ -124,7 +125,7 @@ details.show summary::-webkit-details-marker { display: none; }
 details.show .dp { background: var(--accent); color: #111; font-weight: 700; border-radius: 999px; padding: 2px 10px;
                    min-width: 7.6em; text-align: center; font-variant-numeric: tabular-nums; }
 details.show .v { font-weight: 700; font-size: 1.08rem; }
-details.show .side { color: var(--accent); font-size: .78rem; border: 1px solid #c9b6ff66; border-radius: 999px; padding: 0 8px; }
+details.show .side { color: var(--accent); font-size: .78rem; border: 1px solid #759ef066; border-radius: 999px; padding: 0 8px; }
 details.show .m { margin-left: auto; color: var(--dim); font-size: .85rem; }
 details.show[open] .m { color: var(--text); }
 details.show .sn { color: var(--dim); font-size: .85rem; margin: 6px 0 0 44px; }
@@ -143,7 +144,7 @@ details.show button.play { margin-right: 0; }
 body.playing main { padding-bottom: 190px; }
 
 /* Gamma Crew: the credit promise as a coloured pill (Steve 2026-12-05) */
-.credit { display: inline-block; background: #ffd27a; color: #111; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: 1px 10px; margin-left: 6px; }
+.credit { display: inline-block; background: var(--yellow); color: #111; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: 1px 10px; margin-left: 6px; }
 
 /* liner notes inside an opened show (Steve 2026-12-05) */
 details.show a.liner { float: right; margin: 6px 0 4px 12px; }
@@ -165,7 +166,7 @@ main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .
 .views { display: flex; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; }
 .views a { padding: 3px 14px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; color: var(--text); font-size: .9rem; }
 .views a.on { background: var(--accent); color: #111; font-weight: 600; }
-.views a:hover { background: #c9b6ff33; }
+.views a:hover { background: #759ef033; }
 .views.inline { display: inline-flex; margin: 0 0 0 6px; vertical-align: middle; }
 
 /* player bar: play button, clock and title on one line, then the waveform (Steve 2026-12-05) */
@@ -181,7 +182,7 @@ body.playing main { padding-bottom: 150px; }
 body.playing main { padding-bottom: 230px; }
 
 /* songs stand out from the moments on a show: numbered and bold, a rule above (Steve 2026-12-06) */
-.songs .ev.sg { margin-top: 4px; padding-top: 4px; border-top: 1px solid #c9b6ff33; }
+.songs .ev.sg { margin-top: 4px; padding-top: 4px; border-top: 1px solid #759ef033; }
 .songs .ev.sg:first-child { border-top: 0; margin-top: 0; }
 .songs .ev.sg a.seek { font-weight: 700; font-size: 1.02rem; }
 .songs .ev .num { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--accent); color: #111; font-weight: 800;
@@ -213,16 +214,16 @@ button.vote { font-size: .75rem; margin: 0 8px 0 -2px; padding: 0 7px; border-ra
               color: var(--text); cursor: pointer; vertical-align: 1px; }
 button.vote span:not(:empty) { margin-left: 4px; font-variant-numeric: tabular-nums; }
 button.vote:hover { border-color: var(--accent); }
-button.vote.mine { background: #ffd27a; border-color: #ffd27a; color: #111; }
+button.vote.mine { background: var(--yellow); border-color: var(--yellow); color: #111; }
 .ver.fanpick::before { content: "\1F3C6 "; }
-.votetoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; border: 1px solid #ffd27a;
+.votetoast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; border: 1px solid var(--yellow);
              border-radius: 999px; padding: 6px 16px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
 .votetoast.on { opacity: 1; }
 .votename { position: fixed; inset: 0; background: #000a; display: flex; align-items: center; justify-content: center; z-index: 30; }
-.votename > div { background: #1a1a1a; border: 1px solid #ffd27a; border-radius: 12px; padding: 16px 20px; max-width: 340px; }
+.votename > div { background: #1a1a1a; border: 1px solid var(--yellow); border-radius: 12px; padding: 16px 20px; max-width: 340px; }
 .votename p { color: var(--dim); margin: 6px 0; } .votename input { width: 100%; margin: 6px 0; padding: 6px 8px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; }
 .votename button { background: #222; color: #fff; border: 1px solid #555; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
-.votename button[data-a="name"] { background: #ffd27a; color: #111; border-color: #ffd27a; }
+.votename button[data-a="name"] { background: var(--yellow); color: #111; border-color: var(--yellow); }
 
 /* a show's tape sides, one block each (Steve 2026-12-06) */
 details.show .sidehd { display: flex; align-items: center; gap: 8px; margin: 12px 0 2px 44px; padding-top: 8px; border-top: 1px dashed #3a3a42; }
@@ -239,7 +240,7 @@ button.vote { border: 0; background: transparent; color: var(--dim); opacity: .7
 button.vote:hover { opacity: 1; color: var(--text); }
 button.vote span:not(:empty) { margin-left: 0; }
 button.vote:has(span:not(:empty)) { opacity: .95; color: var(--text); }
-button.vote.mine { opacity: 1; color: #ffd27a; background: transparent; }
+button.vote.mine { opacity: 1; color: var(--yellow); background: transparent; }
 
 /* the "+" vote on Tapes song lines (Steve 2026-12-06) */
 .ev.sg button.vote { margin-left: 6px; }
@@ -247,11 +248,11 @@ button.vote.mine { opacity: 1; color: #ffd27a; background: transparent; }
 
 /* after a vote: optional "say why" line (Steve 2026-12-06) */
 .votewhy { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; flex-wrap: wrap;
-  align-items: center; gap: 6px 8px; max-width: min(620px, 94vw); background: #1a1a1a; border: 1px solid #ffd27a; border-radius: 12px;
+  align-items: center; gap: 6px 8px; max-width: min(620px, 94vw); background: #1a1a1a; border: 1px solid var(--yellow); border-radius: 12px;
   padding: 10px 14px; color: #fff; font-size: .9rem; box-shadow: 0 6px 24px #000a; }
 .votewhy span { color: var(--dim); }
 .votewhy input { flex: 1 1 220px; padding: 6px 8px; background: #111; color: #fff; border: 1px solid #555; border-radius: 6px; }
-.votewhy button { background: #ffd27a; color: #111; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.votewhy button { background: var(--yellow); color: #111; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
 .votewhy button[data-a="x"] { background: transparent; color: var(--dim); font-size: 1.1rem; padding: 0 4px; }
 
 /* Simple view by default; "Show details" adds the markup layer (Steve 2026-12-06 21:57: all the metadata confuses a
@@ -270,7 +271,7 @@ body.details button.dtlsw { color: #111; background: var(--accent); border-color
 
 /* the button always reads "+1"; the count after it, small and grey; your own +1s gold (Steve 2026-12-06 22:03) */
 button.vote span:not(:empty) { margin-left: 4px; font-size: .78em; font-weight: 400; color: var(--dim); }
-button.vote.mine span { color: #ffd27a; }
+button.vote.mine span { color: var(--yellow); }
 
 /* two pills (Steve 2026-12-06 22:05): "Votes: N" (a label) and "+1" (the button) */
 .vcount { display: inline-block; font-size: .72rem; color: var(--dim); border: 1px solid #444; border-radius: 999px;
@@ -278,8 +279,8 @@ button.vote.mine span { color: #ffd27a; }
 .song .vcount.zero { display: none; }          /* by Song lists many dates: a count only where there are votes */
 button.vote, .song:hover button.vote { opacity: 1; color: var(--text); border: 1px solid var(--accent); border-radius: 999px;
   background: transparent; padding: 0 9px; margin: 0 8px 0 0; font-size: .75rem; font-weight: 700; }
-button.vote:hover { background: #c9b6ff22; }
-button.vote.mine { color: #111; background: #ffd27a; border-color: #ffd27a; }
+button.vote:hover { background: #759ef022; }
+button.vote.mine { color: #111; background: var(--yellow); border-color: var(--yellow); }
 
 /* pill 3 on Tapes: "Comment" (Steve 2026-12-06 22:06); shown once the Sheet's script takes comments */
 button.vote.cmt { display: none; border-color: #555; color: var(--dim); font-weight: 400; }

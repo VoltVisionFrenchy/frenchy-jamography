@@ -38,7 +38,7 @@ window.ZetaWave = function (canvas, audio) {
       canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     }
     const W = canvas.width, H = canvas.height, top = 15 * dpr, bot = 14 * dpr, mid = top + (H - top - bot) / 2;
-    const half = (H - top - bot) / 2, accent = css("--accent") || "#c9b6ff";
+    const half = (H - top - bot) / 2, accent = css("--accent") || "#759ef0";
     g.clearRect(0, 0, W, H);
     if (!peaks) { g.fillStyle = "#555"; g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.fillText("loading the waveform...", 6 * dpr, mid); return; }
     // follow the playhead while zoomed in and playing
@@ -62,7 +62,7 @@ window.ZetaWave = function (canvas, audio) {
     for (const m of marks) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
-        g.fillStyle = "#ff8c3a30"; g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
+        g.fillStyle = "#ff7d4c30";   // cover orange (2026-12-06) g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
       } else if (m.kind !== "song" && m.kind !== "est" && m.len > 0) {   // any other moment with an end (Steve 2026-12-06)
         g.fillStyle = {note: "#7fb6ff2a", groove: "#3ad0c033", quote: "#c07aff33"}[m.kind] || "#ffffff1c";
         g.fillRect(x, top, m.len / span * W, H - top - bot);
@@ -96,7 +96,7 @@ window.ZetaWave = function (canvas, audio) {
     if (v1 > v0) {
       const s = `zoom ${mmss(a)} to ${mmss(b)}`, tw = g.measureText(s).width;
       g.fillStyle = "#000a"; g.fillRect(W - tw - 10 * dpr, H - bot - 14 * dpr, tw + 8 * dpr, 13 * dpr);
-      g.fillStyle = "#c9b6ff"; g.fillText(s, W - tw - 6 * dpr, H - bot - 13 * dpr);
+      g.fillStyle = "#759ef0"; g.fillText(s, W - tw - 6 * dpr, H - bot - 13 * dpr);
     }
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
