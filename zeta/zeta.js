@@ -338,10 +338,11 @@
       inp.addEventListener("keydown", e => { if (e.key === "Enter" && inp.value.trim()) done(inp.value.trim()); if (e.key === "Escape") d.remove(); });
     };
     // after a vote: an optional "say why" line (Steve 2026-12-06: comments, option B); private, the band reads them
-    const askWhy = vote => {
+    const askWhy = (vote, voted = true) => {
       document.querySelectorAll(".votewhy").forEach(x => x.remove());
       const d = document.createElement("div"); d.className = "votewhy";
-      d.innerHTML = '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>' +
+      d.innerHTML = (voted ? '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>'
+                           : '<b>' + vote.song.replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";") + '</b> <span>Your comment (only the band sees it)</span>') +
         '<input maxlength="500" placeholder="what do you like about this one?"><button data-a="send">Send</button>' +
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
@@ -360,11 +361,11 @@
       // trophy: the 10 highest counts on the site (ties included, at least 2 +1s); two versions of one song is fine
       const all = Object.values(tallies).flatMap(t => Object.values(t)).sort((a, b) => b - a);
       const bar = Math.max(2, all[Math.min(9, all.length - 1)] || 0);
-      document.querySelectorAll("button.vote").forEach(b => {
+      document.querySelectorAll("button.vote:not(.cmt)").forEach(b => {
         const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
-        b.querySelector("span").textContent = n || "";
+        b.cnt.textContent = "Votes: " + n; b.cnt.classList.toggle("zero", !n);
         b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
-        if (b.previousElementSibling.classList.contains("ver")) b.previousElementSibling.classList.toggle("fanpick", n >= bar);
+        if (b.ver.classList.contains("ver")) b.ver.classList.toggle("fanpick", n >= bar);
       });
     };
     // by Song: a "+" after each date; Tapes: a "+" at the end of each song line
@@ -377,7 +378,8 @@
       {
         const b = document.createElement("button");
         b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "+1: a nice version of " + song;   // no such thing as "the best" (Steve 2026-12-06 21:51)
-        b.innerHTML = "+<span></span>";   // a quiet "+", "+4" once a version has votes (Steve 2026-12-06)
+        b.textContent = "+1";   // two pills (Steve 2026-12-06 22:05): "Votes: N", then this "+1" button to cast a vote
+        b.cnt = document.createElement("span"); b.cnt.className = "vcount"; b.ver = v;
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, key = song + "|" + file, undo = !!liked[key];
           // the first +1 asks once: sign with a name, or stay anonymous (Steve 2026-12-06); remembered after that
@@ -389,10 +391,18 @@
           send(vote).then(() => undo ? say("+1 taken back") : canComment ? askWhy(vote) : say("Thanks, your vote counts!"))
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
-        v.after(b);
+        v.after(b); b.before(b.cnt);
+        // Tapes: a third pill, "Comment", without voting (Steve 2026-12-06 22:06); by Song stays two pills (many dates)
+        if (!v.classList.contains("ver")) {
+          const c = document.createElement("button"); c.className = "vote cmt"; c.textContent = "Comment";
+          c.title = "say something about this version (only the band sees it)";
+          c.onclick = () => { const go = () => askWhy({song, version: file, voter, name: store("zetaName") || ""}, false);
+            store("zetaName") === null ? askName(go) : go(); };
+          b.after(c);
+        }
       }
     });
-    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; paint(); }).catch(() => paint());
+    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; document.body.classList.toggle("cancomment", canComment); paint(); }).catch(() => paint());
     if (queue.length) flush();
   }
 })();

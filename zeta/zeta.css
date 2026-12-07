@@ -267,3 +267,25 @@ button.dtlsw { background: transparent; color: var(--dim); border: 1px solid #55
   font-size: .8rem; cursor: pointer; margin: 0 0 8px; }
 button.dtlsw:hover { color: var(--text); border-color: var(--accent); }
 body.details button.dtlsw { color: #111; background: var(--accent); border-color: var(--accent); }
+
+/* the button always reads "+1"; the count after it, small and grey; your own +1s gold (Steve 2026-12-06 22:03) */
+button.vote span:not(:empty) { margin-left: 4px; font-size: .78em; font-weight: 400; color: var(--dim); }
+button.vote.mine span { color: #ffd27a; }
+
+/* two pills (Steve 2026-12-06 22:05): "Votes: N" (a label) and "+1" (the button) */
+.vcount { display: inline-block; font-size: .72rem; color: var(--dim); border: 1px solid #444; border-radius: 999px;
+  padding: 0 8px; margin: 0 4px 0 6px; white-space: nowrap; }
+.song .vcount.zero { display: none; }          /* by Song lists many dates: a count only where there are votes */
+button.vote, .song:hover button.vote { opacity: 1; color: var(--text); border: 1px solid var(--accent); border-radius: 999px;
+  background: transparent; padding: 0 9px; margin: 0 8px 0 0; font-size: .75rem; font-weight: 700; }
+button.vote:hover { background: #c9b6ff22; }
+button.vote.mine { color: #111; background: #ffd27a; border-color: #ffd27a; }
+
+/* pill 3 on Tapes: "Comment" (Steve 2026-12-06 22:06); shown once the Sheet's script takes comments */
+button.vote.cmt { display: none; border-color: #555; color: var(--dim); font-weight: 400; }
+body.cancomment button.vote.cmt { display: inline-block; }
+button.vote.cmt:hover { color: var(--text); border-color: var(--accent); }
+
+/* keep a song title on one line; the pills move to the next line when space is short (2026-12-06) */
+.songs .ev.sg { flex-wrap: wrap; align-items: center; row-gap: 2px; }
+.songs .ev.sg a.seek { white-space: nowrap; }
