@@ -1605,7 +1605,7 @@
      "end": 1716.5
     },
     {
-     "title": "Fire: Crowd said: cheer",
+     "title": "Banter: Crowd said: cheer",
      "start": 1717.0,
      "confirmed": true,
      "reviews": [
@@ -1618,7 +1618,7 @@
      ]
     },
     {
-     "title": "Fire: Jeff said: Well that was supposed to be our last song",
+     "title": "Banter: Jeff said: Well that was supposed to be our last song",
      "start": 1719.5,
      "confirmed": true,
      "reviews": [
@@ -1631,7 +1631,7 @@
      ]
     },
     {
-     "title": "Fire: Frenchy said: Hey! If anyone out there right now has not signed our mailing list, you come over here and sign this piece of paper....we will send you treats in the mail!",
+     "title": "Banter: Frenchy said: Hey! If anyone out there right now has not signed our mailing list, you come over here and sign this piece of paper....we will send you treats in the mail!",
      "start": 1727.5,
      "confirmed": true,
      "reviews": [
@@ -1644,7 +1644,7 @@
      ]
     },
     {
-     "title": "Fire: Jeff said: I guess that was our last one, thank you!",
+     "title": "Banter: Jeff said: I guess that was our last one, thank you!",
      "start": 1735.5,
      "confirmed": true,
      "reviews": [
@@ -1862,7 +1862,7 @@
      "end": 509.8
     },
     {
-     "title": "Fire: Frenchy said: all right, we are Zeta Cauliflower, and if...if you wanna sign the mailing list, come out back right in a few seconds and sign the mailing list, if you want us to play at your college or in your bedroom or anything",
+     "title": "Banter: Frenchy said: all right, we are Zeta Cauliflower, and if...if you wanna sign the mailing list, come out back right in a few seconds and sign the mailing list, if you want us to play at your college or in your bedroom or anything",
      "start": 499.0,
      "confirmed": true,
      "reviews": [
@@ -2086,7 +2086,7 @@
      ]
     },
     {
-     "title": "Fire: Jonny said: Its Grady's first time up here, so...",
+     "title": "Banter: Jonny said: Its Grady's first time up here, so...",
      "start": 507.5,
      "confirmed": true,
      "reviews": [
@@ -2102,8 +2102,59 @@
      "title": "You Want To",
      "start": 508.5,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ],
      "listened": true,
+     "suggest": true,
      "credits": "w/ Grady"
+    },
+    {
+     "title": "Fire: Chris said: drum solo",
+     "start": 594.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ],
+     "end": 605.6
+    },
+    {
+     "title": "Groove: good groove",
+     "start": 620.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ],
+     "end": 698.0
+    },
+    {
+     "title": "Fire: raging outro",
+     "start": 741.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ],
+     "end": 863.4
     }
    ],
    "recorded_by": "Prez"
