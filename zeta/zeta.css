@@ -339,3 +339,10 @@ details.show summary .m { margin-left: auto; }
 details.show summary .fold svg { width: 12px; height: 12px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
 details.show summary .fold { color: var(--text); }
+
+/* buttons look like buttons, labels stay quiet (Steve 2026-12-08): +1 filled like Play; Comment in blue outline;
+   "frenchy 5" and "Votes: N" stay grey outline (they are information, not actions) */
+button.vote:not(.cmt), .song:hover button.vote:not(.cmt) { background: var(--accent); color: #111; border-color: var(--accent); }
+button.vote:not(.cmt):hover { background: var(--text); border-color: var(--text); }
+button.vote.mine:not(.cmt) { background: var(--yellow); border-color: var(--yellow); color: #111; }
+button.vote.cmt, body.cancomment button.vote.cmt { color: var(--accent); border-color: var(--accent); font-weight: 600; }

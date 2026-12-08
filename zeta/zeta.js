@@ -389,7 +389,7 @@
       {
         const b = document.createElement("button");
         b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "+1: a nice version of " + song;   // no such thing as "the best" (Steve 2026-12-06 21:51)
-        b.textContent = "+1";   // two pills (Steve 2026-12-06 22:05): "Votes: N", then this "+1" button to cast a vote
+        b.textContent = "Vote +1";   // says what it does (Steve 2026-12-08)   // two pills (Steve 2026-12-06 22:05): "Votes: N", then this "+1" button to cast a vote
         b.cnt = document.createElement("span"); b.cnt.className = "vcount"; b.ver = v;
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, key = song + "|" + file, undo = !!liked[key];
