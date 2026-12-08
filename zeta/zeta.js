@@ -376,6 +376,8 @@
         const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
         b.cnt.textContent = "Votes: " + n; b.cnt.classList.toggle("zero", !n);
         b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
+        b.title = liked[song + "|" + b.dataset.version] ? "Remove your vote for this version of " + song   // after voting: how to undo
+                                                       : "Cast a vote: you like this version of " + song;
         if (b.ver.classList.contains("ver")) b.ver.classList.toggle("fanpick", n >= bar);
       });
     };
@@ -388,7 +390,7 @@
     spots.forEach(([song, file, v]) => {
       {
         const b = document.createElement("button");
-        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "+1: a nice version of " + song;   // no such thing as "the best" (Steve 2026-12-06 21:51)
+        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "Cast a vote: you like this version of " + song;   // instructional (Steve 2026-12-08); no "the best"
         b.textContent = "Vote +1";   // says what it does (Steve 2026-12-08)   // two pills (Steve 2026-12-06 22:05): "Votes: N", then this "+1" button to cast a vote
         b.cnt = document.createElement("span"); b.cnt.className = "vcount"; b.ver = v;
         b.onclick = () => {
@@ -406,7 +408,7 @@
         // Tapes: a third pill, "Comment", without voting (Steve 2026-12-06 22:06); by Song stays two pills (many dates)
         if (!v.classList.contains("ver")) {
           const c = document.createElement("button"); c.className = "vote cmt"; c.textContent = "Comment";
-          c.title = "say something about this version (only the band sees it)";
+          c.title = "Leave a comment on this version of " + song + " (only the band reads it)";
           c.onclick = () => { const go = () => askWhy({song, version: file, voter, name: store("zetaName") || ""}, false);
             store("zetaName") === null ? askName(go) : go(); };
           b.after(c);
