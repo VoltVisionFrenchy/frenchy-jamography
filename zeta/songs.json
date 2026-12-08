@@ -1002,14 +1002,58 @@
      ]
     },
     {
+     "title": "Banter: Frenchy said: Alright were gonna do one called Dream, featuring Jeff",
+     "start": 747.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: this is Jeff over here by the way",
+     "start": 748.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ]
+    },
+    {
      "title": "Dream",
-     "start": 766.0,
-     "confirmed": true
+     "start": 766.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ],
+     "listened": true,
+     "suggest": true
     },
     {
      "title": "Note: Bass Too Loud and super trebly",
      "start": 787.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 3,
+       "text": "",
+       "at": "2026-12-08"
+      }
+     ]
     },
     {
      "title": "Bee",

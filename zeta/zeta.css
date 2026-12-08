@@ -177,9 +177,9 @@ main.hero .home-tag { text-align: center; margin: 18px 0 auto; letter-spacing: .
 body.playing main { padding-bottom: 150px; }
 #nowbar { background: #0b0b0b; }
 
-/* taller timeline in the Tapes player bar (Steve 2026-12-05: 2x) */
-#wave { height: 156px; }
-body.playing main { padding-bottom: 230px; }
+/* timeline height in the Tapes player bar (Steve 2026-12-07 21:28: 312 px was 4x too tall -> 78 px) */
+#wave { height: 78px; }
+body.playing main { padding-bottom: 160px; }
 
 /* songs stand out from the moments on a show: numbered and bold, a rule above (Steve 2026-12-06) */
 .songs .ev.sg { margin-top: 4px; padding-top: 4px; border-top: 1px solid #759ef033; }
