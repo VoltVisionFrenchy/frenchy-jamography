@@ -2371,12 +2371,12 @@
      "reviews": [
       {
        "by": "frenchy",
-       "stars": 8,
+       "stars": 7,
        "text": "",
        "at": "2026-12-09"
       }
      ],
-     "suggest": true
+     "listened": true
     },
     {
      "title": "Banter: Frenchy said: We do original music in case your saying \"What the hell are they doin?\"",
@@ -2392,9 +2392,70 @@
      ]
     },
     {
+     "title": "Banter: Jeff said: Are you guys all mellow? What the hells wrong with you?",
+     "start": 1920.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: The star \"Aperclius\" is out there right next to the moon",
+     "start": 1929.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: All right, goddammit. Alright, I'm going to tell you all something right now. I've had one hell of a couple of days. I've been glued, screwed and tattooed. In less than 48 hours. I've had more bad shit happen to me than I've had in the last 6 months. But I'm gonna forgo all that crap. I'm gonna give up feeling bad for myself and my environment and my personal economy. And I'm gonna have some damn fun. Now if you want to have some damn fun with me, come on down here. Come on down a little closer where I can lick you from a distance.",
+     "start": 1953.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: Stevie will lick you.",
+     "start": 2021.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
      "title": "Prez",
      "start": 2031.5,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Sympathy for the Devil",
