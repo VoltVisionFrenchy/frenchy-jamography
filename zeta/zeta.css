@@ -346,3 +346,20 @@ button.vote:not(.cmt), .song:hover button.vote:not(.cmt) { background: var(--acc
 button.vote:not(.cmt):hover { background: var(--text); border-color: var(--text); }
 button.vote.mine:not(.cmt) { background: var(--yellow); border-color: var(--yellow); color: #111; }
 button.vote.cmt, body.cancomment button.vote.cmt { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+/* three pills (Steve 2026-12-08): Band 7.5 (information, grey; click for each reviewer) · ♥ 3 (like, filled) · ⋯ (more) */
+.songs .ev button.rt { position: relative; font: inherit; font-size: .72rem; color: #cfcfcf; background: transparent;
+  border: 1px solid #555; border-radius: 999px; padding: 0 8px; cursor: pointer; }
+.songs .ev button.rt:hover { border-color: var(--accent); }
+.rtpop, .morepop { display: none; position: absolute; z-index: 25; left: 0; top: calc(100% + 4px); background: #1a1a1a;
+  border: 1px solid #555; border-radius: 8px; padding: 6px 10px; white-space: nowrap; text-align: left; box-shadow: 0 6px 18px #000a; }
+.rtpop span { display: block; color: var(--text); font-size: .8rem; line-height: 1.6; }
+.rt.open .rtpop, .more.open .morepop { display: block; }
+.more { position: relative; display: inline-block; }
+.morepop button { display: block; background: none; border: 0; color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; padding: 2px 0; }
+.morepop button:hover { color: var(--accent); }
+button.vote.cmt, body.cancomment button.vote.cmt { font-weight: 700; padding: 0 9px; }
+.vcount { display: none !important; }
+
+/* the like pill: a bigger heart, the count beside it */
+button.vote:not(.cmt) { font-size: .85rem; padding: 0 9px; } button.vote:not(.cmt) span:not(:empty) { margin-left: 4px; font-size: .8rem; font-weight: 700; color: inherit; }

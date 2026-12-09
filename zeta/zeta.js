@@ -316,6 +316,13 @@
       [browse, filt, sw].forEach(x => x && bar.append(x)); }
   }
 
+  // "Band 7.5": a click opens each reviewer's rating; a click anywhere else closes it (Steve 2026-12-08)
+  document.addEventListener("click", e => {
+    const rt = e.target.closest && e.target.closest("button.rt");
+    document.querySelectorAll(".rt.open, .more.open").forEach(x => { if (x !== rt) x.classList.remove("open"); });
+    if (rt) { e.preventDefault(); e.stopPropagation(); rt.classList.toggle("open"); }
+  });
+
   // Fan +1s (vov1607 GL#19, Steve 2026-12-06): a visitor +1s every version they like, as many as they like (21:56:
   // there is no "the best"), no signup; a second tap takes it back. They go to Steve's Google Sheet
   // (scripts/fan-votes.gs in vov1607); the count changes at once; a tap that cannot be sent waits in the browser and is
@@ -374,10 +381,11 @@
       const bar = Math.max(2, all[Math.min(9, all.length - 1)] || 0);
       document.querySelectorAll("button.vote:not(.cmt)").forEach(b => {
         const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
-        b.cnt.textContent = "Votes: " + n; b.cnt.classList.toggle("zero", !n);
+        b.querySelector("span").textContent = n || "";   // ♥ 3: the count inside the like pill (GitHub-star style)
         b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
-        b.title = liked[song + "|" + b.dataset.version] ? "Remove your vote for this version of " + song   // after voting: how to undo
-                                                       : "Cast a vote: you like this version of " + song;
+        b.title = (liked[song + "|" + b.dataset.version] ? "Un-like: remove your like for this version of " + song
+                                                        : "Like this version of " + song + " (one click; click again to undo)")
+                  + (n ? " \u00b7 " + n + " like" + (n > 1 ? "s" : "") + " so far" : "");
         if (b.ver.classList.contains("ver")) b.ver.classList.toggle("fanpick", n >= bar);
       });
     };
@@ -390,9 +398,9 @@
     spots.forEach(([song, file, v]) => {
       {
         const b = document.createElement("button");
-        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "Cast a vote: you like this version of " + song;   // instructional (Steve 2026-12-08); no "the best"
-        b.textContent = "Vote +1";   // says what it does (Steve 2026-12-08)   // two pills (Steve 2026-12-06 22:05): "Votes: N", then this "+1" button to cast a vote
-        b.cnt = document.createElement("span"); b.cnt.className = "vcount"; b.ver = v;
+        b.className = "vote"; b.dataset.song = song; b.dataset.version = file; b.title = "Like this version of " + song;
+        // one like pill, GitHub-star style (Steve 2026-12-08): ♥ and the count; yellow once it is yours
+        b.innerHTML = "&#9829;<span></span>"; b.ver = v;
         b.onclick = () => {
           const t = tallies[song] = tallies[song] || {}, key = song + "|" + file, undo = !!liked[key];
           // the first +1 asks once: sign with a name, or stay anonymous (Steve 2026-12-06); remembered after that
@@ -404,12 +412,17 @@
           send(vote).then(() => undo ? say("+1 taken back") : canComment ? askWhy(vote) : say("Thanks, your vote counts!"))
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
-        v.after(b); b.before(b.cnt);
+        v.after(b);
         // Tapes: a third pill, "Comment", without voting (Steve 2026-12-06 22:06); by Song stays two pills (many dates)
         if (!v.classList.contains("ver")) {
-          const c = document.createElement("button"); c.className = "vote cmt"; c.textContent = "Comment";
-          c.title = "Leave a comment on this version of " + song + " (only the band reads it)";
-          c.onclick = () => { const go = () => askWhy({song, version: file, voter, name: store("zetaName") || ""}, false);
+          // "⋯": more actions (Steve 2026-12-08); for now "Leave a comment", room for more later
+          const c = document.createElement("span"); c.className = "more";
+          c.innerHTML = '<button type="button" class="vote cmt" title="More: leave a comment">&#8943;</button>' +
+                        '<span class="morepop"><button type="button" data-a="comment">Leave a comment</button></span>';
+          c.querySelector(".cmt").onclick = e => { e.stopPropagation(); const open = c.classList.contains("open");
+            document.querySelectorAll(".more.open, .rt.open").forEach(x => x.classList.remove("open")); c.classList.toggle("open", !open); };
+          c.querySelector("[data-a=comment]").onclick = e => { e.stopPropagation(); c.classList.remove("open");
+            const go = () => askWhy({song, version: file, voter, name: store("zetaName") || ""}, false);
             store("zetaName") === null ? askName(go) : go(); };
           b.after(c);
         }

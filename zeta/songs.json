@@ -1956,7 +1956,7 @@
      "gold": true
     },
     {
-     "title": "Fire: Jonny & Maloof",
+     "title": "Fire: Jonny & John Bishop",
      "start": 257.0,
      "confirmed": true,
      "reviews": [
@@ -2167,24 +2167,229 @@
    "duration": 2726,
    "songs": [
     {
+     "title": "Banter: Crowd said: Jeff Shaw, Male Prostitute",
+     "start": 7.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: Give Doug Sitler a round of applause",
+     "start": 31.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: Without further ado it gives me great pleasure to introduce the band Rolling Stone Magazine described as more fun than a prison riot",
+     "start": 45.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
      "title": "Dream",
-     "start": 77.5,
-     "confirmed": true
+     "start": 72.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ],
+     "listened": true
     },
     {
      "title": "Bee",
      "start": 513.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: All right then, alright the lightman is in the house, the dancers are in the house, the beer is in the house, the silver people are in the house",
+     "start": 515.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Can you hear this shit?",
+     "start": 531.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: now that we know Jeff's guitar works ... somewhat",
+     "start": 879.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: so how is everyone doing?",
+     "start": 889.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: now we are one of those bands that a kinda confounds a few people",
+     "start": 905.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: feel free to enjoy yourselves, dont feel bad if you get up and shake your ass a little",
+     "start": 919.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
     },
     {
      "title": "Contender",
      "start": 931.5,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Jonny said: This is what is known down in the city of Memphis TN as an ass wiggler.",
+     "start": 931.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: An Ass Wiggler is one of them things that crawls across the floor and gets to your feet 1st. And then it moves to your knees. to your hips. And sure enough, gets right up to your ass.",
+     "start": 938.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Allright, I think its getting a little warm in here....it feels good!",
+     "start": 1363.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
     },
     {
      "title": "Watch Me Stand",
      "start": 1372.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ],
+     "suggest": true
+    },
+    {
+     "title": "Banter: Frenchy said: We do original music in case your saying \"What the hell are they doin?\"",
+     "start": 1381.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-09"
+      }
+     ]
     },
     {
      "title": "Prez",
@@ -2197,7 +2402,8 @@
      "confirmed": true
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "sound": 6
   },
   {
    "date": "1998-10-03",
