@@ -19,13 +19,15 @@
 
   // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
   // The links written in each page are the fallback when scripts are off.
-  const MENU = [["alpha/", "&alpha;", "Story"], ["shows/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
+  // Tapes opens on Highlights, the best of the tapes first (Steve 2026-12-12 17:23: guide the visitor)
+  const MENU = [["alpha/", "&alpha;", "Story"], ["highlights/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
                 ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["", "&zeta;", "Home"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
     menu.innerHTML = MENU.map(([h, g, w]) => {
-      const on = here.endsWith("/zeta/" + h) || (h === "shows/" && /\/zeta\/(songs|highlights)\/$/.test(here));   // Highlights is a Tapes view
+      const on = here.endsWith("/zeta/" + h) || (h === "highlights/" && /\/zeta\/(shows|songs)\/$/.test(here));   // all Tapes views
+      if (on) document.body.classList.add("tabbed");
       return `<a class="g${on ? " on" : ""}" href="${base}${h}"><b>${g}</b><small>${w}</small></a>`;
     }).join("");
   }
@@ -36,9 +38,10 @@
   if (h1 && (onShows || onSongs || onHl)) {
     const sw = document.createElement("div");
     sw.className = "views";
-    sw.innerHTML = `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; by Show</a>` +
-                   `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; by Song</a>` +
-                   `<a href="${base}highlights/" class="${onHl ? "on" : ""}">&#128293; by Fire</a>`;   // Steve 2026-12-12 16:21
+    // Highlights first, then by Show, by Song (Steve 2026-12-12 17:23; "by Fire" renamed Highlights)
+    sw.innerHTML = `<a href="${base}highlights/" class="${onHl ? "on" : ""}">&#128293; Highlights</a>` +
+                   `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; by Show</a>` +
+                   `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; by Song</a>`;
     const slot = document.getElementById("browse");      // "Browse:" line (Steve 2026-12-05)
     if (slot) { sw.classList.add("inline"); slot.append(" ", sw); } else h1.after(sw);
   }
@@ -49,6 +52,51 @@
       const h = a.getAttribute("href");
       if (!/^[a-z]+:|^#/i.test(h) && (h === "" || h.endsWith("/"))) a.setAttribute("href", h + "index.html");
     });
+  // Space bar = play / pause the page's player, like a music app, instead of scrolling the page (Steve 2026-12-12 16:46).
+  // Only once something has been loaded; typing in a box still types a space.
+  window.addEventListener("keydown", e => {
+    if (e.key !== " " || e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
+    const aus = [...document.querySelectorAll("audio")].filter(a => a.currentSrc || a.getAttribute("src"));
+    const au = aus.find(a => !a.paused) || aus[0];
+    if (!au) return;
+    e.preventDefault(); au.paused ? au.play() : au.pause();
+  }, true);
+  // Louder (Steve 2026-12-12 16:47; 17:25: steps of 1 dB with the level shown): most tapes were never mastered and are too
+  // quiet on a phone with headphones. "- [+3 dB] +" in the player bar, -6 to +12 dB, remembered per browser; the middle
+  // shows the level, a tap on it goes back to 0. Web Audio gain, then a limiter so peaks don't crackle. Only for audio from
+  // this site (browsers forbid boosting audio from another site without its permission).
+  const DB_MIN = -6, DB_MAX = 12;
+  let boostDb = Math.max(DB_MIN, Math.min(DB_MAX, Math.round(+localStorage.getItem("zetaBoost") || 0))), actx = null;
+  const route = au => {
+    if (au._zg || !(window.AudioContext || window.webkitAudioContext)) return;
+    const src = au.currentSrc || au.getAttribute("src") || "";
+    if (!src || new URL(src, location.href).origin !== location.origin) return;
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const g = actx.createGain(), lim = actx.createDynamicsCompressor();
+    lim.threshold.value = -0.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    actx.createMediaElementSource(au).connect(g).connect(lim).connect(actx.destination);
+    g.gain.value = Math.pow(10, boostDb / 20); au._zg = g;
+  };
+  document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { if (boostDb) route(e.target); if (actx) actx.resume(); } }, true);
+  const setBoost = d => {
+    boostDb = Math.max(DB_MIN, Math.min(DB_MAX, d)); localStorage.setItem("zetaBoost", boostDb);
+    document.querySelectorAll("audio").forEach(au => { if (boostDb) route(au); if (au._zg) au._zg.gain.value = Math.pow(10, boostDb / 20); });
+    if (actx) actx.resume();
+    document.querySelectorAll(".boost").forEach(paintBoost);
+  };
+  const paintBoost = el => {
+    el.querySelector(".lv").textContent = "\u{1F50A} " + (boostDb > 0 ? "+" : "") + boostDb + " dB";
+    el.classList.toggle("on", boostDb !== 0);
+    el.querySelector("[data-b='-1']").disabled = boostDb <= DB_MIN; el.querySelector("[data-b='1']").disabled = boostDb >= DB_MAX;
+  };
+  document.querySelectorAll("#nowbar .nbtop, .hlbar").forEach(bar => {
+    const el = document.createElement("span"); el.className = "boost";
+    el.innerHTML = '<button type="button" data-b="-1" title="1 dB quieter">&minus;</button>' +
+      '<button type="button" class="lv" title="Volume boost for quiet tapes; tap to go back to 0 dB"></button>' +
+      '<button type="button" data-b="1" title="1 dB louder">+</button>';
+    el.onclick = e => { const b = e.target.closest("button"); if (!b) return; setBoost(b.classList.contains("lv") ? 0 : boostDb + +b.dataset.b); };
+    paintBoost(el); bar.append(el);
+  });
   // Home: apparitions (Steve 2026-12-11). The logo and its tag line glide up or down (alternating) into the black space;
   // in the room left on the other side a random gallery picture fades in from black, holds, fades out; the logo glides
   // back. Pictures come from the Gallery page's own list, so new gallery items join in by themselves.

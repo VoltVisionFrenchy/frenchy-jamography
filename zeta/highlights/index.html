@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Tapes: by Fire -- Zeta Cauliflower</title>
+<title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=ad1ab024">
+<link rel="stylesheet" href="../zeta.css?v=53f4a698">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -20,7 +20,11 @@
   .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
   .reels button.on { background: var(--accent); color: #111; border-color: var(--accent); }
   .clip .r { font-size: .72rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 6px; margin-top: 2px; }
-  @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } }
+  /* the band's short words for the moment, in light text beside the song; computers only (Steve 2026-12-12 16:45) */
+  .clip .d { color: #c9c9c9; font-size: .8rem; font-weight: 400; border: 1px solid #444; border-radius: 999px; padding: 0 9px;
+             background: #ffffff0d; }   /* a pill, set apart from the song (Steve 2026-12-12 17:19) */
+  .clip .d:empty { display: none; }
+  @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } .clip .d { display: none; } }
   .ctl { flex-wrap: wrap; }
   /* the player pinned at the bottom, like Recording Markup (Steve 2026-12-12 16:06); shown once a clip plays */
   .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #0b0b0b; border-top: 1px solid var(--line); }
@@ -36,8 +40,8 @@
 <body>
 <main>
 <nav class="top"><span>
-<a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
-<h1>Tapes: by Fire</h1><p class="tag" id="browse">View:</p>
+<a href="../alpha/">&alpha; Alpha</a><a href="../highlights/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
+<h1>Tapes: Highlights</h1><p class="tag" id="browse">View:</p>
 <!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Banter = the band
      talking (Steve 2026-12-12 16:11: replaces Quote, which was never used). A clicked clip plays on from the tape (Steve
      2026-12-12 16:11: continuity; no Play the reel, Stop, or stop-at-the-end choice); the player's button pauses. -->
@@ -51,7 +55,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=67d90708"></script>
+<script src="../zeta.js?v=480236ab"></script>
 <script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -62,7 +66,7 @@
   const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove|banter)!*\s*:/i) || [])[1];
   const ICON = {fire: "&#128293;", groove: "&#127754;", banter: "&#127908;"}, NAME = {fire: "fire", groove: "groove", banter: "banter"};
   const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
-  const label = t => t.replace(/^\s*\(?\s*(fire|groove|banter)!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
+  const label = t => t.replace(/^\s*\(?\s*(fire|groove|banter)!*\s*:\s*/i, "").replace(/\)\s*$/, m => /^\s*\(/.test(t) ? "" : m).trim();   // drop ")" only when the whole tag was wrapped in ( )
   const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   let all = [], clips = [], cur = -1, reelKind = "fire";
@@ -87,10 +91,11 @@
     if (!clips.length) { reel.innerHTML = `<p class="dim">No ${NAME[k]} clips marked yet.</p>`; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f">${ICON[k]}</span>
       ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}</span>
-      <span class="body"><span class="t"></span><span class="w"></span></span></div>`).join("");
+      <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span></div>`).join("");
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
       el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
+      el.querySelector(".d").textContent = c.kind === "banter" || !c.song ? "" : c.text;        // the band's words, light (desktop)
       el.querySelector(".w").textContent = `${c.short} \u00b7 ${Math.round(c.len)} s`;
       el.title = `${c.text}\n${c.where}, at ${mmss(c.start)}`; });
   }

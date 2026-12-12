@@ -505,3 +505,11 @@ main.hero .eraticks i:nth-child(5) { height: 7px; background: #ffffff70; }
   .fbar:not(.open) > .filt:not(.reels), .fbar:not(.open) > .dtl-grp { display: none; }
 }
 @media (max-width: 350px) { .fbar .views a, .fbar .optsw { font-size: .7rem; padding: 2px 5px; } }   /* the smallest phones */
+
+/* Louder in the player bar: - [level] + (Steve 2026-12-12 16:47, 17:25 steps of 1 dB) */
+.boost { margin-left: auto; flex: none; display: inline-flex; align-items: stretch; border: 1px solid #555; border-radius: 999px;
+         overflow: hidden; font-size: .8rem; white-space: nowrap; }
+.boost button { background: none; color: var(--text); border: 0; font: inherit; cursor: pointer; padding: 1px 9px; }
+.boost button:disabled { opacity: .35; cursor: default; }
+.boost .lv { border-left: 1px solid #555; border-right: 1px solid #555; font-variant-numeric: tabular-nums; min-width: 5.6em; }
+.boost.on .lv { background: var(--yellow); color: #111; }
