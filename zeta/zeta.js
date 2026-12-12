@@ -141,11 +141,10 @@
                             return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
       const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*(?:,\s*"([^"]*)"\s*)?\]/gi)].map(m => {
         const y = yearIn(m[3]);   // m[4]: the short caption, when there is one (Steve 2026-12-12: short text for small screens)
-        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[4] || m[3],
+        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[4] || m[3], full: m[3],
                 y, era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; })
         .filter(x => x.y && !/first-sticker/.test(x.src));    // dated pictures only; the sticker is already the early logo
       // scrub ALL the pictures (Steve 2026-12-12 17:40): oldest to newest, spread evenly along the slider, one step each.
-      // Labels: each year at the middle of its pictures (skipped when too close to the last one); a faint tick per picture.
       pics.sort((a, b) => a.y - b.y);
       if (!pics.length) return;
       window.zetaPics = pics;
@@ -153,13 +152,12 @@
       eraSlider.min = 0; eraSlider.max = N - 1; eraSlider.step = 1; eraSlider.value = N - 1;
       const pos = f => `calc(8px + (100% - 16px) * ${f.toFixed(4)})`;
       const ticks = document.querySelector(".eraticks"), lbl = document.querySelector(".eralbl");
-      if (ticks) ticks.innerHTML = pics.map((x, i) => `<i style="left:${pos(at(i))}"${i && pics[i - 1].y !== x.y ? ' class="ny"' : ""}></i>`).join("");
-      if (lbl) { let lastF = -1; const out = [];
-        [...new Set(pics.map(x => x.y))].forEach(y => {
-          const idx = pics.map((x, i) => x.y === y ? i : -1).filter(i => i >= 0), f = at((idx[0] + idx[idx.length - 1]) / 2);
-          if (lastF >= 0 && f - lastF < .09) return; lastF = f;
-          out.push(`<span style="left:${pos(f)}">${y}</span>`); });
-        lbl.innerHTML = out.join(""); }
+      // three labels only, left, centre, right (Steve 2026-12-12 17:50): the years of the first, middle and last pictures;
+      // a faint tick per picture, the middle one brighter
+      const mid = Math.round((N - 1) / 2);
+      if (ticks) ticks.innerHTML = pics.map((x, i) => `<i style="left:${pos(at(i))}"${i === mid ? ' class="mid"' : ""}></i>`).join("");
+      if (lbl) lbl.innerHTML = [[0, "left:0;transform:none"], [mid, `left:${pos(at(mid))}`], [N - 1, "right:0;left:auto;transform:none"]]
+        .map(([i, st]) => `<span style="${st}">${pics[i].y}</span>`).join("");
       const imgs = box.querySelectorAll("img"), cap = box.querySelector("figcaption");
       let front = 0, shown = -1, timer = 0, gen = 0;
       const showPic = (i, snap) => {
@@ -183,6 +181,59 @@
       };
       eraSlider.addEventListener("input", () => showPic(+eraSlider.value, true));
       set(); showPic(N - 1, false);
+
+      // The timeline's soundtrack (Steve 2026-12-12 17:44, GL#28): each picture finds its gig (a date in its caption, New
+      // Year's Eve, or a venue name plus the year), else its year; the button plays that gig's best highlight (fire or
+      // groove, best band rating) and the tape plays on. While playing, settling on a picture from another gig switches the
+      // music to it. Years with no tape on the site: the button says so.
+      const hb = document.getElementById("homeplay"), hau = document.getElementById("homeau");
+      if (hb && hau) fetch("songs.json").then(r => r.json()).then(d => {
+        const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove)!*\s*:/i) || [])[1];
+        const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
+        const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
+        const clips = [];
+        d.shows.filter(s => !s.hidden).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
+          const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
+          clips.push({show: s, start: x.start, stars: stars(x), song: song ? song.title : "", date: s.date, year: +s.date.slice(0, 4)}); }));
+        const VENUES = [["Emanon", "Emanon"], ["WNY", "WNY"], ["10pin", "10pin"], ["Cornerstone", "Cornerstone"], ["Shawbucks", "Shawbucks"],
+                        ["Blue Heron", "Blue Heron"], ["Mineral Well", "Mineral Well"], ["Frewsburg", "Frewsburg"], ["Beggars", "Beggars"],
+                        ["Big Blue Ball", "Big Blue Ball"]];
+        const shows = d.shows.filter(s => !s.hidden);
+        const gigOf = p => {                              // the picture's gig: its best highlight, else its first song; else its year
+          const full = (p.full || p.cap), dm = full.match(/\b(19\d\d-\d\d-\d\d)\b/);
+          let gig = dm ? shows.filter(s => s.date === dm[1]) : [];
+          if (!gig.length && /new year'?s eve/i.test(full)) gig = shows.filter(s => s.date === p.y + "-12-31");
+          if (!gig.length) { const v = VENUES.find(([k]) => full.includes(k));
+            if (v) gig = shows.filter(s => +s.date.slice(0, 4) === p.y && (s.short || s.where).includes(v[1])); }
+          if (gig.length) {
+            const best = clips.filter(c => gig.includes(c.show)).sort((a, b) => b.stars - a.stars)[0];
+            if (best) return best;
+            const s0 = gig[0], first = s0.songs.filter(y => !isMo(y.title)).sort((a, b) => a.start - b.start)[0];
+            return {show: s0, start: first ? first.start : 0, song: first ? first.title : "", stars: -1};
+          }
+          return clips.filter(c => c.year === p.y).sort((a, b) => b.stars - a.stars)[0] || null; };
+        let cur = null, settle = 0;
+        const label = () => {                             // playing: what plays; paused or idle: what this picture would play
+          const p = pics[+eraSlider.value], c = gigOf(p);
+          if (cur && !hau.paused) { hb.disabled = false; hb.innerHTML = `&#10074;&#10074; ${cur.song || "Listen"} · ${cur.show.short}`; return c; }
+          hb.disabled = !c;
+          hb.innerHTML = c ? `&#9654; ${c.song || "Listen"} · ${c.show.short}` : `no tape from ${p.y} yet`;
+          return c; };
+        const start = c => { cur = c;
+          const src = zetaSrc(c.show.file, c.show.archive), go = () => { hau.currentTime = c.start; hau.play(); };
+          if (hau.getAttribute("src") !== src) { hau.src = src; hau.preload = "metadata"; hau.addEventListener("loadedmetadata", go, {once: true}); hau.load(); }
+          else go(); };
+        hb.onclick = () => { const c = label();
+          if (cur && !hau.paused) { hau.pause(); return; }          // the button pauses whatever plays
+          const same = cur && (!c || c.show.date === cur.show.date);
+          if (same && hau.paused) hau.play();                     // paused on the same gig: carry on
+          else if (c) start(c); };
+        ["play", "pause"].forEach(ev => hau.addEventListener(ev, label));
+        eraSlider.addEventListener("input", () => { label(); clearTimeout(settle);
+          settle = setTimeout(() => { const c = gigOf(pics[+eraSlider.value]); if (c && cur && !hau.paused && c.show.date !== cur.show.date) start(c); }, 500); });
+        new MutationObserver(label).observe(box.querySelector("figcaption"), {childList: true, characterData: true, subtree: true});
+        label();
+      });
     });
   }
   // switched off (Steve 2026-12-12 13:42: stop the movement while the slider idea is fleshed out; interactivity beats

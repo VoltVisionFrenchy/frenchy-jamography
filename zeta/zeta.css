@@ -523,5 +523,48 @@ body.tabbed main > h1 + * { margin-top: 14px !important; }   /* the first thing 
 #nowbar { background: #050506; border-top-color: #3a3f4d; box-shadow: 0 -14px 18px -6px #000e; }
 
 /* one tick per picture on the home slider; a brighter tick where a new year starts (Steve 2026-12-12 17:40) */
-main.hero .eraticks i.ny { height: 7px; background: #ffffff70; }
-main.hero .eraticks i:nth-child(5):not(.ny) { height: 5px; background: #ffffff38; }
+main.hero .eraticks i.mid { height: 7px; background: #ffffff70; }
+main.hero .eraticks i:nth-child(5):not(.mid) { height: 5px; background: #ffffff38; }
+
+/* the timeline's soundtrack button under the picture (Steve 2026-12-12 17:44) */
+main.hero .homeplay { text-align: center; margin: 6px 0 0; }
+main.hero #homeplay { font: inherit; font-size: .82rem; padding: 3px 14px; border-radius: 999px; cursor: pointer; background: none;
+                      color: var(--text); border: 1px solid var(--accent); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+main.hero #homeplay:hover:not(:disabled) { background: #759ef033; }
+main.hero #homeplay:disabled { border-color: #444; color: var(--dim); cursor: default; }
+
+/* home fits the window, no scrolling (Steve 2026-12-12 17:45): the stage takes the window less the back link under it */
+main.hero { box-sizing: border-box; height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+body:has(main.hero) footer.back { padding: 2px 20px 0; height: 38px; box-sizing: border-box; text-align: center; }
+body:has(main.hero) footer.back a { font-size: .8rem; padding: 2px 12px; }
+
+/* home, top to bottom (Steve 2026-12-12 17:48): tabs; the logo with air above it; the picture taking the room left; the
+   control strip (era and soundtrack button on one row, the slider under them); the back link */
+main.hero .logo { margin: max(16px, 3vh) auto 0; }
+main.hero figure.eraslides { margin-top: max(10px, 2vh); }
+main.hero .ctlrow { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 8px auto 0; }
+main.hero .ctlrow .erashow { margin: 0; }
+main.hero .ctlrow .homeplay { margin: 0; }
+main.hero .ctlrow + .eras { margin-top: 6px; }
+
+/* home spacing, even (Steve 2026-12-12 17:51): the logo's stage loses its empty strip under "cauliflower" (785 x 266
+   instead of 300; rosette and "cauliflower" rescaled), more air above the logo, the same gap logo-picture and
+   picture-controls */
+main.hero .logo { aspect-ratio: 785 / 248; margin-top: max(22px, 4vh); }   /* 18:29: the box ends at "cauliflower"'s baseline */
+main.hero .logo #rosette { top: 49.86%; }
+main.hero .logo > .cauli { top: 87.1%; }
+main.hero figure.eraslides { margin-top: max(16px, 3vh); }
+main.hero .ctlrow { margin-top: max(10px, 1.5vh); }
+main.hero .ctlrow .homeplay { flex: 0 1 auto; min-width: 0; } main.hero #homeplay { max-width: min(92vw, 420px); }
+
+/* home, centred spacing (Steve 2026-12-12 18:27: the logo still sat high). The picture box gets a computed height (the
+   window less the tabs, the logo, the controls and the back link), and the room left over is shared equally by three gaps:
+   tabs to logo, logo to picture, picture to controls. The logo's height is its width x 266/785. */
+main.hero .logo { margin: auto auto 0; }
+main.hero figure.eraslides { flex: none; margin: auto auto 0; width: min(100%, 860px);
+  height: max(160px, calc(100dvh - 40px - 14px - 56px - 96px - 3 * 18px - min(100vw - 40px, 860px, 150vh) * 0.316)); }
+main.hero .ctlrow { margin: auto auto 0; }
+main.hero .ctlrow + .eras { margin: 6px auto 4px; }
+@media (max-width: 560px) {   /* phones: a picture box no taller than a wide photo needs, so the spare room goes to the even gaps */
+  main.hero figure.eraslides { height: max(160px, min(calc(100dvh - 40px - 14px - 56px - 120px - 3 * 18px - (100vw - 40px) * 0.316),
+                                                      calc((100vw - 40px) * 0.85 + 22px))); } }
