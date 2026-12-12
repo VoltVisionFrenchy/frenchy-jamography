@@ -445,7 +445,7 @@ main.hero .eras { margin: 6px auto 0; }
 main.hero .ears { min-height: 0; }
 figure.eraslides { position: relative; flex: 1 1 auto; min-height: 0; margin: 10px auto 0; width: min(100%, 860px); }
 figure.eraslides img { position: absolute; left: 0; right: 0; top: 0; bottom: 22px; margin: auto; max-width: 100%; max-height: calc(100% - 22px);
-  object-fit: contain; opacity: 0; transition: opacity 2s ease-in-out; border-radius: 4px; }
+  object-fit: contain; opacity: 0; transition: opacity 1s ease-in-out; border-radius: 4px; }
 figure.eraslides img.on { opacity: 1; }
 figure.eraslides figcaption { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: .75rem;
   color: var(--dim); font-style: italic; }
@@ -469,3 +469,16 @@ main.hero .logo > .cauli i { font-style: normal; }
 
 /* dragging the slider into a new era: the picture snaps, no fade (Steve 2026-12-12 15:35) */
 figure.eraslides.snap img { transition: none; }
+
+/* the slider at the bottom, under the slideshow (Steve 2026-12-12 15:54) */
+main.hero .eras { margin: 10px auto 4px; }
+
+/* the link back to Frenchy Jamography sits at the bottom of the page (Steve 2026-12-12 16:00) */
+footer.back { max-width: 900px; margin: 0 auto; padding: 8px 20px 28px; }
+footer.back a { display: inline-block; padding: 4px 14px; border: 1px solid var(--dim); border-radius: 999px;
+                color: var(--text); text-decoration: none; font-size: .9rem; }
+footer.back a:hover { border-color: var(--accent); color: var(--accent); }
+body.playing footer.back { padding-bottom: 120px; }   /* clear of the now-playing bar */
+
+/* a phone never scrolls sideways, even if one line is too wide (Steve 2026-12-12 16:13, GL#29: the now-playing text did it) */
+html, body { overflow-x: clip; }

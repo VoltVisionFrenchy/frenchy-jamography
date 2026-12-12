@@ -25,19 +25,20 @@
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
     menu.innerHTML = MENU.map(([h, g, w]) => {
-      const on = here.endsWith("/zeta/" + h) || (h === "shows/" && here.endsWith("/zeta/songs/"));
+      const on = here.endsWith("/zeta/" + h) || (h === "shows/" && /\/zeta\/(songs|highlights)\/$/.test(here));   // Highlights is a Tapes view
       return `<a class="g${on ? " on" : ""}" href="${base}${h}"><b>${g}</b><small>${w}</small></a>`;
     }).join("");
   }
   // Tapes has two views, by show and by song: a clear switch under the title on both (Steve 2026-12-05).
   const h1 = document.querySelector("main h1");
   const onShows = /\/zeta\/shows\/(index\.html)?$/.test(location.pathname), onSongs = /\/zeta\/songs\/(index\.html)?$/.test(location.pathname);
-  if (h1 && (onShows || onSongs)) {
+  const onHl = /\/zeta\/highlights\/(index\.html)?$/.test(location.pathname);   // the third view (Steve 2026-12-12 16:11)
+  if (h1 && (onShows || onSongs || onHl)) {
     const sw = document.createElement("div");
     sw.className = "views";
     sw.innerHTML = `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; by Show</a>` +
                    `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; by Song</a>` +
-                   `<a href="${base}highlights/">&#128293; by Highlight</a>`;
+                   `<a href="${base}highlights/" class="${onHl ? "on" : ""}">&#128293; by Highlight</a>`;
     const slot = document.getElementById("browse");      // "Browse:" line (Steve 2026-12-05)
     if (slot) { sw.classList.add("inline"); slot.append(" ", sw); } else h1.after(sw);
   }
@@ -109,7 +110,7 @@
           box.classList.toggle("snap", snap);
           imgs.forEach(i => i.classList.toggle("on", i === back)); front = 1 - front; cap.textContent = k.cap; };
         back.src = k.src;
-        timer = setTimeout(next, 7000);                   // a picture every 7 s: 2 s cross-fade, then it rests
+        timer = setTimeout(next, 3000);                   // a picture every 3 s, 1 s cross-fade (Steve 2026-12-12 15:47)
       };
       // dragging to a year with other pictures: snap to them at once (Steve 2026-12-12 15:35); same year: nothing changes
       eraSlider.addEventListener("input", () => { if (nearestYear() !== shownYear) next(true); });

@@ -4,6 +4,7 @@
   {
    "date": "1997-05-02",
    "where": "WNY Music Fest, Buffalo NY",
+   "short": "WNY Fest 1997",
    "note": "bus trip; short set, good sound",
    "file": "1997-05-02_ZetaCauliflower_BusTrip_WNYmusicFest_BuffaloNY.mp3",
    "duration": 2393,
@@ -273,6 +274,7 @@
   {
    "date": "1997-05-03",
    "where": "Emanon Fest, RIT, Rochester NY",
+   "short": "Emanon Fest 1997",
    "note": "bus trip; rough recording",
    "file": "1997-05-03_ZetaCauliflower_BusTrip_EmanonFest_RochesterNY.mp3",
    "duration": 2055,
@@ -406,6 +408,7 @@
   {
    "date": "1998-02-14",
    "where": "10pin, Jamestown (set 2, side A)",
+   "short": "10pin, Valentine's 1998",
    "note": "with DJ Bloomquist",
    "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideA.mp3",
    "duration": 2643,
@@ -718,6 +721,7 @@
   {
    "date": "1998-02-14",
    "where": "10pin, Jamestown (set 2, side B)",
+   "short": "10pin, Valentine's 1998",
    "note": "Humility jam",
    "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideB.mp3",
    "duration": 1510,
@@ -903,6 +907,7 @@
   {
    "date": "1998-03-22",
    "where": "Cornerstone Lounge, Warren PA (side A)",
+   "short": "Cornerstone 1998",
    "note": "",
    "file": "1998-03-22_ZetaCauliflower_CornerstoneLoungeWarrenPA_sideA.mp3",
    "duration": 1778,
@@ -1144,6 +1149,7 @@
   {
    "date": "1998-03-22",
    "where": "Cornerstone Lounge, Warren PA (side B)",
+   "short": "Cornerstone 1998",
    "note": "Smokin Ozone: quintessential Zeta",
    "file": "1998-03-22_ZetaCauliflower_CornerstoneLoungeWarrenPA_sideB.mp3",
    "duration": 1750,
@@ -1664,6 +1670,7 @@
   {
    "date": "1998-05-30",
    "where": "Shawbucks (tape 2 of 2, side A)",
+   "short": "Shawbucks 1998",
    "note": "end of a long night",
    "file": "1998-05-30_ZetaCauliflower_Shawbucks_Tape2of2.mp3",
    "duration": 1431,
@@ -1691,6 +1698,7 @@
   {
    "date": "1998-07-04",
    "where": "Blue Heron Dance Tent (tape 2 of 2, side A; side 3 of 3)",
+   "short": "Blue Heron 1998",
    "note": "",
    "file": "1998-07-04_ZetaCauliflower_BlueHeronDanceTent_Side3of3.mp3",
    "duration": 509,
@@ -1820,7 +1828,7 @@
      "listened": true
     },
     {
-     "title": "Fire: Breakdown!!!!",
+     "title": "Fire: Breakdown + Climbups + Outro!!",
      "start": 253.0,
      "confirmed": true,
      "reviews": [
@@ -1831,35 +1839,7 @@
        "at": "2026-12-08"
       }
      ],
-     "end": 346.4
-    },
-    {
-     "title": "Fire: ClimbUps!!",
-     "start": 353.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 10,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ],
-     "end": 424.5
-    },
-    {
-     "title": "Fire: Outro!!!",
-     "start": 428.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 10,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ],
-     "end": 509.8
+     "end": 509.6
     },
     {
      "title": "Banter: Frenchy said: all right, we are Zeta Cauliflower, and if...if you wanna sign the mailing list, come out back right in a few seconds and sign the mailing list, if you want us to play at your college or in your bedroom or anything",
@@ -1880,6 +1860,7 @@
   {
    "date": "1998-07-11",
    "where": "Mineral Well, Warren PA",
+   "short": "Mineral Well 1998",
    "note": "fill show on the Blue Heron tape",
    "prez_rating": "AA+",
    "file": "1998-07-11_ZetaCauliflower_MineralWell_WarrenPA_TapeFill_1998GBH_Side3of3.mp3",
@@ -2162,6 +2143,7 @@
   {
    "date": "1998-10-03",
    "where": "Frewsburg Fire Hall (side A; side 3 of 4)",
+   "short": "Frewsburg 1998",
    "note": "",
    "file": "1998-10-03_ZetaCauliflower_FrewsburgFireHall_Side3of4.mp3",
    "duration": 2726,
@@ -2639,6 +2621,7 @@
   {
    "date": "1998-10-03",
    "where": "Frewsburg Fire Hall (side B; side 4 of 4)",
+   "short": "Frewsburg 1998",
    "note": "",
    "file": "1998-10-03_ZetaCauliflower_FrewsburgFireHall_Side4of4.mp3",
    "duration": 2733,
@@ -2931,6 +2914,7 @@
   {
    "date": "1998-10-30",
    "where": "Goodbar / Beggars Banquet (side A)",
+   "short": "Beggars Banquet 1998",
    "note": "",
    "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideA.mp3",
    "duration": 2516,
@@ -2971,6 +2955,7 @@
   {
    "date": "1998-10-30",
    "where": "Goodbar / Beggars Banquet (side B)",
+   "short": "Beggars Banquet 1998",
    "note": "",
    "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideB.mp3",
    "duration": 1160,
@@ -2996,6 +2981,7 @@
   {
    "date": "1998-12-31",
    "where": "Big Blue Ball 2, Williamsburg Ballroom, Jamestown NY (side A)",
+   "short": "Big Blue Ball 2, NYE 1998",
    "note": "New Year's Eve",
    "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
    "duration": 2792,
@@ -3067,6 +3053,7 @@
   {
    "date": "1998-12-31",
    "where": "Big Blue Ball 2, Williamsburg Ballroom, Jamestown NY (side B)",
+   "short": "Big Blue Ball 2, NYE 1998",
    "note": "New Year's Eve",
    "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideB.mp3",
    "duration": 2784,

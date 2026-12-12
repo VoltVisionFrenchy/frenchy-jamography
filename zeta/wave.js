@@ -4,7 +4,7 @@
 // Peaks come from scripts/make_peaks.py in the vov1607 project (zeta/peaks/<tape>.json, 0 to 100).
 // Zoom (Steve 2026-12-05): mouse wheel zooms around the pointer, Shift+wheel or dragging pans. While zoomed in, the
 // view follows the playhead. Buttons in the top-right corner (Steve 2026-12-06, replacing double-click, which also
-// counted as two clicks and made the playhead jump): + zoom in, - zoom out, whole tape.
+// counted as two clicks and made the playhead jump): + zoom in, - zoom out, Fit (the whole tape).
 window.ZetaWave = function (canvas, audio) {
   const g = canvas.getContext("2d");
   // the zoom buttons sit over the canvas's top-right corner, in a wrapper that takes the canvas's place
@@ -13,7 +13,7 @@ window.ZetaWave = function (canvas, audio) {
   canvas.parentNode.insertBefore(wrap, canvas); wrap.appendChild(canvas);
   const bar = document.createElement("div");
   bar.style.cssText = "position:absolute;right:2px;top:16px;display:flex;gap:3px;z-index:2";
-  bar.innerHTML = [["in", "+", "zoom in (or mouse wheel)"], ["out", "&minus;", "zoom out"], ["all", "&#10530; whole tape", "show the whole tape"]]
+  bar.innerHTML = [["in", "+", "zoom in (or mouse wheel)"], ["out", "&minus;", "zoom out"], ["all", "&#10530; Fit", "zoom to fit: show the whole tape"]]
     .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
          `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
   wrap.appendChild(bar);

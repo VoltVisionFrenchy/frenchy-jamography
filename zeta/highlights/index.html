@@ -6,55 +6,66 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=bec6573a">
+<link rel="stylesheet" href="../zeta.css?v=96f6c901">
 <style>
   .reel { margin-top: 10px; }
-  .clip { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+  /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
+  .clip { display: flex; gap: 12px; align-items: center; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px;
           margin: 6px 0; background: var(--card); cursor: pointer; }
   .clip.on { border-color: #ff8c3a; background: #2e1f12; }
-  .clip .f { font-size: 1.3rem; } .clip .in { color: var(--accent); font-size: .9rem; } .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
+  .clip .lead { display: flex; flex-direction: column; align-items: center; min-width: 3.2em; line-height: 1.2; }
+  .clip .f { font-size: 1rem; }
+  .clip .body { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; flex: 1; min-width: 0; }
+  .clip .t { font-weight: 700; } .clip .w { color: var(--dim); font-size: .85rem; margin-left: auto; }
   .ctl { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
   .reels button.on { background: var(--accent); color: #111; border-color: var(--accent); }
-  .clip .r { font-size: .75rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 7px; }
+  .clip .r { font-size: .72rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 6px; margin-top: 2px; }
+  @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } }
+  .ctl { flex-wrap: wrap; }
+  /* the player pinned at the bottom, like Recording Markup (Steve 2026-12-12 16:06); shown once a clip plays */
+  .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #0b0b0b; border-top: 1px solid var(--line); }
+  .dock > div { max-width: 900px; margin: 0 auto; padding: 4px 20px 6px; }
+  body.hlon .dock { display: block; } body.hlon { padding-bottom: 150px; }
+  #now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .ctl button { background: #222; color: var(--text); border: 1px solid #555; border-radius: 999px; padding: 4px 14px; cursor: pointer; font: inherit; }
-  .hlbar { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+  .hlbar { display: flex; align-items: center; gap: 10px; margin: 2px 0 0; }
   #hlplay { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: #111; cursor: pointer; }
-  #hltime { font-variant-numeric: tabular-nums; }
+  #hltime { font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
-<nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
+<nav class="top"><span>
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&#128293; Highlights</h1>
-<p class="tag">Clips from the tapes, best-rated first. Pick a reel and play it straight through, or click one clip; choose whether a clip stops at its end or the tape keeps playing.</p>
-<!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Quote = a tease of another tune -->
-<div class="ctl reels"><button data-reel="fire" title="the peaks: the band on fire">&#128293; Fire</button><button data-reel="groove" title="steady grooves, usable as background tracks">&#127754; Groove</button><button data-reel="quote" title="teases and quotes of other tunes">&#127917; Quote</button></div>
-<div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button>
-  <!-- one clip clicked: stop at its end, or keep playing the tape on (Steve 2026-12-12); the reel always goes to the next clip -->
-  <span class="fgrp" title="when you click one clip"><span class="flbl">At the clip's end:</span><button data-end="stop">Stop</button><button data-end="keep">Keep playing</button></span>
-  <span class="dim" id="now"></span></div>
+<!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Banter = the band
+     talking (Steve 2026-12-12 16:11: replaces Quote, which was never used). A clicked clip plays on from the tape (Steve
+     2026-12-12 16:11: continuity; no Play the reel, Stop, or stop-at-the-end choice); the player's button pauses. -->
+<div class="ctl reels"><button data-reel="fire" title="the peaks: the band on fire">&#128293; Fire</button><button data-reel="groove" title="steady grooves, usable as background tracks">&#127754; Groove</button><button data-reel="banter" title="the band talking to the crowd">&#127908; Banter</button></div>
 <!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
-<div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span></div>
-<canvas id="wave" style="width:100%;height:90px;display:block;cursor:pointer" title="click to jump; mouse wheel zooms"></canvas>
+<div class="dock"><div>
+<div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span><span class="dim" id="now"></span></div>
+<canvas id="wave" style="width:100%;height:78px;display:block;cursor:pointer" title="click to jump; mouse wheel zooms"></canvas>
+</div></div>
 <audio id="hl-player" preload="none"></audio>
 <div class="reel" id="reel">Loading...</div>
 </main>
-<script src="../zeta.js?v=6e750330"></script>
-<script src="../wave.js?v=7cca4557"></script>
+<footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
+<script src="../zeta.js?v=19b6c2c5"></script>
+<script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
 // one reel per type, best-rated first (the average of the band's stars; unrated last), played back to back.
 (function(){
   const au = document.getElementById("hl-player"), reel = document.getElementById("reel"), now = document.getElementById("now");
   const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
-  const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove|quote)!*\s*:/i) || [])[1];
-  const ICON = {fire: "&#128293;", groove: "&#127754;", quote: "&#127917;"}, NAME = {fire: "fire", groove: "groove", quote: "quote"};
+  const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove|banter)!*\s*:/i) || [])[1];
+  const ICON = {fire: "&#128293;", groove: "&#127754;", banter: "&#127908;"}, NAME = {fire: "fire", groove: "groove", banter: "banter"};
   const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
-  const label = t => t.replace(/^\s*\(?\s*(fire|groove|quote)!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
+  const label = t => t.replace(/^\s*\(?\s*(fire|groove|banter)!*\s*:\s*/i, "").replace(/\)\s*$/, "").trim();
   const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  let all = [], clips = [], cur = -1, auto = false, reelKind = "fire";
+  let all = [], clips = [], cur = -1, reelKind = "fire";
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
@@ -62,10 +73,10 @@
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
       all.push({kind: kindOf(x.title).toLowerCase(), file: s.file, archive: s.archive, start: x.start,
                 len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
-                text: label(x.title), stars: stars(x), song: song ? song.title : "", where: `${s.date} ${s.where}`, show: s});
+                text: label(x.title), stars: stars(x), song: song ? song.title : "", where: `${s.date} ${s.where}`, short: s.short || s.where, show: s});
     }));
     showReel(new URLSearchParams(location.search).get("reel") || "fire");
-    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) { auto = false; play(+el.dataset.i); } });
+    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
   });
   // one reel at a time: its clips, best-rated first (unrated last), then by date
   function showReel(k){
@@ -73,12 +84,15 @@
     stop(); reelKind = k;
     document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", b.dataset.reel === k));
     clips = all.filter(c => c.kind === k).sort((a, b) => b.stars - a.stars || a.where.localeCompare(b.where) || a.start - b.start);
-    if (!clips.length) { reel.innerHTML = `<p class="dim">No ${NAME[k]} clips marked yet. In Recording Markup: N, pick ${ICON[k]} ${NAME[k]}, type the words; press F where it ends.</p>`; return; }
-    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="f">${ICON[k]}</span><span class="t"></span><span class="in"></span>
-      ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}
-      <span class="w">${c.where} &middot; ${mmss(c.start)} &middot; ${Math.round(c.len)} s</span></div>`).join("");
-    reel.querySelectorAll(".clip .t").forEach((el, i) => el.textContent = clips[i].text);
-    reel.querySelectorAll(".clip .in").forEach((el, i) => el.textContent = clips[i].song ? "in " + clips[i].song : "");
+    if (!clips.length) { reel.innerHTML = `<p class="dim">No ${NAME[k]} clips marked yet.</p>`; return; }
+    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f">${ICON[k]}</span>
+      ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}</span>
+      <span class="body"><span class="t"></span><span class="w"></span></span></div>`).join("");
+    // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
+    reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
+      el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
+      el.querySelector(".w").textContent = `${c.short} \u00b7 ${Math.round(c.len)} s`;
+      el.title = `${c.text}\n${c.where}, at ${mmss(c.start)}`; });
   }
   document.querySelectorAll("[data-reel]").forEach(b => b.onclick = () => showReel(b.dataset.reel));
   const wave = ZetaWave(document.getElementById("wave"), au), mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
@@ -91,7 +105,8 @@
     if (i >= clips.length) { stop(); return; }
     cur = i; const c = clips[i];
     reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
-    now.textContent = `${i + 1} of ${clips.length}: ${c.text}${c.song ? " (in " + c.song + ")" : ""}`;
+    document.body.classList.add("hlon");
+    now.textContent = `${i + 1} of ${clips.length}: ${c.kind === "banter" ? c.text : c.song || c.text}, ${c.short}`;
     const go = () => { au.currentTime = c.start; au.play(); };
     const src = c.archive ? "https://archive.org/download/" + c.archive : "../audio/" + c.file;
     // the clip's recording on the timeline, framed around the fire section, with its songs and moments marked
@@ -103,22 +118,12 @@
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();
   }
-  function stop(){ auto = false; au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
+  function stop(){ au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
+  // past the clip's end the tape plays on (Steve 2026-12-12 16:11); the card lets go of its highlight
   au.addEventListener("timeupdate", () => {
     const c = clips[cur]; if (!c || au.paused) return;
-    if (au.currentTime >= c.start + c.len) {
-      if (auto) play(cur + 1);
-      else if (keepOn) { cur = -1; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); now.textContent = "playing on from the tape"; }
-      else stop();
-    }
+    if (au.currentTime >= c.start + c.len) { cur = -1; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); now.textContent = c.short; }
   });
-  // A or B at a clip's end (Steve 2026-12-12), remembered in this browser
-  let keepOn = localStorage.getItem("zetaClipEnd") === "keep";
-  const paintEnd = () => document.querySelectorAll("[data-end]").forEach(b => b.classList.toggle("on", (b.dataset.end === "keep") === keepOn));
-  document.querySelectorAll("[data-end]").forEach(b => b.onclick = () => { keepOn = b.dataset.end === "keep"; localStorage.setItem("zetaClipEnd", keepOn ? "keep" : "stop"); paintEnd(); });
-  paintEnd();
-  document.getElementById("playall").onclick = () => { auto = true; play(0); };
-  document.getElementById("stop").onclick = stop;
 })();
 </script>
 </body>
