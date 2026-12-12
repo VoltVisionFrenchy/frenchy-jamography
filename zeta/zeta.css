@@ -487,3 +487,21 @@ html, body { overflow-x: clip; }
 main.hero .eraticks { position: relative; height: 5px; margin: -3px 0 0; pointer-events: none; }
 main.hero .eraticks i { position: absolute; top: 0; width: 1px; height: 5px; background: #ffffff38; }
 main.hero .eraticks i:nth-child(5) { height: 7px; background: #ffffff70; }
+
+/* phones: the three Tapes views on one row, no wrapping (Steve 2026-12-12 16:32) */
+@media (max-width: 560px) {
+  .fbar { padding: 8px; }
+  .fbar #browse { flex-wrap: nowrap; font-size: 0; gap: 0; }      /* the "View:" word goes on phones: the lit pill says it */
+  .fbar .views, .fbar .views.inline { display: flex; flex-wrap: nowrap; gap: 3px; margin: 0; }
+  .fbar .views a { padding: 2px 7px; font-size: .78rem; white-space: nowrap; }
+}
+
+/* the gear pill: phones only; it folds Filter, Sort and Detail away until tapped (Steve 2026-12-12 16:36) */
+.fbar .optsw { display: none; }
+@media (max-width: 560px) {
+  .fbar .optsw { display: inline-block; margin-left: 3px; padding: 2px 7px; font-size: .8rem; border-radius: 999px; cursor: pointer;
+                 background: none; color: var(--text); border: 1px solid #555; white-space: nowrap; }
+  .fbar.open .optsw { background: #ffffff1f; border-color: var(--dim); }
+  .fbar:not(.open) > .filt:not(.reels), .fbar:not(.open) > .dtl-grp { display: none; }
+}
+@media (max-width: 350px) { .fbar .views a, .fbar .optsw { font-size: .7rem; padding: 2px 5px; } }   /* the smallest phones */

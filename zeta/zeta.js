@@ -424,7 +424,12 @@
       if (browse && browse.firstChild && browse.firstChild.nodeType === 3) browse.firstChild.textContent = "View: ";
       if (filt) filt.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent
         .replace("Sound:", "Filter by sound:").replace("Sort:", "Sort:"); });
-      [browse, filt, sw].forEach(x => x && bar.append(x)); }
+      [browse, filt, sw].forEach(x => x && bar.append(x));
+      // phones: Filter, Sort and Detail fold behind one gear pill at the end of the View row (Steve 2026-12-12 16:36)
+      const opt = document.createElement("button"); opt.type = "button"; opt.className = "optsw"; opt.title = "Options: filter, sort, detail";
+      opt.innerHTML = "&#9881;&#xFE0E; &#9662;"; opt.setAttribute("aria-expanded", "false");
+      opt.onclick = () => opt.setAttribute("aria-expanded", String(bar.classList.toggle("open")));
+      (browse || bar).append(opt); }
   }
   // Tapes: by Fire gets the same shaded bar: View, then its reels (Steve 2026-12-12 16:21)
   if (onHl && h1) { const bar = document.createElement("div"); bar.className = "fbar"; h1.after(bar);
