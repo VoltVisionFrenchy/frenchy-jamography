@@ -38,7 +38,7 @@
     sw.className = "views";
     sw.innerHTML = `<a href="${base}shows/" class="${onShows ? "on" : ""}">&#128252; by Show</a>` +
                    `<a href="${base}songs/" class="${onSongs ? "on" : ""}">&#9835; by Song</a>` +
-                   `<a href="${base}highlights/" class="${onHl ? "on" : ""}">&#128293; by Highlight</a>`;
+                   `<a href="${base}highlights/" class="${onHl ? "on" : ""}">&#128293; by Fire</a>`;   // Steve 2026-12-12 16:21
     const slot = document.getElementById("browse");      // "Browse:" line (Steve 2026-12-05)
     if (slot) { sw.classList.add("inline"); slot.append(" ", sw); } else h1.after(sw);
   }
@@ -426,6 +426,9 @@
         .replace("Sound:", "Filter by sound:").replace("Sort:", "Sort:"); });
       [browse, filt, sw].forEach(x => x && bar.append(x)); }
   }
+  // Tapes: by Fire gets the same shaded bar: View, then its reels (Steve 2026-12-12 16:21)
+  if (onHl && h1) { const bar = document.createElement("div"); bar.className = "fbar"; h1.after(bar);
+    [document.getElementById("browse"), document.querySelector(".reels")].forEach(x => x && bar.append(x)); }
 
   // "Band 7.5": a click opens each reviewer's rating; a click anywhere else closes it (Steve 2026-12-08)
   document.addEventListener("click", e => {

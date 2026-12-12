@@ -482,3 +482,8 @@ body.playing footer.back { padding-bottom: 120px; }   /* clear of the now-playin
 
 /* a phone never scrolls sideways, even if one line is too wide (Steve 2026-12-12 16:13, GL#29: the now-playing text did it) */
 html, body { overflow-x: clip; }
+
+/* the slider's guides: a faint tick per year, 1996 labelled in the middle (Steve 2026-12-12 16:23) */
+main.hero .eraticks { position: relative; height: 5px; margin: -3px 0 0; pointer-events: none; }
+main.hero .eraticks i { position: absolute; top: 0; width: 1px; height: 5px; background: #ffffff38; }
+main.hero .eraticks i:nth-child(5) { height: 7px; background: #ffffff70; }
