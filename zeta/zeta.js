@@ -58,7 +58,7 @@
   // Steve 2026-12-12 14:24: the timeline is 1991 to 2001, two labels, nothing else; even all the way
   const ERAS = {early: "early Zeta", mid: "mid Zeta", late: "late Zeta"};
   const eraOf = y => y < 1994 ? "early" : y < 1998 ? "mid" : "late";
-  window.zetaEra = "late"; window.zetaSwirl = true;
+  window.zetaEra = "late"; window.zetaYear = 2001; window.zetaSwirl = true;
   const eraSlider = document.getElementById("era");
   if (eraSlider && heroLogo) {
     const NOW = new Date().getFullYear() + new Date().getMonth() / 12;
@@ -74,7 +74,7 @@
     };
     const set = () => {
       const p = eraSlider.value / 1000, y = yearAt(p), era = eraOf(y);
-      window.zetaEra = era; window.zetaSwirl = p >= .995;   // the rosette swirls at the far right only (2001)
+      window.zetaEra = era; window.zetaYear = y; window.zetaSwirl = p >= .995;   // the rosette swirls at the far right only (2001)
       document.getElementById("erashow").textContent = Math.floor(y) + " \u00b7 " + ERAS[era];
       if (era === "early") show("early", '<img src="img/first-sticker.jpg" alt="the first ZETA sticker, by Nate Arnone">');
       else show("", "");                                // logo B: mid, late and today
@@ -88,25 +88,31 @@
     if (box) fetch("epsilon/").then(r => r.text()).then(html => {
       const yearIn = t => { const m = t.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || t.match(/(?:'|\b(?:Jan|Feb|Mar|Apr|May|Jun|July?|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+)(\d{2})\b/);
                             return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
-      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*\]/gi)].map(m => {
-        const y = yearIn(m[3]);
-        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[3],
-                era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; });
+      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*(?:,\s*"([^"]*)"\s*)?\]/gi)].map(m => {
+        const y = yearIn(m[3]);   // m[4]: the short caption, when there is one (Steve 2026-12-12: short text for small screens)
+        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[4] || m[3],
+                y, era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; })
+        .filter(x => x.y && !/first-sticker/.test(x.src));    // dated pictures only; the sticker is already the early logo
       const imgs = box.querySelectorAll("img"), cap = box.querySelector("figcaption");
-      let front = 0, shownEra = "", last = "", timer = 0;
-      const next = () => {
+      let front = 0, shownYear = 0, last = "", timer = 0, gen = 0;
+      // the pictures for the slider's year: those whose year is nearest to it (Steve 2026-12-12 15:37)
+      const nearestYear = () => pics.reduce((b, x) => Math.abs(x.y - window.zetaYear) < Math.abs(b - window.zetaYear) ? x.y : b, pics[0].y);
+      const next = (snap = false) => {                 // snap: no fade, the picture changes at once (dragging)
         clearTimeout(timer);
-        const pool = pics.filter(x => x.era === window.zetaEra && !/first-sticker/.test(x.src));   // the sticker is already the early logo
-        if (!pool.length) { imgs.forEach(i => i.classList.remove("on")); cap.textContent = ""; shownEra = window.zetaEra; return; }
+        if (!pics.length) return;
+        const yr = nearestYear(), pool = pics.filter(x => x.y === yr);
+        shownYear = yr;
         let k; do { k = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && k.src === last); last = k.src;
-        const back = imgs[1 - front];
-        back.onload = () => { imgs[front].classList.remove("on"); back.classList.add("on"); front = 1 - front; cap.textContent = k.cap; };
-        back.src = k.src; shownEra = window.zetaEra;
+        const back = imgs[1 - front], my = ++gen;
+        back.onload = () => {
+          if (my !== gen) return;                        // a newer change came first: this one is stale
+          box.classList.toggle("snap", snap);
+          imgs.forEach(i => i.classList.toggle("on", i === back)); front = 1 - front; cap.textContent = k.cap; };
+        back.src = k.src;
         timer = setTimeout(next, 7000);                   // a picture every 7 s: 2 s cross-fade, then it rests
       };
-      // the slider moved to another era: switch soon after the hand rests, not on every pixel
-      let settle = 0;
-      eraSlider.addEventListener("input", () => { clearTimeout(settle); settle = setTimeout(() => { if (window.zetaEra !== shownEra) next(); }, 350); });
+      // dragging to a year with other pictures: snap to them at once (Steve 2026-12-12 15:35); same year: nothing changes
+      eraSlider.addEventListener("input", () => { if (nearestYear() !== shownYear) next(true); });
       next();
     });
   }

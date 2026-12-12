@@ -466,3 +466,6 @@ main.hero .logo { container-type: inline-size; }
 main.hero .logo > .cauli { left: 1.6%; right: 1.3%; top: 72%; display: flex; justify-content: space-between; padding: 0;
   letter-spacing: 0; font-size: 4.6cqw; line-height: 1; font-weight: 400; }
 main.hero .logo > .cauli i { font-style: normal; }
+
+/* dragging the slider into a new era: the picture snaps, no fade (Steve 2026-12-12 15:35) */
+figure.eraslides.snap img { transition: none; }
