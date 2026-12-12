@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="zeta.css?v=92963c27">
+<link rel="stylesheet" href="zeta.css?v=f15bb775">
 </head>
 <body>
 <!-- One screen, never scrolls (Steve 2026-12-05). Detail lives on the Shows and Songs pages. -->
@@ -17,12 +17,21 @@
   <!-- Minimal home (Steve 2026-12-05): the ZETA cauliflower logo, redrawn from the old sticker (vov1607 GL#15).
        The rosette in the A is drawn live by zeta.js and swirls now and then; click it to play with it. -->
   <h1 class="sr">Zeta Cauliflower</h1>
+  <!-- the era, above the logo, apart from the timeline (Steve 2026-12-12 14:22) -->
+  <div class="erashow" id="erashow">2001</div>
   <div class="logo">
     <img src="img/zeta-logo-home.svg" alt="ZETA">
     <a href="rosette/" title="Play with the rosette"><canvas id="rosette" width="300" height="300" aria-label="Zeta rosette"></canvas></a>
+    <div class="eraart" aria-live="polite"></div>
+    <span class="cauli" aria-hidden="true"><i>c</i><i>a</i><i>u</i><i>l</i><i>i</i><i>f</i><i>l</i><i>o</i><i>w</i><i>e</i><i>r</i></span>
   </div>
-  <p class="tag home-tag">Jamestown, New York &middot; 1987 to 2000</p>
+  <!-- year slider (GL#26, Steve 2026-12-12): pick an era; the logo and the pictures follow -->
+  <div class="eras"><input id="era" type="range" min="0" max="1000" value="1000" aria-label="year">
+    <div class="eralbl"><span style="left:0;transform:none">1991</span><span style="right:0;left:auto;transform:none">2001</span></div>
+</div>
+  <!-- the era's slideshow (Steve 2026-12-12): pictures of the era picked on the slider, cross-fading slowly -->
+  <figure class="eraslides" id="eraslides" aria-live="polite"><img alt=""><img alt=""><figcaption></figcaption></figure>
 </main>
-<script src="zeta.js?v=69a901b7"></script>
+<script src="zeta.js?v=583c9cd3"></script>
 </body>
 </html>

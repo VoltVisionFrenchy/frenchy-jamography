@@ -52,32 +52,101 @@
   // in the room left on the other side a random gallery picture fades in from black, holds, fades out; the logo glides
   // back. Pictures come from the Gallery page's own list, so new gallery items join in by themselves.
   const heroLogo = document.querySelector("main.hero .logo"), heroTag = document.querySelector("main.hero .home-tag");
-  if (heroLogo && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // the year slider (GL#26): 1991 at the left (Steve 2026-12-12 14:20: no influences), 1991..2000 evenly over 90%, then
+  // 2000..today squeezed into the last 10%. Logo A = the first sticker (early); logo B = Chris's ZETA with "cauliflower"
+  // under it (mid), alone (late), swirling (today). Logo B never moves: only "cauliflower" and the swirl change.
+  // Steve 2026-12-12 14:24: the timeline is 1991 to 2001, two labels, nothing else; even all the way
+  const ERAS = {early: "early Zeta", mid: "mid Zeta", late: "late Zeta"};
+  const eraOf = y => y < 1994 ? "early" : y < 1998 ? "mid" : "late";
+  window.zetaEra = "late"; window.zetaSwirl = true;
+  const eraSlider = document.getElementById("era");
+  if (eraSlider && heroLogo) {
+    const NOW = new Date().getFullYear() + new Date().getMonth() / 12;
+    const yearAt = p => 1991 + 10 * p;                                                      // 1991..2001, even
+    const art = heroLogo.querySelector(".eraart");
+    let artKey = "";
+    const show = (key, html) => {                       // the stage's alternative art, cross-faded (never a jump)
+      if (key === artKey) return;
+      const was = artKey; artKey = key; clearTimeout(art.t);
+      if (!key) { heroLogo.classList.remove("alt"); return; }
+      if (!was) { art.innerHTML = html; heroLogo.classList.add("alt"); return; }
+      art.classList.add("swap"); art.t = setTimeout(() => { art.innerHTML = html; art.classList.remove("swap"); }, 220);
+    };
+    const set = () => {
+      const p = eraSlider.value / 1000, y = yearAt(p), era = eraOf(y);
+      window.zetaEra = era; window.zetaSwirl = p >= .995;   // the rosette swirls at the far right only (2001)
+      document.getElementById("erashow").textContent = Math.floor(y) + " \u00b7 " + ERAS[era];
+      if (era === "early") show("early", '<img src="img/first-sticker.jpg" alt="the first ZETA sticker, by Nate Arnone">');
+      else show("", "");                                // logo B: mid, late and today
+      heroLogo.classList.toggle("withcauli", era === "mid");
+    };
+    eraSlider.addEventListener("input", set); set();
+
+    // the era's slideshow (Steve 2026-12-12): the Gallery's own list, each picture's era from the year in its caption
+    // ("1998", "'90", "July 98"); the first sticker is early; no year = the band's 2026 scans and photos, "today"
+    const box = document.getElementById("eraslides");
+    if (box) fetch("epsilon/").then(r => r.text()).then(html => {
+      const yearIn = t => { const m = t.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || t.match(/(?:'|\b(?:Jan|Feb|Mar|Apr|May|Jun|July?|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+)(\d{2})\b/);
+                            return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
+      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*\]/gi)].map(m => {
+        const y = yearIn(m[3]);
+        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[3],
+                era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; });
+      const imgs = box.querySelectorAll("img"), cap = box.querySelector("figcaption");
+      let front = 0, shownEra = "", last = "", timer = 0;
+      const next = () => {
+        clearTimeout(timer);
+        const pool = pics.filter(x => x.era === window.zetaEra && !/first-sticker/.test(x.src));   // the sticker is already the early logo
+        if (!pool.length) { imgs.forEach(i => i.classList.remove("on")); cap.textContent = ""; shownEra = window.zetaEra; return; }
+        let k; do { k = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && k.src === last); last = k.src;
+        const back = imgs[1 - front];
+        back.onload = () => { imgs[front].classList.remove("on"); back.classList.add("on"); front = 1 - front; cap.textContent = k.cap; };
+        back.src = k.src; shownEra = window.zetaEra;
+        timer = setTimeout(next, 7000);                   // a picture every 7 s: 2 s cross-fade, then it rests
+      };
+      // the slider moved to another era: switch soon after the hand rests, not on every pixel
+      let settle = 0;
+      eraSlider.addEventListener("input", () => { clearTimeout(settle); settle = setTimeout(() => { if (window.zetaEra !== shownEra) next(); }, 350); });
+      next();
+    });
+  }
+  // switched off (Steve 2026-12-12 13:42: stop the movement while the slider idea is fleshed out; interactivity beats
+  // random motion). Set to true to bring the apparitions back.
+  const APPARITIONS = false;
+  if (APPARITIONS && heroLogo && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const ap = document.createElement("figure"); ap.className = "apparition";
     ap.innerHTML = '<img alt=""><figcaption></figcaption>'; document.body.appendChild(ap);
     const move = y => [heroLogo, heroTag].forEach(el => el && (el.style.transform = y ? `translateY(${y}px)` : ""));
     fetch("epsilon/").then(r => r.text()).then(async html => {
-      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"\w+"\s*,\s*"([^"]*)"\s*\]/gi)]
-        .map(m => [m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], m[2]]);
+      // each picture's era from the year in its caption ("1998", "'90", "July 98"); the first sticker is early;
+      // pictures with no year are the band's scans and photos sent in 2026, so they show with "today" (GL#26)
+      const yearIn = t => { const m = t.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || t.match(/(?:'|\b(?:Jan|Feb|Mar|Apr|May|Jun|July?|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+)(\d{2})\b/);
+                            return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
+      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*\]/gi)]
+        .map(m => { const y = yearIn(m[3]);
+          return [m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], m[3],
+                  m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"]; });
       if (!pics.length) return;
-      let up = true, last = -1;
-      await wait(7000);                                   // the logo first, alone
+      let up = true, last = "";
+      await wait(3000);                                   // the logo first, alone (timings: Steve 2026-12-12)
       for (;;) {
         const nav = document.querySelector("nav.top"), navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
         const tagBottom = (heroTag || heroLogo).getBoundingClientRect().bottom;   // measured at rest, before any glide
         const top = heroLogo.getBoundingClientRect().top - navBottom, bottom = innerHeight - tagBottom;
         const shift = Math.max(0, (up ? top : bottom) - 12), room = (up ? bottom : top) + shift - 44;   // 22 px clear of the tag line and the edge
         if (room < 140 || document.hidden) { await wait(15000); continue; }
-        move(up ? -shift : shift); await wait(3200);        // glide away
-        let k; do { k = Math.floor(Math.random() * pics.length); } while (pics.length > 1 && k === last); last = k;
-        const img = ap.querySelector("img"); img.src = pics[k][0]; ap.querySelector("figcaption").textContent = pics[k][1];
+        move(up ? -shift : shift); await wait(2200);        // glide away
+        const pool = pics.filter(x => x[2] === window.zetaEra);      // only the era picked on the slider (GL#26)
+        if (!pool.length) { move(0); await wait(2200 + 4000); up = !up; continue; }
+        let k; do { k = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && pool[k][0] === last); last = pool[k][0];
+        const img = ap.querySelector("img"); img.src = pool[k][0]; ap.querySelector("figcaption").textContent = pool[k][1];
         await new Promise(r => { if (img.complete) r(); else { img.onload = r; img.onerror = r; } });
         const after = up ? tagBottom - shift + 22 : navBottom + 12;   // from the planned position, not mid-glide
         Object.assign(ap.style, {top: after + "px", height: room + "px"});
-        ap.classList.add("on"); await wait(3000 + 5500);    // fade in from black, hold
+        ap.classList.add("on"); await wait(3000 + 2000);    // fade in from black, hold
         ap.classList.remove("on"); await wait(3000);        // fade out
-        move(0); await wait(3200 + 9000);                   // glide home, rest
+        move(0); await wait(2200 + 4000);                   // glide home, rest
         up = !up;
       }
     });
@@ -103,7 +172,7 @@
     // rosette is at rest or the tab is hidden.
     const shape = t => {
       const c = (t + START) % CYCLE;
-      const m = still ? 0 : 0.94 * (c < REST ? 0 : c < REST + RAMP ? ease((c - REST) / RAMP)
+      const m = still || window.zetaSwirl === false ? 0 : 0.94 * (c < REST ? 0 : c < REST + RAMP ? ease((c - REST) / RAMP)
                                    : c < CYCLE - RAMP ? 1 : ease((CYCLE - c) / RAMP));
       return {m, hole: HOLE + 0.2 * m * Math.sin(t * 1.1), phi: 2.5 * m * Math.sin(t * 0.45),   // swirl keeps the line closed
               rot: Math.PI / 2 + 0.8 * m * Math.sin(t * 0.3)};

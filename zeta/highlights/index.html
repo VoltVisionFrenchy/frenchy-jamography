@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=92963c27">
+<link rel="stylesheet" href="../zeta.css?v=f15bb775">
 <style>
   .reel { margin-top: 10px; }
   .clip { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
@@ -27,17 +27,20 @@
 <nav class="top"><a href="../../">&larr; Frenchy Jamography</a><span>
 <a href="../alpha/">&alpha; Alpha</a><a href="../shows/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../">&zeta; Zeta</a></span></nav>
 <h1>&#128293; Highlights</h1>
-<p class="tag">Clips from the tapes, best-rated first. Pick a reel and play it straight through; each clip plays to its marked end (30 s where no end is marked yet).</p>
+<p class="tag">Clips from the tapes, best-rated first. Pick a reel and play it straight through, or click one clip; choose whether a clip stops at its end or the tape keeps playing.</p>
 <!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Quote = a tease of another tune -->
 <div class="ctl reels"><button data-reel="fire" title="the peaks: the band on fire">&#128293; Fire</button><button data-reel="groove" title="steady grooves, usable as background tracks">&#127754; Groove</button><button data-reel="quote" title="teases and quotes of other tunes">&#127917; Quote</button></div>
-<div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button><span class="dim" id="now"></span></div>
+<div class="ctl"><button id="playall">&#9654; Play the reel</button><button id="stop">&#9632; Stop</button>
+  <!-- one clip clicked: stop at its end, or keep playing the tape on (Steve 2026-12-12); the reel always goes to the next clip -->
+  <span class="fgrp" title="when you click one clip"><span class="flbl">At the clip's end:</span><button data-end="stop">Stop</button><button data-end="keep">Keep playing</button></span>
+  <span class="dim" id="now"></span></div>
 <!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
 <div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span></div>
 <canvas id="wave" style="width:100%;height:90px;display:block;cursor:pointer" title="click to jump; mouse wheel zooms"></canvas>
 <audio id="hl-player" preload="none"></audio>
 <div class="reel" id="reel">Loading...</div>
 </main>
-<script src="../zeta.js?v=69a901b7"></script>
+<script src="../zeta.js?v=583c9cd3"></script>
 <script src="../wave.js?v=7cca4557"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -103,8 +106,17 @@
   function stop(){ auto = false; au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
   au.addEventListener("timeupdate", () => {
     const c = clips[cur]; if (!c || au.paused) return;
-    if (au.currentTime >= c.start + c.len) { if (auto) play(cur + 1); else stop(); }
+    if (au.currentTime >= c.start + c.len) {
+      if (auto) play(cur + 1);
+      else if (keepOn) { cur = -1; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); now.textContent = "playing on from the tape"; }
+      else stop();
+    }
   });
+  // A or B at a clip's end (Steve 2026-12-12), remembered in this browser
+  let keepOn = localStorage.getItem("zetaClipEnd") === "keep";
+  const paintEnd = () => document.querySelectorAll("[data-end]").forEach(b => b.classList.toggle("on", (b.dataset.end === "keep") === keepOn));
+  document.querySelectorAll("[data-end]").forEach(b => b.onclick = () => { keepOn = b.dataset.end === "keep"; localStorage.setItem("zetaClipEnd", keepOn ? "keep" : "stop"); paintEnd(); });
+  paintEnd();
   document.getElementById("playall").onclick = () => { auto = true; play(0); };
   document.getElementById("stop").onclick = stop;
 })();
