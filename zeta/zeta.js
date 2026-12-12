@@ -48,6 +48,41 @@
       const h = a.getAttribute("href");
       if (!/^[a-z]+:|^#/i.test(h) && (h === "" || h.endsWith("/"))) a.setAttribute("href", h + "index.html");
     });
+  // Home: apparitions (Steve 2026-12-11). The logo and its tag line glide up or down (alternating) into the black space;
+  // in the room left on the other side a random gallery picture fades in from black, holds, fades out; the logo glides
+  // back. Pictures come from the Gallery page's own list, so new gallery items join in by themselves.
+  const heroLogo = document.querySelector("main.hero .logo"), heroTag = document.querySelector("main.hero .home-tag");
+  if (heroLogo && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const ap = document.createElement("figure"); ap.className = "apparition";
+    ap.innerHTML = '<img alt=""><figcaption></figcaption>'; document.body.appendChild(ap);
+    const move = y => [heroLogo, heroTag].forEach(el => el && (el.style.transform = y ? `translateY(${y}px)` : ""));
+    fetch("epsilon/").then(r => r.text()).then(async html => {
+      const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"\w+"\s*,\s*"([^"]*)"\s*\]/gi)]
+        .map(m => [m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], m[2]]);
+      if (!pics.length) return;
+      let up = true, last = -1;
+      await wait(7000);                                   // the logo first, alone
+      for (;;) {
+        const nav = document.querySelector("nav.top"), navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+        const tagBottom = (heroTag || heroLogo).getBoundingClientRect().bottom;   // measured at rest, before any glide
+        const top = heroLogo.getBoundingClientRect().top - navBottom, bottom = innerHeight - tagBottom;
+        const shift = Math.max(0, (up ? top : bottom) - 12), room = (up ? bottom : top) + shift - 44;   // 22 px clear of the tag line and the edge
+        if (room < 140 || document.hidden) { await wait(15000); continue; }
+        move(up ? -shift : shift); await wait(3200);        // glide away
+        let k; do { k = Math.floor(Math.random() * pics.length); } while (pics.length > 1 && k === last); last = k;
+        const img = ap.querySelector("img"); img.src = pics[k][0]; ap.querySelector("figcaption").textContent = pics[k][1];
+        await new Promise(r => { if (img.complete) r(); else { img.onload = r; img.onerror = r; } });
+        const after = up ? tagBottom - shift + 22 : navBottom + 12;   // from the planned position, not mid-glide
+        Object.assign(ap.style, {top: after + "px", height: room + "px"});
+        ap.classList.add("on"); await wait(3000 + 5500);    // fade in from black, hold
+        ap.classList.remove("on"); await wait(3000);        // fade out
+        move(0); await wait(3200 + 9000);                   // glide home, rest
+        up = !up;
+      }
+    });
+  }
+
   // Home: the rosette from the A of the old ZETA sticker (vov1607 GL#15). One Spirograph line: a wheel of
   // w = 8 teeth rolling inside a ring of n = 13 (13 loops, the first pointing down), hole 0.49 of the outer
   // size. It rests as on the sticker, then now and then breathes and swirls with motion trails, and comes

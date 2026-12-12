@@ -363,3 +363,15 @@ button.vote.cmt, body.cancomment button.vote.cmt { font-weight: 700; padding: 0 
 
 /* the like pill: a bigger heart, the count beside it */
 button.vote:not(.cmt) { font-size: .85rem; padding: 0 9px; } button.vote:not(.cmt) span:not(:empty) { margin-left: 4px; font-size: .8rem; font-weight: 700; color: inherit; }
+
+/* home apparitions (Steve 2026-12-11): the logo glides, a gallery picture fades in from black in the room it leaves */
+main.hero .logo, main.hero .home-tag { transition: transform 3.2s cubic-bezier(.45, 0, .2, 1); }
+figure.apparition { position: fixed; left: 0; right: 0; margin: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; opacity: 0; pointer-events: none; z-index: 1;
+  transition: opacity 3s ease-in-out, filter 3s ease-in-out; filter: brightness(.25) blur(3px); }
+figure.apparition.on { opacity: 1; filter: brightness(1) blur(0); }
+figure.apparition img { max-width: min(86vw, 720px); max-height: calc(100% - 22px); object-fit: contain; border-radius: 4px;
+  box-shadow: 0 0 40px #000; transform: scale(1.03); transition: transform 11s linear; }
+figure.apparition.on img { transform: scale(1); }
+figure.apparition figcaption { color: var(--dim); font-size: .75rem; font-style: italic; letter-spacing: .5px; }
+main.hero .logo, main.hero .home-tag { position: relative; z-index: 2; }   /* above a picture, never under it */
