@@ -122,8 +122,10 @@
       art.classList.add("swap"); art.t = setTimeout(() => { art.innerHTML = html; art.classList.remove("swap"); }, 220);
     };
     const set = () => {
-      const p = eraSlider.value / 1000, y = yearAt(p), era = eraOf(y);
-      window.zetaEra = era; window.zetaYear = y; window.zetaSwirl = p >= .995;   // the rosette swirls at the far right only (2001)
+      // once the gallery is in, each slider step is one picture and the year is that picture's (Steve 2026-12-12 17:40)
+      const P = window.zetaPics, i = +eraSlider.value, max = +eraSlider.max || 1;
+      const y = P ? P[Math.min(i, P.length - 1)].y : yearAt(i / max), era = eraOf(y);
+      window.zetaEra = era; window.zetaYear = y; window.zetaSwirl = i >= max;   // the rosette swirls at the far right only (2001)
       document.getElementById("erashow").textContent = Math.floor(y) + " \u00b7 " + ERAS[era];
       if (era === "early") show("early", '<img src="img/first-sticker.jpg" alt="the first ZETA sticker, by Nate Arnone">');
       else show("", "");                                // logo B: mid, late and today
@@ -142,27 +144,45 @@
         return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[4] || m[3],
                 y, era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; })
         .filter(x => x.y && !/first-sticker/.test(x.src));    // dated pictures only; the sticker is already the early logo
+      // scrub ALL the pictures (Steve 2026-12-12 17:40): oldest to newest, spread evenly along the slider, one step each.
+      // Labels: each year at the middle of its pictures (skipped when too close to the last one); a faint tick per picture.
+      pics.sort((a, b) => a.y - b.y);
+      if (!pics.length) return;
+      window.zetaPics = pics;
+      const N = pics.length, at = i => N > 1 ? i / (N - 1) : 1;
+      eraSlider.min = 0; eraSlider.max = N - 1; eraSlider.step = 1; eraSlider.value = N - 1;
+      const pos = f => `calc(8px + (100% - 16px) * ${f.toFixed(4)})`;
+      const ticks = document.querySelector(".eraticks"), lbl = document.querySelector(".eralbl");
+      if (ticks) ticks.innerHTML = pics.map((x, i) => `<i style="left:${pos(at(i))}"${i && pics[i - 1].y !== x.y ? ' class="ny"' : ""}></i>`).join("");
+      if (lbl) { let lastF = -1; const out = [];
+        [...new Set(pics.map(x => x.y))].forEach(y => {
+          const idx = pics.map((x, i) => x.y === y ? i : -1).filter(i => i >= 0), f = at((idx[0] + idx[idx.length - 1]) / 2);
+          if (lastF >= 0 && f - lastF < .09) return; lastF = f;
+          out.push(`<span style="left:${pos(f)}">${y}</span>`); });
+        lbl.innerHTML = out.join(""); }
       const imgs = box.querySelectorAll("img"), cap = box.querySelector("figcaption");
-      let front = 0, shownYear = 0, last = "", timer = 0, gen = 0;
-      // the pictures for the slider's year: those whose year is nearest to it (Steve 2026-12-12 15:37)
-      const nearestYear = () => pics.reduce((b, x) => Math.abs(x.y - window.zetaYear) < Math.abs(b - window.zetaYear) ? x.y : b, pics[0].y);
-      const next = (snap = false) => {                 // snap: no fade, the picture changes at once (dragging)
+      let front = 0, shown = -1, timer = 0, gen = 0;
+      const showPic = (i, snap) => {
         clearTimeout(timer);
-        if (!pics.length) return;
-        const yr = nearestYear(), pool = pics.filter(x => x.y === yr);
-        shownYear = yr;
-        let k; do { k = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && k.src === last); last = k.src;
-        const back = imgs[1 - front], my = ++gen;
-        back.onload = () => {
-          if (my !== gen) return;                        // a newer change came first: this one is stale
-          box.classList.toggle("snap", snap);
-          imgs.forEach(i => i.classList.toggle("on", i === back)); front = 1 - front; cap.textContent = k.cap; };
-        back.src = k.src;
-        timer = setTimeout(next, 3000);                   // a picture every 3 s, 1 s cross-fade (Steve 2026-12-12 15:47)
+        const k = pics[i];
+        if (i !== shown) {
+          shown = i;
+          const back = imgs[1 - front], my = ++gen;
+          back.onload = () => {
+            if (my !== gen) return;                        // a newer change came first: this one is stale
+            box.classList.toggle("snap", snap);
+            imgs.forEach(im => im.classList.toggle("on", im === back)); front = 1 - front; cap.textContent = k.cap; };
+          back.src = k.src;
+        }
+        // left alone, the show moves on to the next picture of the same year every 3 s (1 s cross-fade), thumb and all;
+        // it never leaves that year, so the logo's era stays put
+        const same = pics.map((x, j) => x.y === k.y ? j : -1).filter(j => j >= 0);
+        if (same.length > 1) timer = setTimeout(() => {
+          const j = same[(same.indexOf(i) + 1) % same.length];
+          eraSlider.value = j; set(); showPic(j, false); }, 3000);
       };
-      // dragging to a year with other pictures: snap to them at once (Steve 2026-12-12 15:35); same year: nothing changes
-      eraSlider.addEventListener("input", () => { if (nearestYear() !== shownYear) next(true); });
-      next();
+      eraSlider.addEventListener("input", () => showPic(+eraSlider.value, true));
+      set(); showPic(N - 1, false);
     });
   }
   // switched off (Steve 2026-12-12 13:42: stop the movement while the slider idea is fleshed out; interactivity beats

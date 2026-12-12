@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=3e89dcc4">
+<link rel="stylesheet" href="../zeta.css?v=069024ca">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -22,12 +22,14 @@
   .clip .r { font-size: .72rem; color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 0 6px; margin-top: 2px; }
   /* the band's short words for the moment, in light text beside the song; computers only (Steve 2026-12-12 16:45) */
   .clip .d { color: #c9c9c9; font-size: .8rem; font-weight: 400; border: 1px solid #444; border-radius: 999px; padding: 0 9px;
-             background: #ffffff0d; }   /* a pill, set apart from the song (Steve 2026-12-12 17:19) */
+             background: #ffffff0d;
+             max-width: 26em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* long words: one line, cut with ... */   /* a pill, set apart from the song (Steve 2026-12-12 17:19) */
   .clip .d:empty { display: none; }
   @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } .clip .d { display: none; } }
   .ctl { flex-wrap: wrap; }
   /* the player pinned at the bottom, like Recording Markup (Steve 2026-12-12 16:06); shown once a clip plays */
-  .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #0b0b0b; border-top: 1px solid var(--line); }
+  .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #050506; border-top: 1px solid #3a3f4d;
+          box-shadow: 0 -14px 18px -6px #000e; }   /* a clear edge: the list slides under a shadow (Steve 2026-12-12 17:36) */
   .dock > div { max-width: 900px; margin: 0 auto; padding: 4px 20px 6px; }
   body.hlon .dock { display: block; } body.hlon { padding-bottom: 150px; }
   #now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -56,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=480236ab"></script>
+<script src="../zeta.js?v=aea24035"></script>
 <script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,

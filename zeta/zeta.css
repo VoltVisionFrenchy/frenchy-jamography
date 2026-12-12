@@ -518,3 +518,10 @@ main.hero .eraticks i:nth-child(5) { height: 7px; background: #ffffff70; }
    View pill already say where you are; the heading stays for screen readers */
 body.tabbed main > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 body.tabbed main > h1 + * { margin-top: 14px !important; }   /* the first thing under the tabs gets a little air */
+
+/* the Tapes player bar: a clear top edge, the list slides under a shadow (Steve 2026-12-12 17:36) */
+#nowbar { background: #050506; border-top-color: #3a3f4d; box-shadow: 0 -14px 18px -6px #000e; }
+
+/* one tick per picture on the home slider; a brighter tick where a new year starts (Steve 2026-12-12 17:40) */
+main.hero .eraticks i.ny { height: 7px; background: #ffffff70; }
+main.hero .eraticks i:nth-child(5):not(.ny) { height: 5px; background: #ffffff38; }
