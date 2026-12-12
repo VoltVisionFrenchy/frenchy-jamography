@@ -513,3 +513,9 @@ main.hero .eraticks i:nth-child(5) { height: 7px; background: #ffffff70; }
 .boost button:disabled { opacity: .35; cursor: default; }
 .boost .lv { border-left: 1px solid #555; border-right: 1px solid #555; font-variant-numeric: tabular-nums; min-width: 5.6em; }
 .boost.on .lv { background: var(--yellow); color: #111; }
+
+/* phones: no big heading on pages with a lit tab; the tab already says where you are (Steve 2026-12-12 17:23) */
+@media (max-width: 560px) {
+  body.tabbed main > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body.tabbed main > .fbar { margin-top: 10px; }
+}

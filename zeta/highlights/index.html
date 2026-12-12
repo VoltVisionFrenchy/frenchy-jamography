@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=53f4a698">
+<link rel="stylesheet" href="../zeta.css?v=b9519722">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -45,7 +45,8 @@
 <!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Banter = the band
      talking (Steve 2026-12-12 16:11: replaces Quote, which was never used). A clicked clip plays on from the tape (Steve
      2026-12-12 16:11: continuity; no Play the reel, Stop, or stop-at-the-end choice); the player's button pauses. -->
-<div class="filt reels">Reel:<button data-reel="fire" title="the peaks: the band on fire">&#128293; Fire</button><button data-reel="groove" title="steady grooves, usable as background tracks">&#127754; Groove</button><button data-reel="banter" title="the band talking to the crowd">&#127908; Banter</button></div>
+<!-- toggles, not a choice of one (Steve 2026-12-12 17:28): each adds its kind to the one list -->
+<div class="filt reels">Show:<button data-reel="fire" title="the peaks: the band on fire (tap to show or hide)">&#128293; Energetic</button><button data-reel="groove" title="steady grooves, good as background (tap to show or hide)">&#127754; Laid-back</button><button data-reel="banter" title="the band talking to the crowd (tap to show or hide)">&#127908; Banter</button></div>
 <!-- the marked-up waveform instead of the browser's audio bar (Steve 2026-12-05) -->
 <div class="dock"><div>
 <div class="hlbar"><button id="hlplay" aria-label="play or pause">&#9654;</button><span id="hltime">0:00 / 0:00</span><span class="dim" id="now"></span></div>
@@ -64,12 +65,12 @@
   const au = document.getElementById("hl-player"), reel = document.getElementById("reel"), now = document.getElementById("now");
   const isFire = t => /^\s*\(?\s*fire!*\s*:/i.test(t);
   const kindOf = t => (t.match(/^\s*\(?\s*(fire|groove|banter)!*\s*:/i) || [])[1];
-  const ICON = {fire: "&#128293;", groove: "&#127754;", banter: "&#127908;"}, NAME = {fire: "fire", groove: "groove", banter: "banter"};
+  const ICON = {fire: "&#128293;", groove: "&#127754;", banter: "&#127908;"}, NAME = {fire: "energetic (fire)", groove: "laid-back (groove)", banter: "banter"};
   const lenOf = t => { const m = t.match(/(\d+):(\d{2})\s*\)?\s*$/); return m ? +m[1] * 60 + +m[2] : 30; };
   const label = t => t.replace(/^\s*\(?\s*(fire|groove|banter)!*\s*:\s*/i, "").replace(/\)\s*$/, m => /^\s*\(/.test(t) ? "" : m).trim();   // drop ")" only when the whole tag was wrapped in ( )
   const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  let all = [], clips = [], cur = -1, reelKind = "fire";
+  let all = [], clips = [], cur = -1;
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
@@ -79,27 +80,36 @@
                 len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
                 text: label(x.title), stars: stars(x), song: song ? song.title : "", where: `${s.date} ${s.where}`, short: s.short || s.where, show: s});
     }));
-    showReel(new URLSearchParams(location.search).get("reel") || "fire");
+    showReel();
     reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
   });
-  // one reel at a time: its clips, best-rated first (unrated last), then by date
-  function showReel(k){
-    if (!ICON[k]) k = "fire";
-    stop(); reelKind = k;
-    document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", b.dataset.reel === k));
-    clips = all.filter(c => c.kind === k).sort((a, b) => b.stars - a.stars || a.where.localeCompare(b.where) || a.start - b.start);
-    if (!clips.length) { reel.innerHTML = `<p class="dim">No ${NAME[k]} clips marked yet.</p>`; return; }
-    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f">${ICON[k]}</span>
+  // ONE list of highlights, best-rated first (unrated last), then by date; the chips are toggles that add or remove a kind,
+  // not a choice of one (Steve 2026-12-12 17:28: fire and groove are both highlights, fire just has more energy).
+  // Default: Energetic + Laid-back on, Banter off (talk, not music); remembered per browser; ?show=fire,banter also works.
+  const KINDS = ["fire", "groove", "banter"];
+  let on = new Set(((new URLSearchParams(location.search).get("show") || localStorage.getItem("zetaHlShow") || "fire,groove")
+    .split(",").filter(k => KINDS.includes(k))));
+  if (!on.size) on = new Set(["fire", "groove"]);
+  function showReel(){
+    stop();
+    document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", on.has(b.dataset.reel)));
+    clips = all.filter(c => on.has(c.kind)).sort((a, b) => b.stars - a.stars || a.where.localeCompare(b.where) || a.start - b.start);
+    if (!clips.length) { reel.innerHTML = `<p class="dim">Nothing marked of that kind yet.</p>`; return; }
+    reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
       ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}</span>
       <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span></div>`).join("");
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
       el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
       el.querySelector(".d").textContent = c.kind === "banter" || !c.song ? "" : c.text;        // the band's words, light (desktop)
-      el.querySelector(".w").textContent = `${c.short} \u00b7 ${Math.round(c.len)} s`;
+      el.querySelector(".w").textContent = `${c.short} · ${Math.round(c.len)} s`;
       el.title = `${c.text}\n${c.where}, at ${mmss(c.start)}`; });
   }
-  document.querySelectorAll("[data-reel]").forEach(b => b.onclick = () => showReel(b.dataset.reel));
+  document.querySelectorAll("[data-reel]").forEach(b => b.onclick = () => {
+    const k = b.dataset.reel;
+    if (on.has(k)) { if (on.size > 1) on.delete(k); } else on.add(k);      // the last one on stays on
+    localStorage.setItem("zetaHlShow", [...on].join(",")); showReel();
+  });
   const wave = ZetaWave(document.getElementById("wave"), au), mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const isMo2 = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
   document.getElementById("hlplay").onclick = () => { au.paused ? au.play() : au.pause(); };
