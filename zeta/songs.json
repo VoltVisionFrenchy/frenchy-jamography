@@ -2696,8 +2696,8 @@
        "at": "2026-12-12"
       }
      ],
-     "listened": true,
-     "suggest": true
+     "gold": true,
+     "listened": true
     },
     {
      "title": "Banter: Frenchy said: This is one of our space rock songs, featuring Mr. N8 Arnone on the keyboards",
@@ -2727,9 +2727,86 @@
      "end": 591.6
     },
     {
+     "title": "Fire: awesome1",
+     "start": 651.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 715.4
+    },
+    {
+     "title": "Fire: awesome2",
+     "start": 715.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 781.2
+    },
+    {
+     "title": "Fire: awesome3 + verse + outro",
+     "start": 779.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 998.0
+    },
+    {
+     "title": "Banter: Frenchy said: We're playing the Mineral Well on the 17th...anyone ever heard of Warren?",
+     "start": 1034.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ]
+    },
+    {
      "title": "Simplethink",
      "start": 1035.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: I would like to do a personal thanks to Frewsburg, I am Steve and I thank Frewsburg..I grew up here kinda , hanging out with my best friend Mike Jackson...many of you know him...he taught me snowmobiles and motorcycles and guns and lots of things.",
+     "start": 1428.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ]
     },
     {
      "title": "She was Excited",
@@ -2738,17 +2815,109 @@
      "reviews": [
       {
        "by": "frenchy",
-       "stars": 9,
+       "stars": 8,
        "text": "",
-       "at": "2026-12-06"
+       "at": "2026-12-12"
       }
      ],
-     "gold": true
+     "gold": true,
+     "listened": true
+    },
+    {
+     "title": "Groove: Groove1",
+     "start": 1637.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 1666.9
+    },
+    {
+     "title": "Fire: Jam + ms20",
+     "start": 1710.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 1769.2
+    },
+    {
+     "title": "Groove: Groove2",
+     "start": 1769.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 1821.4
+    },
+    {
+     "title": "Groove: Groove3",
+     "start": 1844.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "end": 1906.2
+    },
+    {
+     "title": "Groove: Jonny said: well alright, rocking flippin roll, baby.... Rock and roll is not just something to do on weekends. Rock and roll is a way of life. I hope all of you will join me in this life.",
+     "start": 2027.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ]
+    },
+    {
+     "title": "Groove: Jonny said: Anybody ever tells you you can't start a band being a god damn band playing music And rock and roll. And have a good fucking time. Screw them, dude",
+     "start": 2046.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ]
     },
     {
      "title": "Hang 10 Rob",
      "start": 2135.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
+      }
+     ],
+     "gold": true
     },
     {
      "title": "You Want To",
