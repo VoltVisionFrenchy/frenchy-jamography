@@ -2013,75 +2013,34 @@
       }
      ],
      "listened": true,
-     "credits": "Last Verse w John Bishop?"
+     "credits": "Last Verse w John Bishop"
     },
     {
-     "title": "Fire: Nice Verse1",
-     "start": 38.0,
+     "title": "Note: Jonny & John Bishop",
+     "start": 257.0,
      "confirmed": true,
      "reviews": [
       {
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-08"
+       "at": "2026-12-12"
+      }
+     ]
+    },
+    {
+     "title": "Fire: outro",
+     "start": 288.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-12"
       }
      ],
-     "end": 82.0
-    },
-    {
-     "title": "Fire: Nice Verse2",
-     "start": 70.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ]
-    },
-    {
-     "title": "Fire: Chants",
-     "start": 133.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ]
-    },
-    {
-     "title": "Fire: Nice Groove",
-     "start": 164.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ],
-     "end": 242.2,
-     "gold": true
-    },
-    {
-     "title": "Fire: Jonny & John Bishop",
-     "start": 257.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ]
+     "end": 364.7
     },
     {
      "title": "Banter: Frenchy said: this is the first time ever that the heckler came through",
