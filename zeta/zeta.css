@@ -600,3 +600,15 @@ main.hero .eras { position: relative; }
   border-top-color: var(--yellow); }
 .draghint.on { opacity: 1; transform: none; animation: draghop 1s ease-in-out .5s 3; }
 @keyframes draghop { 50% { transform: translateY(-3px); } }
+
+/* the like heart on Highlights cards (Steve 2026-12-12 22:39) */
+.clip button.vote { flex: none; margin: 0 0 0 4px; font: inherit; font-size: .8rem; font-weight: 700; padding: 1px 9px; cursor: pointer;
+  border-radius: 999px; border: 1px solid #555; background: transparent; color: var(--dim); opacity: 1; }
+.clip button.vote:hover { border-color: var(--yellow); color: var(--yellow); }
+.clip button.vote.mine { background: var(--yellow); border-color: var(--yellow); color: #111; }
+
+/* ↗ beside the Home soundtrack button: open the moment in Highlights (Steve 2026-12-12 22:49) */
+main.hero .hjump { font-size: .85rem; padding: 1px 9px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent);
+  text-decoration: none; line-height: 1.4; }
+main.hero .hjump:hover { background: #759ef033; }
+main.hero .hjump[hidden] { display: none; }

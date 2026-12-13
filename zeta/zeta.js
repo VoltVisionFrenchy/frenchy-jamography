@@ -155,7 +155,7 @@
   // under it (mid), alone (late), swirling (today). Logo B never moves: only "cauliflower" and the swirl change.
   // Steve 2026-12-12 14:24: the timeline is 1991 to 2001, two labels, nothing else; even all the way
   const ERAS = {early: "early Zeta", mid: "mid Zeta", late: "late Zeta"};
-  const eraOf = y => y < 1994 ? "early" : y < 1998 ? "mid" : "late";
+  const eraOf = y => y < 1996 ? "early" : y < 1998 ? "mid" : "late";   // early through 1995 (Steve 2026-12-12 22:32, option A; to confirm with the band)
   window.zetaEra = "late"; window.zetaYear = 2001; window.zetaSwirl = true;
   const eraSlider = document.getElementById("era");
   if (eraSlider && heroLogo) {
@@ -194,11 +194,9 @@
                 y, era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; })
         .filter(x => x.y && !/first-sticker/.test(x.src));    // dated pictures only; the sticker is already the early logo
       // scrub ALL the pictures (Steve 2026-12-12 17:40): oldest to newest, spread evenly along the slider, one step each.
-      // the Blue Heron 1998 J-card also covers Mineral Well (its "fill", 1998-07-11): a second step on the slider with the
-      // same card, playing Mineral Well (Steve 2026-12-12 22:14)
-      const bh = pics.findIndex(p => /BlueHeron_DanceTent_Tape2of2_wFill/.test(p.src));
-      if (bh >= 0) pics.splice(bh + 1, 0, {...pics[bh], cap: "Mineral Well 1998 (on the Blue Heron tape)", full: "J-card: 1998-07-11 Mineral Well, Warren PA, the fill on the Blue Heron tape"});
-      pics.sort((a, b) => a.y - b.y);
+      // in date order: the year, then the day when the caption has one (1998-09-05, New Year's Eve); no day = mid-year
+      const md = p => { const m = (p.full || "").match(/\b19\d\d-(\d\d-\d\d)\b/); return m ? m[1] : /new year'?s eve/i.test(p.full || "") ? "12-31" : "06-30"; };
+      pics.sort((a, b) => a.y - b.y || md(a).localeCompare(md(b)));
       if (!pics.length) return;
       window.zetaPics = pics;
       const N = pics.length, at = i => N > 1 ? i / (N - 1) : 1;
@@ -228,10 +226,12 @@
         // left alone, the show moves on to the next picture of the same year every 3 s (1 s cross-fade), thumb and all;
         // it never leaves that year, so the logo's era stays put
         const same = pics.map((x, j) => x.y === k.y ? j : -1).filter(j => j >= 0);
-        if (same.length > 1) timer = setTimeout(() => {
+        // once the visitor has moved the slider, it stays where they left it (Steve 2026-12-12 22:46): no more auto steps
+        if (same.length > 1 && !eraSlider.dataset.touched) timer = setTimeout(() => {
           const j = same[(same.indexOf(i) + 1) % same.length];
           eraSlider.value = j; set(); showPic(j, false); }, 3000);
       };
+      ["pointerdown", "keydown", "touchstart"].forEach(ev => eraSlider.addEventListener(ev, () => { eraSlider.dataset.touched = "1"; clearTimeout(timer); }));
       eraSlider.addEventListener("input", () => showPic(+eraSlider.value, true));
       // First visit in a session: the thumb sweeps the whole timeline, 1990 to 2001, in about 10 s, then holds at 2001
       // (Steve 2026-12-12 20:50). The pictures are fetched first so the sweep doesn't stutter (at most 2.5 s wait). Any
@@ -280,17 +280,19 @@
         const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
         const clips = [];
         // feature: false = a recording not to show off (Steve 2026-12-12 21:24: Emanon Fest, terrible sound)
-        d.shows.filter(s => !s.hidden && s.feature !== false).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
+        // home: false = kept off Home only (Steve 2026-12-12 22:30: Shawbucks)
+        const onHome = s => !s.hidden && s.feature !== false && s.home !== false;
+        d.shows.filter(onHome).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
           const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
-          clips.push({show: s, start: x.start, stars: stars(x), song: song ? song.title : "", date: s.date, year: +s.date.slice(0, 4)}); }));
+          clips.push({show: s, start: x.start, stars: stars(x), song: song ? song.title : "", date: s.date, year: +s.date.slice(0, 4), clip: true}); }));
         // rated songs count too (Steve 2026-12-12 21:25: every Home link should carry a star), so a gig whose rated moments
         // are all songs (Big Blue Ball 2: Contender) still plays a starred one
-        d.shows.filter(s => !s.hidden && s.feature !== false).forEach(s => s.songs.filter(x => !isMo(x.title) && stars(x) >= 0).forEach(x =>
+        d.shows.filter(onHome).forEach(s => s.songs.filter(x => !isMo(x.title) && stars(x) >= 0).forEach(x =>
           clips.push({show: s, start: x.start, stars: stars(x), song: x.title.replace(/\s*\(.*\)\s*$/, ""), date: s.date, year: +s.date.slice(0, 4)})));
         const VENUES = [["Emanon", "Emanon"], ["WNY", "WNY"], ["10pin", "10pin"], ["Cornerstone", "Cornerstone"], ["Shawbucks", "Shawbucks"],
                         ["Blue Heron", "Blue Heron"], ["Mineral Well", "Mineral Well"], ["Frewsburg", "Frewsburg"], ["Beggars", "Beggars"],
                         ["Big Blue Ball", "Big Blue Ball"]];
-        const shows = d.shows.filter(s => !s.hidden && s.feature !== false), unfeatured = d.shows.filter(s => s.feature === false);
+        const shows = d.shows.filter(onHome), unfeatured = d.shows.filter(s => s.feature === false || s.home === false);
         const gigOf = p => {                              // the picture's gig: its best highlight, else its first song; else its year
           const full = (p.full || p.cap), dm = full.match(/\b(19\d\d-\d\d-\d\d)\b/);
           let gig = dm ? shows.filter(s => s.date === dm[1]) : [];
@@ -321,6 +323,9 @@
         const label = () => {                             // playing: what plays; paused or idle: what this picture would play
           const p = pics[+eraSlider.value], c = gigOf(p);
           meta(cur && !hau.paused ? cur : c);
+          // ↗ beside the button: the same moment in Tapes: Highlights (a clip) or Tapes by Show (a song) (Steve 2026-12-12 22:49)
+          const hj = document.getElementById("homejump"), jc = cur && !hau.paused ? cur : c;
+          if (hj) { hj.hidden = !jc; if (jc) hj.href = jc.clip ? `highlights/?clip=${encodeURIComponent(jc.show.file)}@${jc.start}` : "shows/"; }
           if (cur && !hau.paused) { hb.disabled = false; hb.innerHTML = `&#10074;&#10074; ${cur.song || "Listen"} · ${cur.show.short}`; return c; }
           hb.disabled = !c;
           hb.innerHTML = c ? `&#9654; ${c.song || "Listen"} · ${c.show.short}` : `no audio for this one`;

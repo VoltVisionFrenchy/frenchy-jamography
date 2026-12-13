@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=73f56b5a">
+<link rel="stylesheet" href="../zeta.css?v=2dff862d">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=b9fefc3a"></script>
+<script src="../zeta.js?v=850350ea"></script>
 <script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -76,7 +76,7 @@
   // fans' likes from the Votes Sheet, for the rating; the list is drawn again when they arrive
   const likesOf = c => { const k = Object.keys(tallies).find(x => x.toLowerCase() === (c.song || "").toLowerCase());
                          return k ? (tallies[k][c.file] || 0) : 0; };
-  if (window.zetaVoteUrl) fetch(window.zetaVoteUrl).then(r => r.json()).then(v => { tallies = v.tallies || {}; if (all.length && !(cur >= 0 && !au.paused)) showReel(); }).catch(() => {});
+  if (window.zetaVoteUrl) fetch(window.zetaVoteUrl).then(r => r.json()).then(v => { tallies = v.tallies || {}; if (all.length) showReel(true); }).catch(() => {});
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
@@ -86,8 +86,14 @@
                 len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)
                 text: label(x.title), stars: stars(x), song: song ? song.title : "", where: `${s.date} ${s.where}`, short: s.short || s.where, show: s});
     }));
+    // arriving from Home's ↗ (?clip=file@start): that clip's kind is shown, the card lit and in view, and it starts
+    // (if the browser blocks a start without a tap, the card and the player wait for one) (Steve 2026-12-12 22:49)
+    const want = (new URLSearchParams(location.search).get("clip") || "").match(/^(.+)@([\d.]+)$/);
+    const wc = want && all.find(c => c.file === want[1] && Math.abs(c.start - +want[2]) < 0.6);
+    if (wc) on.add(wc.kind);
     showReel();
     reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
+    if (wc) { const i = clips.indexOf(wc); if (i >= 0) { play(i); reel.querySelectorAll(".clip")[i].scrollIntoView({block: "center"}); } }
   });
   // ONE list of highlights, best-rated first (unrated last), then by date; the chips are toggles that add or remove a kind,
   // not a choice of one (Steve 2026-12-12 17:28: fire and groove are both highlights, fire just has more energy).
@@ -97,8 +103,9 @@
   let on = new Set(((new URLSearchParams(location.search).get("show") || "fire,groove")
     .split(",").filter(k => KINDS.includes(k))));
   if (!on.size) on = new Set(["fire", "groove"]);
-  function showReel(){
-    stop();
+  function showReel(keep = false){                 // keep: redraw (new like counts) without stopping or losing the lit card
+    const was = keep ? clips[cur] : null;
+    if (!keep) stop();
     document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", on.has(b.dataset.reel)));
     // best first by the one rating: band x 5 + likes x 2 (Steve 2026-12-12 22:11)
     const sc = c => zetaScore(c.stars, likesOf(c));
@@ -106,15 +113,41 @@
     if (!clips.length) { reel.innerHTML = `<p class="dim">Nothing marked of that kind yet.</p>`; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
       ${c.stars >= 0 || likesOf(c) ? `<span class="r" title="rating = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${likesOf(c)} likes x 2">&#9733; ${sc(c)}</span>` : ""}</span>
-      <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span></div>`).join("");
+      <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span>
+      ${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}</div>`).join("");
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
       el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
       el.querySelector(".d").textContent = c.kind === "banter" || !c.song ? "" : c.text;        // the band's words, light (desktop)
       el.querySelector(".w").textContent = `${c.short} · ${Math.round(c.len)} s`;
       el.title = `${c.text}\n${c.where}, at ${mmss(c.start)}`; });
+    paintLikes();
+    if (was) { cur = clips.indexOf(was); reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === cur)); }
   }
   try { localStorage.removeItem("zetaHlShow"); } catch (e) {}   // the old remembered mix (17:29 to 17:34)
+  // ♥ on each card (Steve 2026-12-12 22:39): the same like as on Tapes (this version of the song), same browser memory,
+  // same Votes Sheet; a tap likes, a second tap takes it back; it does not start the clip
+  const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
+  let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
+  const liked = store("zetaLikes") || {};
+  const keyOf = c => Object.keys(tallies).find(x => x.toLowerCase() === c.song.toLowerCase()) || c.song;
+  function paintLikes(){
+    reel.querySelectorAll(".clip").forEach((el, i) => { const b = el.querySelector("button.vote"), c = clips[i]; if (!b) return;
+      const n = likesOf(c), mine = !!liked[keyOf(c) + "|" + c.file];
+      b.querySelector("span").textContent = n || ""; b.classList.toggle("mine", mine);
+      b.title = (mine ? "Un-like this version of " : "Like this version of ") + c.song + (n ? ` · ${n} like${n > 1 ? "s" : ""} so far` : ""); });
+  }
+  reel.addEventListener("click", e => {
+    const b = e.target.closest("button.vote"); if (!b) return;
+    e.stopPropagation();
+    const c = clips[+b.closest(".clip").dataset.i], song = keyOf(c), key = song + "|" + c.file, undo = !!liked[key];
+    const t = tallies[song] = tallies[song] || {}; t[c.file] = Math.max(0, (t[c.file] || 0) + (undo ? -1 : 1));
+    if (undo) delete liked[key]; else liked[key] = true;
+    store("zetaLikes", liked); paintLikes();
+    const vote = {song, version: c.file, voter, name: store("zetaName") || "", action: undo ? "undo" : "+1"};
+    if (window.zetaVoteUrl) fetch(window.zetaVoteUrl, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(vote)})
+      .catch(() => store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])));
+  }, true);
   document.querySelectorAll("[data-reel]").forEach(b => b.onclick = () => {
     const k = b.dataset.reel;
     if (on.has(k)) { if (on.size > 1) on.delete(k); } else on.add(k);      // the last one on stays on

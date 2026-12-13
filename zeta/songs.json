@@ -410,7 +410,7 @@
   {
    "date": "1998-02-14",
    "where": "10pin, Jamestown (set 2, side A)",
-   "short": "10pin, Valentine's 1998",
+   "short": "10pin, Valentine's Day 1998",
    "note": "with DJ Bloomquist",
    "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideA.mp3",
    "duration": 2643,
@@ -723,7 +723,7 @@
   {
    "date": "1998-02-14",
    "where": "10pin, Jamestown (set 2, side B)",
-   "short": "10pin, Valentine's 1998",
+   "short": "10pin, Valentine's Day 1998",
    "note": "Humility jam",
    "file": "1998-02-14_ZetaCauliflower_10pin_wDJbloomquist_Set2_SideB.mp3",
    "duration": 1510,
@@ -1673,6 +1673,8 @@
    "date": "1998-05-30",
    "where": "Shawbucks (tape 2 of 2, side A)",
    "short": "Shawbucks 1998",
+   "home": false,
+   "home_note": "Steve 2026-12-12 22:30: not on Home (too drunk and belligerent for the front page); still under Tapes and in Highlights",
    "note": "end of a long night",
    "file": "1998-05-30_ZetaCauliflower_Shawbucks_Tape2of2.mp3",
    "duration": 1431,
@@ -1686,7 +1688,7 @@
        "by": "frenchy",
        "stars": 7,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ],
      "listened": true
@@ -1700,7 +1702,7 @@
        "by": "frenchy",
        "stars": 7,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1713,7 +1715,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ],
      "listened": true,
@@ -1728,7 +1730,7 @@
        "by": "frenchy",
        "stars": 7,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1741,7 +1743,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1754,7 +1756,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1767,7 +1769,7 @@
        "by": "frenchy",
        "stars": 9,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1780,7 +1782,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1793,7 +1795,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1806,7 +1808,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ],
      "listened": true
@@ -1820,7 +1822,7 @@
        "by": "frenchy",
        "stars": 8,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     },
@@ -1833,7 +1835,7 @@
        "by": "frenchy",
        "stars": 6,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ]
     }
@@ -3264,7 +3266,7 @@
        "by": "frenchy",
        "stars": 9,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ],
      "gold": true,
@@ -3279,7 +3281,7 @@
        "by": "frenchy",
        "stars": 10,
        "text": "",
-       "at": "2026-12-13"
+       "at": "2026-12-12"
       }
      ],
      "start": 142.7,
