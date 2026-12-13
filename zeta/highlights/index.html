@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=a6a5be2b">
+<link rel="stylesheet" href="../zeta.css?v=72753768">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=0a1e5688"></script>
+<script src="../zeta.js?v=a28a3ca3"></script>
 <script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -76,7 +76,7 @@
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
-    d.shows.filter(s => !s.hidden).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {   // hidden = quarantined
+    d.shows.filter(s => !s.hidden && s.feature !== false).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {   // hidden = quarantined; feature: false = not shown off (Emanon, 2026-12-12)
       const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
       all.push({kind: kindOf(x.title).toLowerCase(), file: s.file, archive: s.archive, start: x.start,
                 len: x.end > x.start ? x.end - x.start : lenOf(x.title),   // marked end wins (Steve 2026-12-05)

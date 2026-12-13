@@ -275,6 +275,7 @@
    "date": "1997-05-03",
    "where": "Emanon Fest, RIT, Rochester NY",
    "short": "Emanon Fest 1997",
+   "feature": false,
    "note": "bus trip; rough recording",
    "file": "1997-05-03_ZetaCauliflower_BusTrip_EmanonFest_RochesterNY.mp3",
    "duration": 2055,
@@ -403,7 +404,8 @@
     }
    ],
    "sound": 3,
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "feature_note": "Steve 2026-12-12 21:24: a terrible recording; not featured (no Home audio, not in Highlights); still listed under Tapes"
   },
   {
    "date": "1998-02-14",
@@ -3115,6 +3117,141 @@
     }
    ],
    "recorded_by": "Prez"
+  },
+  {
+   "date": "?",
+   "where": "Jeff's special CD (various mixes)",
+   "short": "Jeff's special CD",
+   "note": "8 tracks from Jeff Erickson's CD (album tag \"Various Mixes\"), joined into one file for listening; the originals are in Dropbox Recordings/Jeff_Special_CD. Track 4 \"Nate ?\" and track 8 \"?\" have no title yet. Source, date and mixes to ask Jeff.",
+   "file": "JeffSpecialCD_VariousMixes.mp3",
+   "duration": 2245,
+   "songs": [
+    {
+     "title": "Contender",
+     "start": 0.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Jon Rap",
+     "start": 424.7,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "gold": true,
+     "listened": true
+    },
+    {
+     "title": "Fire: Nice!!!!",
+     "start": 478.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "end": 565.3
+    },
+    {
+     "title": "Some Strange Punishment",
+     "start": 566.8,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "gold": true,
+     "listened": true
+    },
+    {
+     "title": "Fire: Awesome!!!!!!!!!!!!!!!!!!!!!!!!!",
+     "start": 709.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "end": 827.8
+    },
+    {
+     "title": "Nate ? (title unknown)",
+     "start": 829.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Buick",
+     "start": 1004.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Watch Me Stand",
+     "start": 1209.9,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Smokin Ozone",
+     "start": 1554.9,
+     "confirmed": true
+    },
+    {
+     "title": "? (track 8, title unknown)",
+     "start": 1981.8,
+     "confirmed": true
+    }
+   ],
+   "sound": 8
   }
  ]
 }

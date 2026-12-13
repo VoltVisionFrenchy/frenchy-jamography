@@ -76,8 +76,12 @@
     lim.threshold.value = -0.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
     actx.createMediaElementSource(au).connect(g).connect(lim).connect(actx.destination);
     g.gain.value = Math.pow(10, boostDb / 20); au._zg = g;
+    // the meters listen after the boost, before the limiter: red at the top = the boost is pushing into the limiter
+    const split = actx.createChannelSplitter(2); g.connect(split);
+    au._zan = [0, 1].map(ch => { const a = actx.createAnalyser(); a.fftSize = 1024; split.connect(a, ch); return a; });
   };
-  document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { if (boostDb) route(e.target); if (actx) actx.resume(); } }, true);
+  // every tape from this site goes through the audio engine, so the meters always have something to show (Steve 2026-12-12 20:16)
+  document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { route(e.target); if (actx) actx.resume(); meterGo(); } }, true);
   const setBoost = d => {
     boostDb = Math.max(DB_MIN, Math.min(DB_MAX, d)); localStorage.setItem("zetaBoost", boostDb);
     document.querySelectorAll("audio").forEach(au => { if (boostDb) route(au); if (au._zg) au._zg.gain.value = Math.pow(10, boostDb / 20); });
@@ -89,6 +93,47 @@
     el.classList.toggle("on", boostDb !== 0);
     el.querySelector("[data-b='-1']").disabled = boostDb <= DB_MIN; el.querySelector("[data-b='1']").disabled = boostDb >= DB_MAX;
   };
+  // VU meters (Steve 2026-12-12 20:16): two thin vertical bars, left and right channel, at the right end of the player bar.
+  // Peak level, -48 to 0 dB: green, yellow from -12 dB, red from -3 dB; a short peak-hold line; they fall back when paused.
+  const meters = [];
+  let meterOn = false;
+  const meterGo = () => { if (!meterOn && meters.length) { meterOn = true; requestAnimationFrame(meterDraw); } };
+  const buf = new Float32Array(1024), lvl = [0, 0], hold = [0, 0], holdT = [0, 0];
+  const meterDraw = t => {
+    const au = [...document.querySelectorAll("audio")].find(a => !a.paused && a._zan);
+    for (let ch = 0; ch < 2; ch++) {
+      let pk = 0;
+      if (au) { au._zan[ch].getFloatTimeDomainData(buf); for (let i = 0; i < buf.length; i++) pk = Math.max(pk, Math.abs(buf[i])); }
+      const v = pk > 0 ? Math.max(0, Math.min(1.05, (20 * Math.log10(pk) + 48) / 48)) : 0;
+      lvl[ch] = v > lvl[ch] ? v : Math.max(v, lvl[ch] - 0.02);                       // quick rise, gentle fall
+      if (lvl[ch] >= hold[ch] || t - holdT[ch] > 1200) { hold[ch] = lvl[ch]; holdT[ch] = t; }
+    }
+    meters.forEach(cv => {
+      const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+      if (!r.height) return;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+      const g = cv.getContext("2d"), W = cv.width, H = cv.height, bw = (W - 2 * dpr) / 2;
+      g.clearRect(0, 0, W, H);
+      for (let ch = 0; ch < 2; ch++) {
+        const x = ch * (bw + 2 * dpr);
+        g.fillStyle = "#1c1c1c"; g.fillRect(x, 0, bw, H);
+        const segs = 24;
+        for (let k = 0; k < segs; k++) {
+          const f = (k + 1) / segs; if (f > lvl[ch]) break;
+          const db = f * 48 - 48;
+          g.fillStyle = db > -3 ? "#ff4d4d" : db > -12 ? "#e3d600" : "#3ccf6e";
+          const y = H - (k + 1) * H / segs;
+          g.fillRect(x, y + dpr, bw, H / segs - dpr);
+        }
+        if (hold[ch] > 0.02) { g.fillStyle = "#fcfaed"; g.fillRect(x, H - Math.min(1, hold[ch]) * H, bw, dpr); }
+      }
+    });
+    if (au || lvl[0] > 0.001 || lvl[1] > 0.001) requestAnimationFrame(meterDraw); else meterOn = false;
+  };
+  document.querySelectorAll("#nowbar > div, .dock > div").forEach(box => {
+    const cv = document.createElement("canvas"); cv.className = "vu"; cv.title = "level, left and right (red: pushing into the limiter)";
+    box.classList.add("hasvu"); box.append(cv); meters.push(cv);
+  });
   document.querySelectorAll("#nowbar .nbtop, .hlbar").forEach(bar => {
     const el = document.createElement("span"); el.className = "boost";
     el.innerHTML = '<button type="button" data-b="-1" title="1 dB quieter">&minus;</button>' +
@@ -180,7 +225,32 @@
           eraSlider.value = j; set(); showPic(j, false); }, 3000);
       };
       eraSlider.addEventListener("input", () => showPic(+eraSlider.value, true));
-      set(); showPic(N - 1, false);
+      // First visit in a session: the thumb sweeps the whole timeline, 1990 to 2001, in about 10 s, then holds at 2001
+      // (Steve 2026-12-12 20:50). The pictures are fetched first so the sweep doesn't stutter (at most 2.5 s wait). Any
+      // touch on the slider stops it; no sweep when the visitor's system asks for reduced motion.
+      let sweeping = false;
+      const stopSweep = () => { sweeping = false; };
+      ["pointerdown", "keydown", "touchstart"].forEach(ev => eraSlider.addEventListener(ev, stopSweep));
+      const sweep = () => {
+        sweeping = true; const t0 = Date.now(), DUR = 10000;   // 10 s (Steve 2026-12-12 20:58)
+        const step = () => {
+          if (!sweeping) return;
+          const f = Math.min(1, (Date.now() - t0) / DUR), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // ease in and out
+          const i = Math.round(e * (N - 1));
+          if (+eraSlider.value !== i) { eraSlider.value = i; set(); showPic(i, true); }
+          if (f < 1) setTimeout(step, 40); else { sweeping = false; showPic(N - 1, false); }
+        };
+        step();
+      };
+      // also on every reload of Home (the browser's reload button, F5, Ctrl+Shift+R), so it can be watched again (20:58)
+      const reloaded = (performance.getEntriesByType("navigation")[0] || {}).type === "reload";
+      const firstVisit = (reloaded || !sessionStorage.getItem("zetaSwept")) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (firstVisit) {
+        sessionStorage.setItem("zetaSwept", "1");
+        eraSlider.value = 0; set(); showPic(0, true);
+        Promise.race([Promise.all(pics.map(p => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = p.src; }))),
+                      new Promise(ok => setTimeout(ok, 2500))]).then(() => setTimeout(sweep, 400));
+      } else { set(); showPic(N - 1, false); }
 
       // The timeline's soundtrack (Steve 2026-12-12 17:44, GL#28): each picture finds its gig (a date in its caption, New
       // Year's Eve, or a venue name plus the year), else its year; the button plays that gig's best highlight (fire or
@@ -192,32 +262,52 @@
         const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
         const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
         const clips = [];
-        d.shows.filter(s => !s.hidden).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
+        // feature: false = a recording not to show off (Steve 2026-12-12 21:24: Emanon Fest, terrible sound)
+        d.shows.filter(s => !s.hidden && s.feature !== false).forEach(s => s.songs.filter(x => kindOf(x.title)).forEach(x => {
           const song = s.songs.filter(y => !isMo(y.title) && y.start <= x.start).sort((a, b) => b.start - a.start)[0];
           clips.push({show: s, start: x.start, stars: stars(x), song: song ? song.title : "", date: s.date, year: +s.date.slice(0, 4)}); }));
+        // rated songs count too (Steve 2026-12-12 21:25: every Home link should carry a star), so a gig whose rated moments
+        // are all songs (Big Blue Ball 2: Contender) still plays a starred one
+        d.shows.filter(s => !s.hidden && s.feature !== false).forEach(s => s.songs.filter(x => !isMo(x.title) && stars(x) >= 0).forEach(x =>
+          clips.push({show: s, start: x.start, stars: stars(x), song: x.title.replace(/\s*\(.*\)\s*$/, ""), date: s.date, year: +s.date.slice(0, 4)})));
         const VENUES = [["Emanon", "Emanon"], ["WNY", "WNY"], ["10pin", "10pin"], ["Cornerstone", "Cornerstone"], ["Shawbucks", "Shawbucks"],
                         ["Blue Heron", "Blue Heron"], ["Mineral Well", "Mineral Well"], ["Frewsburg", "Frewsburg"], ["Beggars", "Beggars"],
                         ["Big Blue Ball", "Big Blue Ball"]];
-        const shows = d.shows.filter(s => !s.hidden);
+        const shows = d.shows.filter(s => !s.hidden && s.feature !== false), unfeatured = d.shows.filter(s => s.feature === false);
         const gigOf = p => {                              // the picture's gig: its best highlight, else its first song; else its year
           const full = (p.full || p.cap), dm = full.match(/\b(19\d\d-\d\d-\d\d)\b/);
           let gig = dm ? shows.filter(s => s.date === dm[1]) : [];
           if (!gig.length && /new year'?s eve/i.test(full)) gig = shows.filter(s => s.date === p.y + "-12-31");
           if (!gig.length) { const v = VENUES.find(([k]) => full.includes(k));
             if (v) gig = shows.filter(s => +s.date.slice(0, 4) === p.y && (s.short || s.where).includes(v[1])); }
+          if (!gig.length && unfeatured.some(s => dm ? s.date === dm[1] : VENUES.some(([k]) => full.includes(k) && (s.short || s.where).includes(k) && +s.date.slice(0, 4) === p.y)))
+            return dm || /^J-card/.test(full) ? null : clips.filter(c => c.year === p.y).sort((a, b) => b.stars - a.stars)[0] || null;   // its J-card: silent
           if (gig.length) {
-            const best = clips.filter(c => gig.includes(c.show)).sort((a, b) => b.stars - a.stars)[0];
+            const best = clips.filter(c => gig.includes(c.show) && c.stars >= 0).sort((a, b) => b.stars - a.stars)[0];
             if (best) return best;
             const s0 = gig[0], first = s0.songs.filter(y => !isMo(y.title)).sort((a, b) => a.start - b.start)[0];
             return {show: s0, start: first ? first.start : 0, song: first ? first.title : "", stars: -1};
           }
-          return clips.filter(c => c.year === p.y).sort((a, b) => b.stars - a.stars)[0] || null; };
+          return clips.filter(c => c.year === p.y && c.stars >= 0).sort((a, b) => b.stars - a.stars)[0] || null; };
         let cur = null, settle = 0;
+        // the band's rating and the fans' likes beside the button (Steve 2026-12-12 21:09), for what plays or would play
+        const hm = document.getElementById("homemeta");
+        let tallies = {};
+        fetch(VOTE_URL).then(r => r.json()).then(v => { tallies = v.tallies || {}; label(); }).catch(() => {});
+        const likesOf = c => { const k = Object.keys(tallies).find(x => x.toLowerCase() === (c.song || "").toLowerCase());
+                               return k ? (tallies[k][c.show.file] || 0) : 0; };
+        const meta = c => { if (!hm) return;
+          if (!c) { hm.innerHTML = ""; return; }
+          const n = likesOf(c);
+          // a star for the band's rating, a heart for the fans' likes; nothing when there is none (Steve 2026-12-12 21:20)
+          hm.innerHTML = (c.stars >= 0 ? `<span class="r" title="the band's rating of this moment, out of 10">&#9733; ${Math.round(c.stars * 10) / 10}</span>` : "") +
+            (n ? `<span class="lk" title="fans' likes for this version">&#9829; ${n}</span>` : ""); };
         const label = () => {                             // playing: what plays; paused or idle: what this picture would play
           const p = pics[+eraSlider.value], c = gigOf(p);
+          meta(cur && !hau.paused ? cur : c);
           if (cur && !hau.paused) { hb.disabled = false; hb.innerHTML = `&#10074;&#10074; ${cur.song || "Listen"} · ${cur.show.short}`; return c; }
           hb.disabled = !c;
-          hb.innerHTML = c ? `&#9654; ${c.song || "Listen"} · ${c.show.short}` : `no tape from ${p.y} yet`;
+          hb.innerHTML = c ? `&#9654; ${c.song || "Listen"} · ${c.show.short}` : `no audio for this one`;
           return c; };
         const start = c => { cur = c;
           const src = zetaSrc(c.show.file, c.show.archive), go = () => { hau.currentTime = c.start; hau.play(); };

@@ -568,3 +568,17 @@ main.hero .ctlrow + .eras { margin: 6px auto 4px; }
 @media (max-width: 560px) {   /* phones: a picture box no taller than a wide photo needs, so the spare room goes to the even gaps */
   main.hero figure.eraslides { height: max(160px, min(calc(100dvh - 40px - 14px - 56px - 120px - 3 * 18px - (100vw - 40px) * 0.316),
                                                       calc((100vw - 40px) * 0.85 + 22px))); } }
+
+/* VU meters at the right end of the player bar (Steve 2026-12-12 20:16) */
+.hasvu { position: relative; padding-right: 40px !important; }
+canvas.vu { position: absolute; right: 14px; top: 8px; bottom: 8px; width: 14px; height: calc(100% - 16px); }
+@media (max-width: 560px) { .hasvu { padding-right: 30px !important; } canvas.vu { right: 8px; width: 12px; } }
+
+/* rating and likes beside the home soundtrack button (Steve 2026-12-12 21:09) */
+main.hero .homeplay { display: inline-flex; align-items: center; gap: 8px; }
+main.hero .hm { display: inline-flex; gap: 6px; font-size: .78rem; white-space: nowrap; }
+main.hero .hm .r { color: #cfcfcf; border: 1px solid #555; border-radius: 999px; padding: 1px 8px; }
+main.hero .hm .lk { color: var(--yellow); border: 1px solid #5a5520; border-radius: 999px; padding: 1px 8px; }
+main.hero .hm:empty { display: none; }
+main.hero .hm .r.none { color: var(--dim); border-color: #3a3a3a; }
+main.hero .hm .r { color: var(--yellow); border-color: #5a5520; }   /* star and heart pills alike (21:20) */
