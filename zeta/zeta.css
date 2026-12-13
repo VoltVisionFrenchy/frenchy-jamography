@@ -585,3 +585,18 @@ main.hero .hm .r { color: var(--yellow); border-color: #5a5520; }   /* star and 
 
 /* the logo at 90% (Steve 2026-12-12 21:31): 774 px at most instead of 860 */
 main.hero .logo { width: min(100%, 774px, 135vh); }
+
+/* the one rating (Steve 2026-12-12 22:11): star pills in the theme yellow; the rule under each band rating */
+.songs .ev button.rt { color: var(--yellow); border-color: #5a5520; }
+.rtpop .rtf { display: block; margin-top: 4px; color: var(--dim); font-size: .7rem; }
+.clip .r { color: var(--yellow); border-color: #5a5520; }
+
+/* "Drag me" over the slider's thumb when the first sweep lands on 2001 (Steve 2026-12-12 22:17) */
+main.hero .eras { position: relative; }
+.draghint { position: absolute; right: -6px; top: -30px; background: var(--yellow); color: #111; font-size: .78rem; font-weight: 700;
+  padding: 2px 10px; border-radius: 999px; pointer-events: none; opacity: 0; transform: translateY(4px);
+  transition: opacity .5s ease, transform .5s ease; white-space: nowrap; }
+.draghint::after { content: ""; position: absolute; right: 12px; bottom: -5px; border: 5px solid transparent; border-bottom: 0;
+  border-top-color: var(--yellow); }
+.draghint.on { opacity: 1; transform: none; animation: draghop 1s ease-in-out .5s 3; }
+@keyframes draghop { 50% { transform: translateY(-3px); } }

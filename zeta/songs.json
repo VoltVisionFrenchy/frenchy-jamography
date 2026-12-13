@@ -1680,18 +1680,162 @@
     {
      "title": "Humility",
      "start": 2.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Jeff said: On the 20th Of this month. Some other good friends of ours 5CUBIC feet are playing on-stage here too.",
+     "start": 224.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
     },
     {
      "title": "Over the Outside",
      "start": 244.0,
      "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true,
      "credits": "w/ Dave Hamilton, drummer from Dr. Hoffman's"
+    },
+    {
+     "title": "Banter: Frenchy said: Not only is this a great drummer from Rochester, but he has a good ass too....yah!!!! Alright , this is our Anthem song ...hey dave, Dave this is our anthem song, dedicated to marijuana. Play on it with us....this is called Over the Outside",
+     "start": 244.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: We love you!",
+     "start": 959.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: That may have been a little loud, but that's what happens when you're influenced by the drug culture.",
+     "start": 971.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: One more song then we're out here, but someone has to come tell us where the after party is. OK.",
+     "start": 980.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: OK. This is our last one 'cause it's after two, we're gonna end it with a fucking banger ...one last time.... One last time, let's thank you for Dr Hoffman's traveling medicine show. Thank you, Dave. This guy's awesome. Not only is he a good drummer, but he's awesome.",
+     "start": 1020.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: Hey Dave. Dave, Are you ready? There's two rules. One part's as fast as you can, the other part's as slow as you can. Here we go.",
+     "start": 1050.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
     },
     {
      "title": "You Want To",
      "start": 1065.5,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: We are Zeta cauliflower and once Johnny heals, we will be playing at the Blue Heron Festival next month.",
+     "start": 1410.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Crowd said: Crowd said: I gotta get outta here. Come on hun.",
+     "start": 1429.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
     }
    ],
    "recorded_by": "Prez",
@@ -1723,7 +1867,7 @@
     },
     {
      "title": "Fire: Hang10 Rob @ GBH Dance Tent 1998",
-     "start": 31.0,
+     "start": 29.5,
      "confirmed": true,
      "reviews": [
       {
@@ -1734,20 +1878,6 @@
       }
      ],
      "end": 81.3
-    },
-    {
-     "title": "Fire: breakdown!!",
-     "start": 101.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-08"
-      }
-     ],
-     "end": 132.0
     },
     {
      "title": "Banter: Frenchy said: Alright, ladies and gentlemen of the dance tent this will be our last one and its gonna be absolutely crazy, so come on!!",
@@ -3120,58 +3250,14 @@
   },
   {
    "date": "?",
-   "where": "Jeff's special CD (various mixes)",
-   "short": "Jeff's special CD",
-   "note": "8 tracks from Jeff Erickson's CD (album tag \"Various Mixes\"), joined into one file for listening; the originals are in Dropbox Recordings/Jeff_Special_CD. Track 4 \"Nate ?\" and track 8 \"?\" have no title yet. Source, date and mixes to ask Jeff.",
-   "file": "JeffSpecialCD_VariousMixes.mp3",
-   "duration": 2245,
+   "where": "Some Strange Punishment (from Jeff's special CD)",
+   "short": "Studio mix, Jeff's CD",
+   "note": "Featured on its own (Steve 2026-12-12 22:16) while the rest of Jeff's special CD stays hidden; cut from track 3 of the CD (original: Dropbox Recordings/Jeff_Special_CD). Ratings carried over from the CD's markup.",
+   "file": "ZetaCauliflower_SomeStrangePunishment_JeffCD.mp3",
+   "duration": 263,
    "songs": [
     {
-     "title": "Contender",
-     "start": 0.5,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 8,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
-    },
-    {
-     "title": "Jon Rap",
-     "start": 424.7,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 8,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "gold": true,
-     "listened": true
-    },
-    {
-     "title": "Fire: Nice!!!!",
-     "start": 478.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 9,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "end": 565.3
-    },
-    {
      "title": "Some Strange Punishment",
-     "start": 566.8,
      "confirmed": true,
      "reviews": [
       {
@@ -3182,11 +3268,11 @@
       }
      ],
      "gold": true,
-     "listened": true
+     "listened": true,
+     "start": 0.0
     },
     {
      "title": "Fire: Awesome!!!!!!!!!!!!!!!!!!!!!!!!!",
-     "start": 709.5,
      "confirmed": true,
      "reviews": [
       {
@@ -3196,93 +3282,10 @@
        "at": "2026-12-13"
       }
      ],
-     "end": 827.8
-    },
-    {
-     "title": "Nate ? (title unknown)",
-     "start": 829.5,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 8,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
-    },
-    {
-     "title": "Buick",
-     "start": 1004.5,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 8,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
-    },
-    {
-     "title": "Watch Me Stand",
-     "start": 1209.9,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 8,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
-    },
-    {
-     "title": "Smokin Ozone",
-     "start": 1554.9,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 7,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
-    },
-    {
-     "title": "Banter: Frenchy said: I might as well dedicate this song to Jamie Trussler and Mike Kearney",
-     "start": 1854.0,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 7,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ]
-    },
-    {
-     "title": "? (track 8, title unknown)",
-     "start": 1981.3,
-     "confirmed": true,
-     "reviews": [
-      {
-       "by": "frenchy",
-       "stars": 7,
-       "text": "",
-       "at": "2026-12-13"
-      }
-     ],
-     "listened": true
+     "start": 142.7,
+     "end": 261.0
     }
-   ],
-   "sound": 8
+   ]
   }
  ]
 }

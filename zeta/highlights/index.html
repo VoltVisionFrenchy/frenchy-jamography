@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=22adb991">
+<link rel="stylesheet" href="../zeta.css?v=73f56b5a">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -42,7 +42,7 @@
 <body>
 <main>
 <nav class="top"><span>
-<a href="../">&alpha; Home</a><a href="../highlights/">&beta; Beta Tapes</a><a href="../join/">&gamma; Gamma Crew</a><a href="../delta/">&delta; Delta</a><a href="../epsilon/">&epsilon; Epsilon</a><a href="../alpha/">&zeta; Story</a></span></nav>
+<a href="../">&alpha; Home</a><a href="../highlights/">&beta; Beta Tapes</a><a href="../fans/">&gamma; Fans</a><a href="../progress/">&delta; Progress</a><a href="../gallery/">&epsilon; Gallery</a><a href="../story/">&zeta; Story</a></span></nav>
 <h1>Tapes: Highlights</h1><p class="tag" id="browse">View:</p>
 <!-- three reels (Steve 2026-12-06): Fire = the peaks; Groove = steady, usable as a background track; Banter = the band
      talking (Steve 2026-12-12 16:11: replaces Quote, which was never used). A clicked clip plays on from the tape (Steve
@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=5d2f38a3"></script>
+<script src="../zeta.js?v=b9fefc3a"></script>
 <script src="../wave.js?v=de2cdc4b"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -72,7 +72,11 @@
   const label = t => t.replace(/^\s*\(?\s*(fire|groove|banter)!*\s*:\s*/i, "").replace(/\)\s*$/, m => /^\s*\(/.test(t) ? "" : m).trim();   // drop ")" only when the whole tag was wrapped in ( )
   const stars = x => { const r = (x.reviews || []).filter(v => v.stars != null); return r.length ? r.reduce((a, v) => a + v.stars, 0) / r.length : -1; };
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  let all = [], clips = [], cur = -1;
+  let all = [], clips = [], cur = -1, tallies = {};
+  // fans' likes from the Votes Sheet, for the rating; the list is drawn again when they arrive
+  const likesOf = c => { const k = Object.keys(tallies).find(x => x.toLowerCase() === (c.song || "").toLowerCase());
+                         return k ? (tallies[k][c.file] || 0) : 0; };
+  if (window.zetaVoteUrl) fetch(window.zetaVoteUrl).then(r => r.json()).then(v => { tallies = v.tallies || {}; if (all.length && !(cur >= 0 && !au.paused)) showReel(); }).catch(() => {});
   fetch("../songs.json").then(r => r.json()).then(d => {
     // each fire clip names the song it is in: the last song starting at or before it (Steve 2026-12-05)
     const isMo = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
@@ -96,10 +100,12 @@
   function showReel(){
     stop();
     document.querySelectorAll("[data-reel]").forEach(b => b.classList.toggle("on", on.has(b.dataset.reel)));
-    clips = all.filter(c => on.has(c.kind)).sort((a, b) => b.stars - a.stars || a.where.localeCompare(b.where) || a.start - b.start);
+    // best first by the one rating: band x 5 + likes x 2 (Steve 2026-12-12 22:11)
+    const sc = c => zetaScore(c.stars, likesOf(c));
+    clips = all.filter(c => on.has(c.kind)).sort((a, b) => sc(b) - sc(a) || a.where.localeCompare(b.where) || a.start - b.start);
     if (!clips.length) { reel.innerHTML = `<p class="dim">Nothing marked of that kind yet.</p>`; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
-      ${c.stars >= 0 ? `<span class="r" title="band rating">${Math.round(c.stars * 10) / 10}/10</span>` : ""}</span>
+      ${c.stars >= 0 || likesOf(c) ? `<span class="r" title="rating = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${likesOf(c)} likes x 2">&#9733; ${sc(c)}</span>` : ""}</span>
       <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span></div>`).join("");
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];

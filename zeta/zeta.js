@@ -20,9 +20,10 @@
   // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
   // The links written in each page are the fallback when scripts are off.
   // Tapes opens on Highlights, the best of the tapes first (Steve 2026-12-12 17:23: guide the visitor)
-  // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); the page folders keep their old names
-  const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
-                ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["alpha/", "&zeta;", "Story"]];
+  // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); folders named in words (22:10): story/, fans/,
+  // progress/, gallery/; the old Greek-named folders (and home/) only forward to them
+  const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["fans/", "&gamma;", "Fans"],
+                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
@@ -62,6 +63,8 @@
     if (!au) return;
     e.preventDefault(); au.paused ? au.play() : au.pause();
   }, true);
+  // One rating everywhere (Steve 2026-12-12 22:11, option A): star = band average x 5 + fans' likes x 2
+  window.zetaScore = (band, likes) => Math.round((band >= 0 ? band : 0) * 5 + (likes || 0) * 2);
   // Louder (Steve 2026-12-12 16:47; 17:25: steps of 1 dB with the level shown): most tapes were never mastered and are too
   // quiet on a phone with headphones. "- [+3 dB] +" in the player bar, -6 to +12 dB, remembered per browser; the middle
   // shows the level, a tap on it goes back to 0. Web Audio gain, then a limiter so peaks don't crackle. Only for audio from
@@ -182,15 +185,19 @@
     // the era's slideshow (Steve 2026-12-12): the Gallery's own list, each picture's era from the year in its caption
     // ("1998", "'90", "July 98"); the first sticker is early; no year = the band's 2026 scans and photos, "today"
     const box = document.getElementById("eraslides");
-    if (box) fetch("epsilon/").then(r => r.text()).then(html => {
+    if (box) fetch("gallery/").then(r => r.text()).then(html => {
       const yearIn = t => { const m = t.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || t.match(/(?:'|\b(?:Jan|Feb|Mar|Apr|May|Jun|July?|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+)(\d{2})\b/);
                             return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
       const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*(?:,\s*"([^"]*)"\s*)?\]/gi)].map(m => {
         const y = yearIn(m[3]);   // m[4]: the short caption, when there is one (Steve 2026-12-12: short text for small screens)
-        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], cap: m[4] || m[3], full: m[3],
+        return {src: m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "gallery/" + m[1] : "img/" + m[1], cap: m[4] || m[3], full: m[3],
                 y, era: m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"}; })
         .filter(x => x.y && !/first-sticker/.test(x.src));    // dated pictures only; the sticker is already the early logo
       // scrub ALL the pictures (Steve 2026-12-12 17:40): oldest to newest, spread evenly along the slider, one step each.
+      // the Blue Heron 1998 J-card also covers Mineral Well (its "fill", 1998-07-11): a second step on the slider with the
+      // same card, playing Mineral Well (Steve 2026-12-12 22:14)
+      const bh = pics.findIndex(p => /BlueHeron_DanceTent_Tape2of2_wFill/.test(p.src));
+      if (bh >= 0) pics.splice(bh + 1, 0, {...pics[bh], cap: "Mineral Well 1998 (on the Blue Heron tape)", full: "J-card: 1998-07-11 Mineral Well, Warren PA, the fill on the Blue Heron tape"});
       pics.sort((a, b) => a.y - b.y);
       if (!pics.length) return;
       window.zetaPics = pics;
@@ -230,6 +237,15 @@
       // (Steve 2026-12-12 20:50). The pictures are fetched first so the sweep doesn't stutter (at most 2.5 s wait). Any
       // touch on the slider stops it; no sweep when the visitor's system asks for reduced motion.
       let sweeping = false;
+      // when the sweep lands on 2001: a yellow "Drag me" over the thumb for a few seconds (Steve 2026-12-12 22:17)
+      const dragHint = () => {
+        const box = eraSlider.parentNode, h = document.createElement("div");
+        h.className = "draghint"; h.textContent = "Drag me"; box.appendChild(h);
+        requestAnimationFrame(() => h.classList.add("on"));
+        const bye = () => { h.classList.remove("on"); setTimeout(() => h.remove(), 600); };
+        const t = setTimeout(bye, 4000);
+        ["pointerdown", "keydown", "touchstart"].forEach(ev => eraSlider.addEventListener(ev, () => { clearTimeout(t); bye(); }, {once: true}));
+      };
       const stopSweep = () => { sweeping = false; };
       ["pointerdown", "keydown", "touchstart"].forEach(ev => eraSlider.addEventListener(ev, stopSweep));
       const sweep = () => {
@@ -239,7 +255,7 @@
           const f = Math.min(1, (Date.now() - t0) / DUR), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // ease in and out
           const i = Math.round(e * (N - 1));
           if (+eraSlider.value !== i) { eraSlider.value = i; set(); showPic(i, true); }
-          if (f < 1) setTimeout(step, 40); else { sweeping = false; showPic(N - 1, false); }
+          if (f < 1) setTimeout(step, 40); else { sweeping = false; showPic(N - 1, false); dragHint(); }
         };
         step();
       };
@@ -284,25 +300,24 @@
           if (!gig.length && unfeatured.some(s => dm ? s.date === dm[1] : VENUES.some(([k]) => full.includes(k) && (s.short || s.where).includes(k) && +s.date.slice(0, 4) === p.y)))
             return dm || /^J-card/.test(full) ? null : clips.filter(c => c.year === p.y).sort((a, b) => b.stars - a.stars)[0] || null;   // its J-card: silent
           if (gig.length) {
-            const best = clips.filter(c => gig.includes(c.show) && c.stars >= 0).sort((a, b) => b.stars - a.stars)[0];
+            const best = clips.filter(c => gig.includes(c.show) && c.stars >= 0).sort((a, b) => zetaScore(b.stars, likesOf(b)) - zetaScore(a.stars, likesOf(a)))[0];
             if (best) return best;
             const s0 = gig[0], first = s0.songs.filter(y => !isMo(y.title)).sort((a, b) => a.start - b.start)[0];
             return {show: s0, start: first ? first.start : 0, song: first ? first.title : "", stars: -1};
           }
-          return clips.filter(c => c.year === p.y && c.stars >= 0).sort((a, b) => b.stars - a.stars)[0] || null; };
+          return clips.filter(c => c.year === p.y && c.stars >= 0).sort((a, b) => zetaScore(b.stars, likesOf(b)) - zetaScore(a.stars, likesOf(a)))[0] || null; };
         let cur = null, settle = 0;
         // the band's rating and the fans' likes beside the button (Steve 2026-12-12 21:09), for what plays or would play
         const hm = document.getElementById("homemeta");
         let tallies = {};
-        fetch(VOTE_URL).then(r => r.json()).then(v => { tallies = v.tallies || {}; label(); }).catch(() => {});
+        fetch(window.zetaVoteUrl).then(r => r.json()).then(v => { tallies = v.tallies || {}; label(); }).catch(() => {});
         const likesOf = c => { const k = Object.keys(tallies).find(x => x.toLowerCase() === (c.song || "").toLowerCase());
                                return k ? (tallies[k][c.show.file] || 0) : 0; };
         const meta = c => { if (!hm) return;
           if (!c) { hm.innerHTML = ""; return; }
-          const n = likesOf(c);
-          // a star for the band's rating, a heart for the fans' likes; nothing when there is none (Steve 2026-12-12 21:20)
-          hm.innerHTML = (c.stars >= 0 ? `<span class="r" title="the band's rating of this moment, out of 10">&#9733; ${Math.round(c.stars * 10) / 10}</span>` : "") +
-            (n ? `<span class="lk" title="fans' likes for this version">&#9829; ${n}</span>` : ""); };
+          const n = likesOf(c), sc = zetaScore(c.stars, n);
+          // one star: band x 5 + likes x 2 (Steve 2026-12-12 22:11); nothing when there is neither
+          hm.innerHTML = c.stars >= 0 || n ? `<span class="r" title="rating ${sc} = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${n} like${n === 1 ? "" : "s"} x 2">&#9733; ${sc}</span>` : ""; };
         const label = () => {                             // playing: what plays; paused or idle: what this picture would play
           const p = pics[+eraSlider.value], c = gigOf(p);
           meta(cur && !hau.paused ? cur : c);
@@ -335,14 +350,14 @@
     const ap = document.createElement("figure"); ap.className = "apparition";
     ap.innerHTML = '<img alt=""><figcaption></figcaption>'; document.body.appendChild(ap);
     const move = y => [heroLogo, heroTag].forEach(el => el && (el.style.transform = y ? `translateY(${y}px)` : ""));
-    fetch("epsilon/").then(r => r.text()).then(async html => {
+    fetch("gallery/").then(r => r.text()).then(async html => {
       // each picture's era from the year in its caption ("1998", "'90", "July 98"); the first sticker is early;
       // pictures with no year are the band's scans and photos sent in 2026, so they show with "today" (GL#26)
       const yearIn = t => { const m = t.match(/\b(19[5-9]\d|20[0-2]\d)\b/) || t.match(/(?:'|\b(?:Jan|Feb|Mar|Apr|May|Jun|July?|Aug|Sep|Oct|Nov|Dec)\w*\.?\s+)(\d{2})\b/);
                             return m ? (m[1].length === 2 ? 1900 + +m[1] : +m[1]) : null; };
       const pics = [...html.matchAll(/\[\s*"([^"]+\.(?:jpe?g|png|webp))"\s*,\s*"(\w+)"\s*,\s*"([^"]*)"\s*\]/gi)]
         .map(m => { const y = yearIn(m[3]);
-          return [m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "epsilon/" + m[1] : "img/" + m[1], m[3],
+          return [m[1].startsWith("../") ? m[1].slice(3) : m[1].includes("/") ? "gallery/" + m[1] : "img/" + m[1], m[3],
                   m[2] === "sticker" ? "early" : y ? eraOf(y) : "newest"]; });
       if (!pics.length) return;
       let up = true, last = "";
@@ -657,6 +672,7 @@
   // (scripts/fan-votes.gs in vov1607); the count changes at once; a tap that cannot be sent waits in the browser and is
   // sent again on the next visit. Trophies = the versions with the highest counts on the site (two of one song is fine).
   const VOTE_URL = "https://script.google.com/macros/s/AKfycbx0wkCeVmKcc4Od1opZDNZX1hcJlyn4v9JMqwCZzHjj0QXSPRtkX0j5kRsXrwyi4BpH/exec";   // Steve's "Zeta votes" Sheet (public on purpose)
+  window.zetaVoteUrl = VOTE_URL;
   // Tapes votes too (Steve 2026-12-06): each song line there has a "+" for that version, shared with by Song
   if (VOTE_URL && document.querySelector(".song .ver, .ev.sg[data-song]")) {
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
@@ -711,6 +727,9 @@
       document.querySelectorAll("button.vote:not(.cmt)").forEach(b => {
         const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
         b.querySelector("span").textContent = n || "";   // ♥ 3: the count inside the like pill (GitHub-star style)
+        const rt = b.parentNode && b.parentNode.querySelector("button.rt[data-band]");   // the star: band x 5 + likes x 2
+        if (rt) { const band = +rt.dataset.band, sc = Math.round(band * 5 + n * 2); rt.querySelector("b").textContent = sc;
+          rt.title = `Rating ${sc} = band ${Math.round(band * 10) / 10} x 5 + ${n} like${n === 1 ? "" : "s"} x 2; click to see each band rating`; }
         b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
         b.title = (liked[song + "|" + b.dataset.version] ? "Un-like: remove your like for this version of " + song
                                                         : "Like this version of " + song + " (one click; click again to undo)")
