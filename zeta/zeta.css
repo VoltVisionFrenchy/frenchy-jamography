@@ -562,7 +562,7 @@ main.hero .ctlrow .homeplay { flex: 0 1 auto; min-width: 0; } main.hero #homepla
    tabs to logo, logo to picture, picture to controls. The logo's height is its width x 266/785. */
 main.hero .logo { margin: auto auto 0; }
 main.hero figure.eraslides { flex: none; margin: auto auto 0; width: min(100%, 860px);
-  height: max(160px, calc(100dvh - 40px - 14px - 56px - 96px - 3 * 18px - min(100vw - 40px, 860px, 150vh) * 0.316)); }
+  height: max(160px, calc(100dvh - 40px - 14px - 56px - 96px - 3 * 18px - min(100vw - 40px, 774px, 135vh) * 0.316)); }
 main.hero .ctlrow { margin: auto auto 0; }
 main.hero .ctlrow + .eras { margin: 6px auto 4px; }
 @media (max-width: 560px) {   /* phones: a picture box no taller than a wide photo needs, so the spare room goes to the even gaps */
@@ -582,3 +582,6 @@ main.hero .hm .lk { color: var(--yellow); border: 1px solid #5a5520; border-radi
 main.hero .hm:empty { display: none; }
 main.hero .hm .r.none { color: var(--dim); border-color: #3a3a3a; }
 main.hero .hm .r { color: var(--yellow); border-color: #5a5520; }   /* star and heart pills alike (21:20) */
+
+/* the logo at 90% (Steve 2026-12-12 21:31): 774 px at most instead of 860 */
+main.hero .logo { width: min(100%, 774px, 135vh); }

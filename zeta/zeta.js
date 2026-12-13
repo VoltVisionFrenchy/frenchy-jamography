@@ -20,8 +20,9 @@
   // Menu: one definition for every page (Steve 2026-12-05): line 1 the Greek letter, line 2 its purpose.
   // The links written in each page are the fallback when scripts are off.
   // Tapes opens on Highlights, the best of the tapes first (Steve 2026-12-12 17:23: guide the visitor)
-  const MENU = [["alpha/", "&alpha;", "Story"], ["highlights/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
-                ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["", "&zeta;", "Home"]];
+  // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); the page folders keep their old names
+  const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["join/", "&gamma;", "Fans"],
+                ["delta/", "&delta;", "Progress"], ["epsilon/", "&epsilon;", "Gallery"], ["alpha/", "&zeta;", "Story"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");

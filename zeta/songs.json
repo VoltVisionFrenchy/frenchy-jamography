@@ -3243,12 +3243,43 @@
     {
      "title": "Smokin Ozone",
      "start": 1554.9,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
+    },
+    {
+     "title": "Banter: Frenchy said: I might as well dedicate this song to Jamie Trussler and Mike Kearney",
+     "start": 1854.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ]
     },
     {
      "title": "? (track 8, title unknown)",
-     "start": 1981.8,
-     "confirmed": true
+     "start": 1981.3,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7,
+       "text": "",
+       "at": "2026-12-13"
+      }
+     ],
+     "listened": true
     }
    ],
    "sound": 8
