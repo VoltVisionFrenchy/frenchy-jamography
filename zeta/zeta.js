@@ -108,6 +108,11 @@
     act("seekbackward", d => { if (msAu) msAu.currentTime = Math.max(0, msAu.currentTime - (d.seekOffset || 10)); });
     act("seekforward", d => { if (msAu) msAu.currentTime = Math.min(msAu.duration || 1e9, msAu.currentTime + (d.seekOffset || 10)); });
     act("seekto", d => { if (msAu) msAu.currentTime = d.seekTime; });
+    // Samsung and other Android lock screens hide the 10 s buttons but show previous/next (Steve 2026-12-19 19:59):
+    // a page with a playlist sets window.zetaTrack(step) (Highlights: the previous/next clip); elsewhere they jump 10 s
+    const trk = step => { if (typeof window.zetaTrack === "function") window.zetaTrack(step);
+      else if (msAu) msAu.currentTime = Math.max(0, Math.min(msAu.duration || 1e9, msAu.currentTime + 10 * step)); };
+    act("previoustrack", () => trk(-1)); act("nexttrack", () => trk(1));
   }
   const setBoost = d => {
     boostDb = Math.max(DB_MIN, Math.min(DB_MAX, d)); localStorage.setItem("zetaBoost", boostDb);

@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=7f339723"></script>
+<script src="../zeta.js?v=54e92a04"></script>
 <script src="../wave.js?v=15b59328"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -159,9 +159,11 @@
   ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => au.addEventListener(ev, () => {
     document.getElementById("hltime").textContent = `${mmss2(au.currentTime || 0)} / ${mmss2(au.duration || 0)}`;
     document.getElementById("hlplay").innerHTML = au.paused ? "&#9654;" : "&#10074;&#10074;"; }));
+  let last = 0;                                   // the last clip played, for the lock screen's previous/next
+  window.zetaTrack = step => play(Math.max(0, Math.min(clips.length - 1, (cur >= 0 ? cur : last) + step)));
   function play(i){
     if (i >= clips.length) { stop(); return; }
-    cur = i; const c = clips[i];
+    cur = i; last = i; const c = clips[i];
     reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
     document.body.classList.add("hlon");
     now.textContent = `${i + 1} of ${clips.length}: ${c.kind === "banter" ? c.text : c.song || c.text}, ${c.short}`;
