@@ -288,7 +288,8 @@
     }
    ],
    "sound": 9,
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1997-05-03",
@@ -433,7 +434,8 @@
    ],
    "sound": 3,
    "recorded_by": "Prez",
-   "feature_note": "Steve 2026-12-12 21:24: a terrible recording; not featured (no Home audio, not in Highlights); still listed under Tapes"
+   "feature_note": "Steve 2026-12-12 21:24: a terrible recording; not featured (no Home audio, not in Highlights); still listed under Tapes",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-02-14",
@@ -768,7 +770,8 @@
     }
    ],
    "sound": 7,
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-02-14",
@@ -967,7 +970,8 @@
     }
    ],
    "sound": 7,
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-03-22",
@@ -1226,7 +1230,8 @@
    ],
    "prez_no": "70",
    "recorded_by": "Prez",
-   "sound": 5
+   "sound": 5,
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-03-22",
@@ -1785,7 +1790,8 @@
    ],
    "prez_no": "70",
    "recorded_by": "Prez",
-   "sound": 6
+   "sound": 6,
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-05-30",
@@ -1971,7 +1977,8 @@
     }
    ],
    "recorded_by": "Prez",
-   "sound": 7
+   "sound": 7,
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-07-04",
@@ -2129,7 +2136,8 @@
      ]
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-07-11",
@@ -2339,7 +2347,6 @@
       }
      ],
      "listened": true,
-     "suggest": true,
      "credits": "w/ Grady"
     },
     {
@@ -2388,7 +2395,8 @@
      "end": 863.4
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-10-03",
@@ -2901,7 +2909,8 @@
     }
    ],
    "recorded_by": "Prez",
-   "sound": 6
+   "sound": 6,
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-10-03",
@@ -3214,7 +3223,8 @@
     }
    ],
    "recorded_by": "Prez",
-   "sound": 7
+   "sound": 7,
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-10-30",
@@ -3255,7 +3265,8 @@
      "confirmed": true
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-10-30",
@@ -3281,7 +3292,8 @@
      "confirmed": true
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-12-31",
@@ -3353,7 +3365,8 @@
      "suggest": true
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "1998-12-31",
@@ -3420,7 +3433,8 @@
      "confirmed": true
     }
    ],
-   "recorded_by": "Prez"
+   "recorded_by": "Prez",
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
   },
   {
    "date": "?",

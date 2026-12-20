@@ -86,6 +86,29 @@
   };
   // every tape from this site goes through the audio engine, so the meters always have something to show (Steve 2026-12-12 20:16)
   document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { route(e.target); if (actx) actx.resume(); meterGo(); } }, true);
+  // phone lock screen and media keys (Steve 2026-12-19, GL#25): what's playing, play/pause, 10 s back/ahead, scrub.
+  // The title is the page's own now-playing line (Highlights #now, Tapes and Songs #np, Home #homemeta).
+  if ("mediaSession" in navigator) {
+    let msAu = null, msLast = "";
+    const msTitle = () => { const el = ["now", "np", "homemeta"].map(id => document.getElementById(id)).find(x => x && x.textContent.trim());
+      return (el ? el.textContent : document.title).replace(/\s+/g, " ").trim(); };
+    const msMeta = () => { const t = msTitle(); if (t === msLast) return; msLast = t;
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t, artist: "Zeta Cauliflower", album: "Jamography",
+        artwork: [{ src: new URL("img/first-sticker.jpg", (document.querySelector('script[src*="zeta.js"]') || {}).src || location.href).href, type: "image/jpeg" }] }); };
+    const msPos = () => { try { if (msAu && isFinite(msAu.duration)) navigator.mediaSession.setPositionState(
+      { duration: msAu.duration, playbackRate: msAu.playbackRate || 1, position: Math.min(msAu.currentTime, msAu.duration) }); } catch (_) {} };
+    ["play", "pause", "timeupdate", "seeked"].forEach(ev => document.addEventListener(ev, e => {
+      if (e.target.tagName !== "AUDIO") return;
+      if (ev === "play") msAu = e.target;
+      if (e.target !== msAu) return;
+      navigator.mediaSession.playbackState = msAu.paused ? "paused" : "playing"; msMeta(); if (ev !== "timeupdate") msPos();
+    }, true));
+    const act = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (_) {} };
+    act("play", () => msAu && msAu.play()); act("pause", () => msAu && msAu.pause());
+    act("seekbackward", d => { if (msAu) msAu.currentTime = Math.max(0, msAu.currentTime - (d.seekOffset || 10)); });
+    act("seekforward", d => { if (msAu) msAu.currentTime = Math.min(msAu.duration || 1e9, msAu.currentTime + (d.seekOffset || 10)); });
+    act("seekto", d => { if (msAu) msAu.currentTime = d.seekTime; });
+  }
   const setBoost = d => {
     boostDb = Math.max(DB_MIN, Math.min(DB_MAX, d)); localStorage.setItem("zetaBoost", boostDb);
     document.querySelectorAll("audio").forEach(au => { if (boostDb) route(au); if (au._zg) au._zg.gain.value = Math.pow(10, boostDb / 20); });

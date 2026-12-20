@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Progress -- Zeta Cauliflower</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
-<link rel="stylesheet" href="../zeta.css?v=2dff862d">
+<link rel="stylesheet" href="../zeta.css?v=578565ed">
 </head>
 <body>
 <main>
@@ -22,9 +22,44 @@
 <li>Inventory the cassette box and transfer the rest.</li>
 <li>Pick the highlights with Jeff.</li>
 </ul></div>
+<section id="method" class="card method">
+  <h2 style="font-size:1.1rem;margin-top:18px">Method</h2>
+  <p>How we study the tapes. The field is <b>music information retrieval</b> (MIR). We use its standard terms.
+  The analysis uses <a href="https://librosa.org" target="_blank" rel="noopener">librosa</a> and stores every annotation as <a href="https://jams.readthedocs.io" target="_blank" rel="noopener">JAMS</a>, an open format from NYU's music research lab. The marking started in <a href="https://www.sonicvisualiser.org" target="_blank" rel="noopener">Sonic Visualiser</a>,
+  a free tool from the MIR world; it moves into this site's own player (edit mode) next. Everything is measured from the band's own tapes; nothing is borrowed from anyone else's music.</p>
+
+  <h3>What we mark</h3>
+  <table>
+    <thead><tr><th>What</th><th>Sonic Visualiser layer</th><th>MIR task</th><th>JAMS name</th></tr></thead>
+    <tbody>
+      <tr><td>Beats</td><td>Time Instants</td><td>beat tracking</td><td>beat</td></tr>
+      <tr><td>Single hits</td><td>Time Instants</td><td>onset detection</td><td>onset</td></tr>
+      <tr><td>Sections (Intro, Verse 1, ...)</td><td>Regions</td><td>structural segmentation</td><td>segment_open</td></tr>
+      <tr><td>A control curve (a filter sweep, tempo over time)</td><td>Time Values</td><td>&ndash;</td><td>tempo / time-value series</td></tr>
+      <tr><td>Played notes (a bass line)</td><td>Notes</td><td>note transcription</td><td>note_midi</td></tr>
+      <tr><td>Key and chords</td><td>Regions</td><td>key / chord estimation</td><td>key_mode, chord</td></tr>
+    </tbody>
+  </table>
+  <p class="small">JAMS is the MIR field's JSON format for annotations.</p>
+
+  <h3>Steps, per song</h3>
+  <ol>
+    <li>List every version of the song and pick the master night (by feel).</li>
+    <li>Cut each version from its show tape.</li>
+    <li>Tap the beat as the drums play it, several passes, merged into one scored layer.</li>
+    <li>Mark the sections, with the same names on every night.</li>
+    <li>One or more layers per player: bass, drums, guitar, Nate's MS-20 (notes and filter sweeps).</li>
+    <li>Line the other nights up with the master, hit to hit, section by section.</li>
+    <li>Use the layers: comps, mixes, and lanes that drive lights, video and more.</li>
+  </ol>
+
+  <h3>Where it stands</h3>
+  <p><b>Prez</b>: four versions; master is Big Blue Ball 2 (New Year's Eve 1998). Beats tapped and scored on the master, saved as JAMS
+  (a 3-3-2 drum figure in the intro, then a steady groove at about 120 BPM from 0:38). Sections and per-player layers: drafts.</p>
+</section>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=850350ea"></script>
+<script src="../zeta.js?v=7f339723"></script>
 <script>
 fetch("../songs.json").then(r => r.json()).then(d => {
   const isMoment = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);

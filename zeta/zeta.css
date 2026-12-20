@@ -612,3 +612,11 @@ main.hero .hjump { font-size: .85rem; padding: 1px 9px; border: 1px solid var(--
   text-decoration: none; line-height: 1.4; }
 main.hero .hjump:hover { background: #759ef033; }
 main.hero .hjump[hidden] { display: none; }
+
+/* Progress: the Method section (MIR terms table, steps), Steve 2026-12-19, GL#43 */
+.method h3 { font-size: 1rem; margin: 14px 0 4px; }
+.method table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.method th, .method td { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; overflow-wrap: anywhere; }
+.method th { color: #aaa; font-weight: 600; }
+.method .small { font-size: .8rem; color: #999; }
+.method ol { padding-left: 20px; }
