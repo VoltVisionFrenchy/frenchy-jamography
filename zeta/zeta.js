@@ -3,6 +3,9 @@
   // base folder from the style link; the link may carry a version tag, zeta.css?v=... (scripts/bump_assets.py)
   const base = document.querySelector('link[href*="zeta.css"]').getAttribute("href").replace(/zeta\.css.*$/, "");
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
+  // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
+  // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
+  const SUBV = {"viz.js": "b1d6daae", "edit.js": "cefc0b31"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -88,7 +91,7 @@
   document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { route(e.target); if (actx) actx.resume(); meterGo(); } }, true);
   // edit mode (GL#37, laptop-first): only on the local preview, where Recording Markup's server can read and save JAMS
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.pathname.startsWith("/site/")) {
-    const es = document.createElement("script"); es.src = new URL("edit.js", (document.querySelector('script[src*="zeta.js"]') || {}).src || location.href).href;
+    const es = document.createElement("script"); es.src = new URL("edit.js" + (SUBV["edit.js"] ? "?v=" + SUBV["edit.js"] : ""), (document.querySelector('script[src*="zeta.js"]') || {}).src || location.href).href;
     document.head.appendChild(es);
   }
   // phone lock screen and media keys (Steve 2026-12-19, GL#25): what's playing, play/pause, 10 s back/ahead, scrub.
@@ -536,7 +539,7 @@
       vb.onclick = () => {
         const go = () => window.zetaViz.open(player);
         if (window.zetaViz) return go();
-        const s = document.createElement("script"); s.src = base + "viz.js" + (ver ? "?v=" + ver : ""); s.onload = go; document.head.appendChild(s);
+        const s = document.createElement("script"); s.src = base + "viz.js" + (SUBV["viz.js"] ? "?v=" + SUBV["viz.js"] : ""); s.onload = go; document.head.appendChild(s);
       };
       nbtop.appendChild(vb);
     }
