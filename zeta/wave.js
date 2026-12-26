@@ -17,7 +17,9 @@ window.ZetaWave = function (canvas, audio) {
     .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
          `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
   wrap.appendChild(bar);
-  let peaks = null, dur = 0, marks = [], hoverX = -1, queued = false;
+  let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false;
+  let gutter = 0;                                           // css px on the left for lane headers (edit mode, Ableton style)
+  const LANE = 24;                                          // css px per lane row
   let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
   let drag = null, dragged = false, pending = null;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -37,24 +39,27 @@ window.ZetaWave = function (canvas, audio) {
     if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
       canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     }
-    const W = canvas.width, H = canvas.height, top = 15 * dpr, bot = 14 * dpr, mid = top + (H - top - bot) / 2;
+    // lanes (edit mode) get their own strip under the waveform, so the waveform shrinks instead of being covered
+    const laneH = lanes.length * LANE * dpr;               // every lane keeps its row (hidden = empty row), like Ableton
+    const W = canvas.width, H = canvas.height, top = 15 * dpr, bot = 14 * dpr + laneH, mid = top + (H - top - bot) / 2;
     const half = (H - top - bot) / 2, accent = css("--accent") || "#759ef0";
     g.clearRect(0, 0, W, H);
+    const G = gutter * dpr, WW = W - G;                     // the time axis runs from G to W
     if (!peaks) { g.fillStyle = "#555"; g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.fillText("loading the waveform...", 6 * dpr, mid); return; }
     // follow the playhead while zoomed in and playing
     const now = audio.currentTime || 0;
     if (v1 > v0 && !audio.paused && !drag && (now > v1 || now < v0)) clampView(now - (v1 - v0) * 0.1, now + (v1 - v0) * 0.9);
-    const [a, b] = view(), span = b - a, X = t => (t - a) / span * W, L = length();
+    const [a, b] = view(), span = b - a, X = t => G + (t - a) / span * WW, L = length();
     const n = peaks.length, pos = X(now);
     // one bar per pixel column: the loudest peak that falls in it
-    const cols = Math.max(1, Math.floor(W / Math.max(1, dpr)));
+    const cols = Math.max(1, Math.floor(WW / Math.max(1, dpr)));
     for (let c = 0; c < cols; c++) {
       const t0 = a + c / cols * span, t1 = a + (c + 1) / cols * span;
       let i0 = Math.floor(t0 / L * n), i1 = Math.max(i0 + 1, Math.ceil(t1 / L * n)), p = 0;
       for (let i = i0; i < i1 && i < n; i++) p = Math.max(p, peaks[i] || 0);
-      const x = c / cols * W, h = Math.max(1, p / 100 * half);
+      const x = G + c / cols * WW, h = Math.max(1, p / 100 * half);
       g.fillStyle = x < pos ? accent : "#4d4d4d";
-      g.fillRect(x, mid - h, Math.max(1, W / cols - 0.4), 2 * h);
+      g.fillRect(x, mid - h, Math.max(1, WW / cols - 0.4), 2 * h);
     }
     // markers: songs as lines with a label on top, moments as an icon underneath
     g.font = `${10.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
@@ -62,12 +67,12 @@ window.ZetaWave = function (canvas, audio) {
     for (const m of marks) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
-        g.fillStyle = "#ff7d4c30";   // cover orange (2026-12-06) g.fillRect(x, top, (m.len || 30) / span * W, H - top - bot);
+        g.fillStyle = "#ff7d4c30";   // cover orange (2026-12-06) g.fillRect(x, top, (m.len || 30) / span * WW, H - top - bot);
       } else if (m.kind !== "song" && m.kind !== "est" && m.len > 0) {   // any other moment with an end (Steve 2026-12-06)
         g.fillStyle = {note: "#7fb6ff2a", groove: "#3ad0c033", quote: "#c07aff33"}[m.kind] || "#ffffff1c";
-        g.fillRect(x, top, m.len / span * W, H - top - bot);
+        g.fillRect(x, top, m.len / span * WW, H - top - bot);
       }
-      if (x < -20 * dpr || x > W + 2) continue;
+      if (x < G - 20 * dpr || x > W + 2) continue;
       if (m.kind !== "song" && m.kind !== "est") {   // moments: fire, note, groove, quote, other (Steve 2026-12-06)
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
         g.fillText({fire: "\u{1F525}", note: "\u{1F3B5}", groove: "\u{1F30A}", quote: "\u{1F3AD}"}[m.kind] || "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
@@ -77,19 +82,54 @@ window.ZetaWave = function (canvas, audio) {
       g.strokeStyle = m.kind === "est" ? "#ff6b6bb0" : "#ffffffb0"; g.lineWidth = dpr;
       g.setLineDash(m.kind === "est" ? [3 * dpr, 3 * dpr] : []);
       g.beginPath(); g.moveTo(x + 0.5, top - 2 * dpr); g.lineTo(x + 0.5, H - bot); g.stroke(); g.setLineDash([]);
-      const tw = g.measureText(m.label).width;
-      const lx = Math.max(0, Math.min(x + 3 * dpr, W - tw - 2 * dpr));
+      // the song's number as an inverse pill before its name, matching keys 1-9 (Steve 2026-12-24)
+      const num = /^\d+$/.test(m.num || "") ? m.num : "", pw = num ? (num.length > 1 ? 18 : 13) * dpr : 0;
+      const tw = g.measureText(m.label).width + (num ? pw + 3 * dpr : 0);
+      const lx = Math.max(G, Math.min(x + 3 * dpr, W - tw - 2 * dpr));
       const row = lx > rowEnd[0] ? 0 : lx > rowEnd[1] ? 1 : (rowEnd[0] <= rowEnd[1] ? 0 : 1);
       const ly = row === 0 ? 1 * dpr : top + 1 * dpr;
       if (row === 1) { g.fillStyle = "#000c"; g.fillRect(lx - 2 * dpr, ly - 1 * dpr, tw + 4 * dpr, 13 * dpr); }
+      let tx = lx;
+      if (num) {
+        const ph = 12 * dpr, r = ph / 2;
+        g.fillStyle = m.kind === "est" ? "#ff8a8a" : (css("--accent") || "#759ef0");
+        g.beginPath(); g.moveTo(lx + r, ly); g.lineTo(lx + pw - r, ly); g.arc(lx + pw - r, ly + r, r, -Math.PI / 2, Math.PI / 2);
+        g.lineTo(lx + r, ly + ph); g.arc(lx + r, ly + r, r, Math.PI / 2, 3 * Math.PI / 2); g.fill();
+        g.fillStyle = "#111"; g.font = `bold ${9.5 * dpr}px Segoe UI, sans-serif`; g.textAlign = "center";
+        g.fillText(num, lx + pw / 2, ly + 1 * dpr); g.textAlign = "left"; g.font = `${10.5 * dpr}px Segoe UI, sans-serif`;
+        tx = lx + pw + 3 * dpr;
+      }
       g.fillStyle = m.kind === "est" ? "#ff8a8a" : "#eaeaea";
-      g.fillText(m.label, lx, ly);
+      g.fillText(m.label, tx, ly);
       rowEnd[row] = lx + tw + 8 * dpr;
     }
+    // annotation lanes (edit mode, GL#37): one thin band per shown lane above the bottom edge, a tick per event,
+    // brighter for higher confidence; lanes = [{name, color, times: [s on this tape], conf: [0..1]}]
+    // curve lanes (kind "curve": a control value over time, e.g. the MS-20 sweep) get a taller band with a line;
+    // l.norm holds each point already scaled to 0..1
+    lanes.forEach((l, i) => {
+      const hh = (LANE - 2) * dpr, y = H - laneH + i * LANE * dpr + 1 * dpr;
+      g.fillStyle = i % 2 ? "#ffffff08" : "#ffffff10"; g.fillRect(G, y, WW, hh);
+      if (l.hidden) return;
+      if (l.kind === "curve") {
+        if (!l.norm || !l.norm.length) return;
+        g.strokeStyle = l.color || "#8cc8ff"; g.lineWidth = 1.5 * dpr; g.beginPath(); let started = false;
+        l.times.forEach((t, k) => { const x = X(t); if (x < G - 2 || x > W + 2) return; const yy = y + hh - 2 * dpr - l.norm[k] * (hh - 4 * dpr);
+          if (!started) { g.moveTo(x, yy); started = true; } else g.lineTo(x, yy); });
+        g.stroke(); return;
+      }
+      l.times.forEach((t, k) => {
+        const x = X(t); if (x < G || x > W) return;
+        const c = l.conf && l.conf[k] != null ? l.conf[k] : 1;
+        g.globalAlpha = 0.35 + 0.65 * c; g.fillStyle = l.color || "#ffd27a"; g.fillRect(x, y + 3 * dpr, Math.max(1, dpr), hh - 6 * dpr);
+      });
+      g.globalAlpha = 1;
+    });
+    if (G) { g.fillStyle = "#000"; g.fillRect(0, 0, G, H); }   // the header column stays clean
     // playhead, hover time, zoom badge
-    if (pos >= 0 && pos <= W) { g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top - bot + 4 * dpr); }
-    if (hoverX >= 0) {
-      const t = a + hoverX / W * span;
+    if (pos >= G && pos <= W) { g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top + 2 * dpr); }   // the playhead runs through the lanes too
+    if (hoverX >= G) {
+      const t = a + (hoverX - G) / WW * span;
       g.fillStyle = "#ffffff60"; g.fillRect(hoverX, top, dpr, H - top - bot);
       g.fillStyle = "#fff"; g.fillText(mmss(t), Math.min(hoverX + 4 * dpr, W - 40 * dpr), H - bot - 13 * dpr);
     }
@@ -101,7 +141,7 @@ window.ZetaWave = function (canvas, audio) {
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   const xOf = e => (e.clientX - canvas.getBoundingClientRect().left) * (window.devicePixelRatio || 1);
-  const tOf = e => { const [a, b] = view(); return a + xOf(e) / canvas.width * (b - a); };
+  const tOf = e => { const [a, b] = view(), G = gutter * (window.devicePixelRatio || 1); return a + Math.max(0, xOf(e) - G) / (canvas.width - G) * (b - a); };
   canvas.addEventListener("click", e => { if (dragged) { dragged = false; return; } audio.currentTime = tOf(e); redraw(); });
   // zoom around the playhead when it is in view, otherwise around the middle of the view
   const zoomBy = f => {
@@ -142,6 +182,9 @@ window.ZetaWave = function (canvas, audio) {
                   if (pending) { clampView(...pending); pending = null; } redraw(); }).catch(() => {}); },
     // show only seconds a to b (used by the Highlights reel to frame a fire clip)
     zoom(a, b) { if (peaks) clampView(a, b); else pending = [a, b]; redraw(); },
-    marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); }
+    marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); },
+    lanes(list) { lanes = list || []; redraw(); },
+    gutter(px) { gutter = px || 0; redraw(); },
+    laneRow: LANE
   };
 };

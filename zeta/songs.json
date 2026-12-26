@@ -3311,7 +3311,15 @@
     {
      "title": "Hang 10 Rob",
      "start": 78.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-25"
+      }
+     ]
     },
     {
      "title": "Flub: flub up before here",
@@ -3336,17 +3344,41 @@
     {
      "title": "Prez",
      "start": 852.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-25"
+      }
+     ]
     },
     {
      "title": "Bee",
      "start": 1053.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-25"
+      }
+     ]
     },
     {
      "title": "Watch Me Stand",
      "start": 1346.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-25"
+      }
+     ]
     },
     {
      "title": "Banter: Toast to JonnyJ",
@@ -3356,7 +3388,15 @@
     {
      "title": "Dream",
      "start": 2076.5,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-26"
+      }
+     ]
     },
     {
      "title": "Contender",
@@ -3366,7 +3406,8 @@
     }
    ],
    "recorded_by": "Prez",
-   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)",
+   "sound": 9
   },
   {
    "date": "1998-12-31",

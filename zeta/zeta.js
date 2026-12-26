@@ -86,6 +86,11 @@
   };
   // every tape from this site goes through the audio engine, so the meters always have something to show (Steve 2026-12-12 20:16)
   document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { route(e.target); if (actx) actx.resume(); meterGo(); } }, true);
+  // edit mode (GL#37, laptop-first): only on the local preview, where Recording Markup's server can read and save JAMS
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && location.pathname.startsWith("/site/")) {
+    const es = document.createElement("script"); es.src = new URL("edit.js", (document.querySelector('script[src*="zeta.js"]') || {}).src || location.href).href;
+    document.head.appendChild(es);
+  }
   // phone lock screen and media keys (Steve 2026-12-19, GL#25): what's playing, play/pause, 10 s back/ahead, scrub.
   // The title is the page's own now-playing line (Highlights #now, Tapes and Songs #np, Home #homemeta).
   if ("mediaSession" in navigator) {
@@ -503,12 +508,14 @@
     const setWave = () => {
       const show = blk(player.dataset.file);
       if (!wave || !show) return;
+      document.dispatchEvent(new CustomEvent("zeta:tape", {detail: {file: player.dataset.file}}));   // edit mode listens
       wave.load(base + "peaks/" + player.dataset.file.replace(/\.mp3$/, ".json"));
       wave.marks([...show.querySelectorAll("a.seek")].map(a => {
         const moment = a.classList.contains("moment"), pill = a.parentElement.querySelector(".est");
         const lm = a.textContent.match(/(\d+):(\d{2})\s*$/);        // fire length, 30 s unless given
         return {t: +a.dataset.t, len: a.dataset.len ? +a.dataset.len : !a.classList.contains("fire") ? 0 : lm ? +lm[1] * 60 + +lm[2] : 30,   // marked end wins (Steve 2026-12-05)
                 label: a.firstChild ? a.firstChild.textContent.replace(/^\S+\s/, moment ? "" : "$&") : "",
+                num: moment ? "" : ((a.parentElement.querySelector(".num") || {}).textContent || "").trim(),   // song number pill on the waveform (Steve 2026-12-24)
                 kind: moment ? (["fire", "note", "groove", "quote"].find(k => a.classList.contains(k)) || "moment")
                              : (pill && pill.classList.contains("ok") ? "song" : "est")};
       }));
@@ -516,8 +523,22 @@
     if (wv) {
       const sc = document.createElement("script");
       sc.src = base + "wave.js" + (ver ? "?v=" + ver : "");
-      sc.onload = () => { wave = ZetaWave(wv, player); if (player.dataset.file) setWave(); };
+      sc.onload = () => { wave = ZetaWave(wv, player); window.zetaTapeWave = wave; window.zetaTapePlayer = player; if (player.dataset.file) setWave(); };
       document.head.appendChild(sc);
+    }
+    // Viz (Steve 2026-12-26, GL#45): a button in the player bar opens the beat-driven ripple; viz.js loads on first use
+    const nbtop = document.querySelector("#nowbar .nbtop");
+    if (nbtop) {
+      const vb = document.createElement("button");
+      vb.type = "button"; vb.textContent = "◎ Viz"; vb.title = "visualization: ripples on the beat (V opens and closes)"; vb.dataset.viz = "1";
+      vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
+      vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
+      vb.onclick = () => {
+        const go = () => window.zetaViz.open(player);
+        if (window.zetaViz) return go();
+        const s = document.createElement("script"); s.src = base + "viz.js" + (ver ? "?v=" + ver : ""); s.onload = go; document.head.appendChild(s);
+      };
+      nbtop.appendChild(vb);
     }
     const playFrom = (file, t, label) => {
       document.body.classList.add("playing"); np.textContent = label;
@@ -540,6 +561,33 @@
       playFrom(side.dataset.file, +a.dataset.t, side.dataset.label + " · " + a.textContent);
     }));
     player.addEventListener("play", sync); player.addEventListener("pause", sync);
+    // keyboard (Steve 2026-12-24): 1-9 = song 1-9 of the show, up/down = previous/next song (sides roll on), left/right
+    // = 5 s back/ahead (Shift: 1 s), Home = start of the tape, + / - = zoom, F = fit. Never while typing in a box.
+    const songsOf = show => [...show.querySelectorAll("a.seek")].filter(a => !a.classList.contains("moment"));
+    const where = (show, a) => { const side = a.closest(".sideblk") || show; return [filesOf(show).indexOf(side.dataset.file), +a.dataset.t]; };
+    window.addEventListener("keydown", e => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest("input, textarea, select, [contenteditable]") || !player.dataset.file) return;
+      const show = [...document.querySelectorAll(".show")].find(x => filesOf(x).includes(player.dataset.file));
+      const songs = show ? songsOf(show) : [], fi = show ? filesOf(show).indexOf(player.dataset.file) : 0, now = player.currentTime || 0;
+      const cur = songs.reduce((c, a, i) => { const [f, t] = where(show, a); return f < fi || (f === fi && t <= now + 0.5) ? i : c; }, -1);
+      const go = i => { if (songs[i]) songs[i].click(); };
+      const zoom = z => { const b = document.querySelector(`#nowbar button[data-z="${z}"]`); if (b) b.click(); };
+      const k = e.key;
+      if (/^[1-9]$/.test(k)) go(+k - 1);
+      else if (k === "ArrowDown") go(cur + 1);
+      else if (k === "ArrowUp") go(now - (songs[cur] ? where(show, songs[cur])[1] : 0) > 3 || cur < 1 ? Math.max(cur, 0) : cur - 1);   // like a CD player: back to this song's start first
+      else if (k === "ArrowRight" || k === "ArrowLeft") player.currentTime = Math.max(0, Math.min(player.duration || 1e9, now + (k === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 5)));
+      else if (k === "Home") player.currentTime = 0;
+      else if (k === "+" || k === "=") zoom("in");
+      else if (k === "-" || k === "_") zoom("out");
+      else if (k === "f" || k === "F") zoom("all");
+      else if (k === "v" || k === "V") {                       // V = Viz on/off (Steve 2026-12-26)
+        if (window.zetaViz && window.zetaViz.isOpen()) window.zetaViz.shut();
+        else { const vb = document.querySelector("#nowbar [data-viz]"); if (vb) vb.click(); }
+      }
+      else return;
+      e.preventDefault();
+    });
     // at the end of a side, roll on to the show's next side
     player.addEventListener("ended", () => {
       const show = [...document.querySelectorAll(".show")].find(x => filesOf(x).includes(player.dataset.file));
