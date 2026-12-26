@@ -118,6 +118,21 @@ window.ZetaWave = function (canvas, audio) {
           if (!started) { g.moveTo(x, yy); started = true; } else g.lineTo(x, yy); });
         g.stroke(); return;
       }
+      if (edit && l === edit.lane && l.kind === "gate") {
+        g.strokeStyle = "#ffffffaa"; g.lineWidth = dpr; g.strokeRect(G + 0.5, y + 0.5, WW - 1, hh - 1);
+        const k = edit.sel; if (k >= 0 && k < l.times.length) { g.fillStyle = "#ffffff55"; g.fillRect(X(l.times[k]), y, Math.max(2, X(l.times[k] + l.durs[k]) - X(l.times[k])), hh); }
+      }
+      if (l.kind === "gate" && l.durs) {                    // a gate lane: a filled block from each press to its release
+        g.fillStyle = l.color || "#ffd27a"; g.globalAlpha = 0.8;
+        l.times.forEach((t, k) => { const x0 = Math.max(G, X(t)), x1 = Math.min(W, X(t + (l.durs[k] || 0)));
+          if (x1 > x0) g.fillRect(x0, y + 4 * dpr, Math.max(1, x1 - x0), hh - 8 * dpr); });
+        g.globalAlpha = 1; return;
+      }
+      if (edit && l === edit.lane) {                       // the lane being edited: outlined, its selection white
+        g.strokeStyle = "#ffffffaa"; g.lineWidth = dpr; g.strokeRect(G + 0.5, y + 0.5, WW - 1, hh - 1);
+        const k = edit.sel; if (k >= 0 && k < l.times.length) { const x = X(l.times[k]); g.fillStyle = "#fff";
+          g.fillRect(x - dpr, y, 3 * dpr, hh); if (l.durs) g.fillRect(X(l.times[k] + l.durs[k]) - dpr, y, 3 * dpr, hh); }
+      }
       l.times.forEach((t, k) => {
         const x = X(t); if (x < G || x > W) return;
         const c = l.conf && l.conf[k] != null ? l.conf[k] : 1;
@@ -140,9 +155,49 @@ window.ZetaWave = function (canvas, audio) {
     }
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  // the lane editor (Steve 2026-12-26, GL#47): one lane at a time. In its row: click an empty spot to add (a hit, or a
+  // short hold on a gate lane), drag a hit or a hold to move it, drag a hold's right end to change its length, click
+  // to select (the side panel deletes it). The waveform keeps its own click (seek) and drag (pan) everywhere else.
+  let edit = null, eDrag = null, eAct = false;
+  const yOf = e => (e.clientY - canvas.getBoundingClientRect().top) * (window.devicePixelRatio || 1);
+  const laneAt = e => { const dpr = window.devicePixelRatio || 1, top = canvas.height - lanes.length * LANE * dpr, i = Math.floor((yOf(e) - top) / (LANE * dpr)); return i >= 0 && i < lanes.length ? i : -1; };
+  const Xt = t => { const [a, b] = view(), G = gutter * (window.devicePixelRatio || 1); return G + (t - a) / (b - a) * (canvas.width - G); };
+  function sortLane(L, keep) {                              // keep the arrays aligned; return keep's new index
+    const idx = L.times.map((_, k) => k).sort((p, q) => L.times[p] - L.times[q]);
+    ["times", "durs", "conf"].forEach(f => { if (L[f]) L[f] = idx.map(k => L[f][k]); });
+    return idx.indexOf(keep);
+  }
+  canvas.addEventListener("mousedown", e => {
+    if (!edit) return; const li = laneAt(e); if (li < 0 || lanes[li] !== edit.lane) return;
+    e.stopImmediatePropagation(); e.preventDefault(); eAct = true;
+    const L = edit.lane, px = xOf(e), dpr = window.devicePixelRatio || 1;
+    let best = -1, bd = 7 * dpr, part = "move";
+    L.times.forEach((t, k) => {
+      const d = Math.abs(Xt(t) - px); if (d < bd) { bd = d; best = k; part = "move"; }
+      if (L.durs) { const de = Math.abs(Xt(t + L.durs[k]) - px); if (de < bd) { bd = de; best = k; part = "end"; } }
+    });
+    if (best < 0 && L.durs) L.times.forEach((t, k) => { if (px > Xt(t) && px < Xt(t + L.durs[k])) { best = k; part = "move"; } });
+    edit.push();
+    if (best < 0) {                                         // an empty spot: add
+      const t = edit.snap(tOf(e)); L.times.push(t);
+      if (L.durs) L.durs.push(0.12); if (L.conf) L.conf.push(1);
+      best = sortLane(L, L.times.length - 1); part = L.durs ? "end" : "move";
+    }
+    edit.sel = best; eDrag = {k: best, part, t0: tOf(e), orig: L.times[best], od: L.durs ? L.durs[best] : 0};
+    redraw(); edit.onChange();
+  });
+  window.addEventListener("mousemove", e => {
+    if (!eDrag || !edit) return;
+    const L = edit.lane, d = tOf(e) - eDrag.t0;
+    if (eDrag.part === "move") L.times[eDrag.k] = edit.snap(eDrag.orig + d);
+    else L.durs[eDrag.k] = Math.max(0.03, edit.snap(eDrag.orig + eDrag.od + d) - L.times[eDrag.k]);
+    redraw();
+  });
+  window.addEventListener("mouseup", () => { if (!eDrag || !edit) return; edit.sel = sortLane(edit.lane, eDrag.k); eDrag = null; redraw(); edit.onChange(); });
+  canvas.addEventListener("click", e => { if (eAct) { eAct = false; e.stopImmediatePropagation(); } });
+  canvas.addEventListener("click", e => { if (dragged) { dragged = false; return; } audio.currentTime = tOf(e); redraw(); });
   const xOf = e => (e.clientX - canvas.getBoundingClientRect().left) * (window.devicePixelRatio || 1);
   const tOf = e => { const [a, b] = view(), G = gutter * (window.devicePixelRatio || 1); return a + Math.max(0, xOf(e) - G) / (canvas.width - G) * (b - a); };
-  canvas.addEventListener("click", e => { if (dragged) { dragged = false; return; } audio.currentTime = tOf(e); redraw(); });
   // zoom around the playhead when it is in view, otherwise around the middle of the view
   const zoomBy = f => {
     const [a, b] = view(), now = audio.currentTime || 0, c = now >= a && now <= b ? now : (a + b) / 2;
@@ -185,6 +240,7 @@ window.ZetaWave = function (canvas, audio) {
     marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); },
     lanes(list) { lanes = list || []; redraw(); },
     gutter(px) { gutter = px || 0; redraw(); },
+    editLane(ed) { edit = ed || null; eDrag = null; redraw(); },
     laneRow: LANE
   };
 };

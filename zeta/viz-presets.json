@@ -1,0 +1,175 @@
+{
+ "presets": [
+  {
+   "name": "01-nice",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 1,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Geiss - Spiral Artifact",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "ooze",
+    "meters": "on",
+    "trk": {
+     "rings": [
+      "snare"
+     ],
+     "stars": [
+      "snare"
+     ],
+     "ooze": [
+      "envelope"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 8,
+    "res": 0.5,
+    "spath": "wave",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0,
+     "ooze": 0.0625
+    }
+   },
+   "at": "2026-12-26 17:08"
+  },
+  {
+   "name": "02-nice",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 1,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Geiss - Spiral Artifact",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "ooze",
+    "meters": "on",
+    "trk": {
+     "rings": [
+      "snare"
+     ],
+     "stars": [
+      "snare"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 12,
+    "res": 0.5,
+    "spath": "straight",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 1,
+     "stars": 1,
+     "ooze": 0.1,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-26 17:12"
+  },
+  {
+   "name": "03-nice",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 0.5,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Geiss - Spiral Artifact",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "ooze",
+    "meters": "on",
+    "trk": {
+     "rings": [
+      "snare"
+     ],
+     "stars": [
+      "snare"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 8,
+    "res": 0.5,
+    "spath": "wave",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 1,
+     "stars": 1,
+     "ooze": 0.1,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-26 17:19"
+  }
+ ],
+ "default": "02-nice"
+}

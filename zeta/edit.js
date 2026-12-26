@@ -17,7 +17,7 @@
     panel.style.cssText = "display:none;gap:6px;flex-wrap:wrap;align-items:center;font:12px Segoe UI,sans-serif;color:#ccc;padding:3px 0";
     top.after(panel);
     // lane headers sit in a column left of the time axis, one per lane row, like Ableton (Steve 2026-12-24)
-    const GUT = 230, canvas = document.getElementById("wave"), heads = document.createElement("div");
+    const GUT = 300, canvas = document.getElementById("wave"), heads = document.createElement("div");
     heads.style.cssText = "position:absolute;left:0;top:0;width:" + GUT + "px;display:none;font:12px Segoe UI,sans-serif";
     canvas.parentNode.appendChild(heads);
     // the top of the header column (beside the waveform) holds the controls, so nothing wordy sits above the waveform
@@ -54,13 +54,18 @@
     async function load(file) {
       lanes = [];
       let n = 0;
-      for (const a of index.filter(x => x.recording === file)) {
+      // the Viz's data (bass, highs, spectrum from bass_curve.py; files titled "... (Viz)") is not markup: never a lane
+      // here, and never fetched (megabytes) (Steve 2026-12-26)
+      for (const a of index.filter(x => x.recording === file && !/\(Viz\)$/.test(x.label || ""))) {
         const j = await (await fetch("/annotations/" + a.path, {cache: "no-store"})).json(), off = a.offset_s || 0;
         for (const an of j.annotations || []) {
+          if ((an.sandbox || {}).viz) continue;
           // dense namespaces (pitch_contour) are stored column-wise: {time: [...], value: [...], ...}; make rows
           if (!Array.isArray(an.data)) { const c = an.data; an.data = c.time.map((t, k) => ({time: t, duration: c.duration[k], value: c.value[k], confidence: c.confidence[k]})); }
           const sb = an.sandbox || {}, color = COLORS[n++ % COLORS.length], times = an.data.map(d => off + d.time);
-          if (an.namespace === "beat" || an.namespace === "onset") {
+          if (sb.kind === "gate" && an.data.length) {
+            lanes.push({name: sb.label || a.label, color, hidden: false, kind: "gate", times, durs: an.data.map(d => d.duration || 0)});
+          } else if (an.namespace === "beat" || an.namespace === "onset") {
             lanes.push({name: sb.label || a.label, color, hidden: false, click: false, times, conf: an.data.map(d => d.confidence)});
           } else if (sb.kind === "curve") {
             // a curve: the control value (blob) or the frequency (pitch_contour, drawn on a log scale)
@@ -87,7 +92,7 @@
     }
 
     // the raw tap passes fold into one row, "tap passes (9)", that opens with one click (Steve 2026-12-26: too many rows)
-    const isPass = l => /^tap pass/.test(l.name);
+    const isPass = l => /^(tap|gate|edit) pass/.test(l.name);
     let passesOpen = false;
     const groupRow = {name: "", group: true, times: [], empty: true, color: "#888"};
     function visible() {
@@ -125,6 +130,8 @@
           b(armed && target === l.name ? "⏹" : "●", armed && target === l.name ? "stop and save this pass" : `record a tap pass into ${l.name} (R repeats the last lane)`,
             () => { if (armed && target !== l.name) return; target = l.name; toggleArm(); });
         if (l.kind !== "curve" && !l.empty) b(l.click ? "\u{1F50A}" : "\u{1F507}", l.click ? "clicks on: click to mute" : "clicks off: click to hear this lane", () => { l.click = !l.click; sched.clear(); draw(); });
+        if (!l.empty && l.kind !== "curve" && !isPass(l) && l !== recLane && !/ beats/.test(l.name))
+          b("\u270E", "edit this lane: click to add, drag to move, select to delete", () => startEdit(l));
         if (!l.empty) b("⇥", "jump to where this lane starts", () => { au.currentTime = Math.max(0, l.times[0] - 2); if (au.paused) au.play(); });
         heads.appendChild(row);
       });
@@ -140,6 +147,53 @@
     const msgEl = document.createElement("div"); msgEl.style.cssText = "font-size:11px;color:#999;min-height:14px";
     side.appendChild(msgEl);
     let msgT = 0;
+    // the lane editor's bar (GL#47): shown while a lane is edited; icons only (Steve 2026-12-26: no sentences)
+    const edBar = document.createElement("div"); edBar.style.cssText = "display:none;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:3px;font:12px Segoe UI,sans-serif;color:#ccc;padding:2px 0";
+    side.insertBefore(edBar, msgEl);
+    let ed = null;
+    function gridSnap(t) {
+      if (!ed || !ed.div) return t;
+      const g = lanes.filter(l => / beats/.test(l.name) && !isPass(l) && l.times.length > 8)
+                     .find(l => l.times[0] <= t && l.times[l.times.length - 1] >= t);
+      if (!g) return t;
+      const T = g.times; let i = T.findIndex(x => x > t) - 1; if (i < 0) return t;
+      const step = (T[i + 1] - T[i]) / ed.div; return T[i] + Math.round((t - T[i]) / step) * step;
+    }
+    function edRender() {
+      // one compact line, and the calibrate / arm row steps aside while editing (Steve 2026-12-26: the bar's text
+      // overlapped the lane names below it)
+      if (!ed) { edBar.style.display = "none"; if (cal._d != null) { cal.style.display = cal._d; cal._d = null; } return; }
+      if (cal._d == null) { cal._d = cal.style.display; cal.style.display = "none"; }
+      const L = ed.lane, n = L.times.length, bt = (txt, title, fn) => { const x = document.createElement("button"); x.type = "button"; x.style.cssText = css + ";margin-left:0;padding:1px 6px"; x.textContent = txt; x.title = title; x.onclick = () => { x.blur(); fn(); }; nofocus(x); edBar.appendChild(x); };
+      edBar.innerHTML = `<span title="editing ${L.name}" style="white-space:nowrap;padding:1px 6px;border-radius:9px;border:1px solid ${L.color};color:${L.color}">\u270E ${n}</span>`;
+      const sn = document.createElement("select"); sn.style.cssText = css + ";margin-left:0;padding:1px 2px"; sn.title = "snap to the beat grid";
+      sn.innerHTML = [[0, "free"], [1, "1/4"], [2, "1/8"], [4, "1/16"], [8, "1/32"]].map(([v, w]) => `<option value="${v}"${v === ed.div ? " selected" : ""}>${w}</option>`).join("");
+      sn.onchange = () => { ed.div = +sn.value; sn.blur(); }; sn.addEventListener("keydown", e => e.stopPropagation()); edBar.appendChild(sn);
+      bt("\u{1F5D1}", "delete the selected one", () => { if (ed.sel < 0) return; ed.push(); ["times", "durs", "conf"].forEach(f => { if (L[f]) L[f].splice(ed.sel, 1); }); ed.sel = Math.min(ed.sel, L.times.length - 1); wave.lanes(visible()); edRender(); });
+      bt("\u21B6", "undo", () => { const u = ed.undo.pop(); if (!u) return; L.times = u.times; if (u.durs) L.durs = u.durs; if (u.conf) L.conf = u.conf; ed.sel = -1; wave.lanes(visible()); edRender(); });
+      bt("\u2713", "save this lane", saveEdit);
+      bt("\u2715", "stop editing without saving", async () => { ed = null; wave.editLane(null); edRender(); await safeLoad(au.dataset.file); });
+      edBar.style.display = "flex";
+    }
+    function startEdit(l) {
+      ed = {lane: l, sel: -1, div: 0, undo: [], changed: false,
+            snap: t => gridSnap(t),
+            push() { this.undo.push({times: l.times.slice(), durs: l.durs && l.durs.slice(), conf: l.conf && l.conf.slice()}); if (this.undo.length > 200) this.undo.shift(); this.changed = true; },
+            onChange: () => edRender()};
+      wave.editLane(ed); edRender();
+    }
+    async function saveEdit() {
+      if (!ed) return;
+      const L = ed.lane;
+      const r = await fetch("/annotations/lane-edit", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(Object.assign({recording: au.dataset.file, target: L.name, times: L.times}, L.durs ? {durs: L.durs} : {}))});
+      const res = await r.json().catch(() => ({}));
+      say(r.ok ? `\u2713 ${res.n}` : "\u2717 " + (res.error || r.status), !r.ok);
+      if (!r.ok) return;
+      ed = null; wave.editLane(null); edRender();
+      index = await (await fetch("/annotations/index.json", {cache: "no-store"})).json();
+      await safeLoad(au.dataset.file);
+    }
     const say = (m, bad) => { msgEl.style.color = bad ? "#ff8a8a" : "#9a9"; msgEl.textContent = m || ""; clearTimeout(msgT); if (m && !bad) msgT = setTimeout(() => msgEl.textContent = "", 6000); };
     const saved = () => { try { return JSON.parse(localStorage.getItem("zetaTapCal") || "null"); } catch (_) { return null; } };
     const showCal = msg => {
@@ -184,13 +238,24 @@
     // Each tap lands at the tape's time minus Steve's calibrated delay; Stop saves the pass as its own JAMS file
     // (annotations/passes/) and it appears as a new lane. Merging passes into the master beats comes next.
     let armed = false, recTaps = [], recLane = null, target = "";   // target = the lane a pass records into ("" = the beats)
+    // a gate lane (Steve 2026-12-26, frenchy-bass-envelope): hold ; (or a pad key) while the note sounds; each hold is
+    // a region from the press to the release
+    let gateMode = false, recOffs = [], held = null;
+    const tapTime = ts => (au.currentTime || 0) - (performance.now() - ts) / 1000 - (((saved() || {}).ms) || 0) / 1000;
+    const releaseTap = ts => {
+      if (!gateMode || held == null) return;
+      const t = tapTime(ts); recOffs[held] = Math.max(t, recTaps[held] + 0.02); held = null;
+      recLane.durs = recTaps.map((s, k) => recOffs[k] != null ? recOffs[k] - s : 0); wave.lanes(visible());
+    };
     const recordTap = ts => {
       const s = saved(), delay = (s && s.ms) || 0, lag = (performance.now() - ts) / 1000;
       const t = (au.currentTime || 0) - lag - delay / 1000;
       // say why a tap didn't count, so a silent counter never leaves Steve guessing (2026-12-24)
       if (au.paused) { showCal("Tap ignored: the tape is paused (press Space to play)."); return; }
       if (t < 0) return;
-      recTaps.push(t); recLane.times = recTaps; recLane.empty = false; wave.lanes(visible()); showCal();
+      recTaps.push(t); recLane.times = recTaps; recLane.empty = false;
+      if (gateMode) { held = recTaps.length - 1; recLane.durs = recTaps.map((s, k) => recOffs[k] != null ? recOffs[k] - s : 0); }
+      wave.lanes(visible()); showCal();
       if (countIn && recTaps.length >= 2) countIn = null;     // the guide steps aside once Steve is tapping
     };
     // Seamless punch-in with a guide click (Steve 2026-12-25: "jumping out of time is not musical; I want a lead-in"):
@@ -213,19 +278,22 @@
     }
     async function toggleArm() {
       if (!armed) {
-        armed = true; recTaps = []; tapHook = recordTap;
+        armed = true; recTaps = []; recOffs = []; held = null; tapHook = recordTap;
         if (!target) target = (lanes.find(l => / beats/.test(l.name) && !/^tap pass/.test(l.name)) || {}).name || "beats";
-        recLane = {name: "● rec → " + target, color: "#ff5c5c", hidden: false, click: false, times: recTaps, empty: false};
+        gateMode = ((lanes.find(l => l.name === target) || {}).kind === "gate");
+        recLane = {name: "● rec → " + target, color: "#ff5c5c", hidden: false, click: false, times: recTaps, empty: false, kind: gateMode ? "gate" : undefined, durs: []};
         lanes.unshift(recLane); show(); showCal();
         startCountIn();
         return;
       }
       armed = false; tapHook = null; countIn = null;
+      if (gateMode && held != null) releaseTap(performance.now());   // a key still down when stopping: release it now
       lanes = lanes.filter(l => l !== recLane);
       if (recTaps.length) {
         const s = saved();
         const r = await fetch("/annotations/pass", {method: "POST", headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({recording: au.dataset.file, taps: recTaps, delay_ms: (s && s.ms) || 0, device: "keyboard ; or pad", target})});
+          body: JSON.stringify(Object.assign({recording: au.dataset.file, taps: recTaps, delay_ms: (s && s.ms) || 0, device: "keyboard ; or pad", target},
+            gateMode ? {offs: recTaps.map((t, k) => recOffs[k] != null ? recOffs[k] : t + 0.05)} : {}))});
         const res = await r.json();
         showCal(r.ok ? `Saved: ${res.taps} taps into ${res.target || "the beats"}.` : `Could not save the pass: ${res.error}`);
         index = await (await fetch("/annotations/index.json", {cache: "no-store"})).json();
@@ -238,13 +306,16 @@
     let tapHook = null;                                       // while calibrating, every tap goes here (performance-clock ms)
     const tapKey = e => { if (e.key === ";" && tapHook && !e.repeat) { e.preventDefault(); tapHook(e.timeStamp); } };
     document.addEventListener("keydown", tapKey, true);
+    document.addEventListener("keyup", e => { if (e.key === ";" && armed && gateMode) { e.preventDefault(); releaseTap(e.timeStamp); } }, true);
     // MIDI is opened only when a calibration or tap pass starts, never on page load: Chrome can stall for seconds
     // while it opens MIDI on Windows (Steve 2026-12-24: each reload froze Chrome about 10 s)
     let midiAsked = false;
     const openMidi = () => {
       if (midiAsked || !navigator.requestMIDIAccess) return; midiAsked = true;
       navigator.requestMIDIAccess().then(m => {
-        const hook = i => { i.onmidimessage = ev => { const [st, , vel] = ev.data; if ((st & 0xf0) === 0x90 && vel > 0 && tapHook) tapHook(ev.timeStamp); }; };
+        const hook = i => { i.onmidimessage = ev => { const [st, , vel] = ev.data;
+          if ((st & 0xf0) === 0x90 && vel > 0 && tapHook) tapHook(ev.timeStamp);
+          else if (((st & 0xf0) === 0x80 || ((st & 0xf0) === 0x90 && vel === 0)) && armed && gateMode) releaseTap(ev.timeStamp); }; };
         m.inputs.forEach(hook); m.onstatechange = () => m.inputs.forEach(hook);
       }).catch(() => {});
     };

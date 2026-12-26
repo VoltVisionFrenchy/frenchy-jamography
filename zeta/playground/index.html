@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Frenchy's Playground -- Zeta Cauliflower</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥦</text></svg>">
+<link rel="stylesheet" href="../zeta.css?v=578565ed">
+<style>
+  main { max-width: 900px; }
+  .invite { margin: 40px auto; text-align: center; }
+  .invite h2 { font-size: 1.6rem; margin: 0 0 6px; }
+  .invite p { color: var(--dim); margin: 4px 0 22px; }
+  .go { font: 700 1.3rem Segoe UI, sans-serif; padding: 18px 34px; border-radius: 40px; cursor: pointer;
+        background: #1c2a4a; color: #dde6ff; border: 2px solid #7aa2ff; box-shadow: 0 0 30px #7aa2ff55; }
+  .go:hover { background: #24375f; }
+  .small { font-size: .85rem; color: var(--dim); margin-top: 18px; }
+</style>
+</head>
+<body>
+<!-- Frenchy's Playground (Steve 2026-12-26, GL#45): one page that invites the Viz and the music. Browsers never start
+     sound on their own, so the page asks for one click; that click starts the tape at the chosen moment and opens the
+     Viz full screen. First set: Big Blue Ball 2 (1998-12-31, side A), Prez into Bee. Esc or the X closes the Viz. -->
+<main>
+  <nav class="top"><span></span></nav>
+  <h1 class="sr">Frenchy's Playground</h1>
+  <div class="invite">
+    <h2>Frenchy's Playground</h2>
+    <p>Big Blue Ball 2, New Year's Eve 1998: <strong>Prez</strong> into <strong>Bee</strong></p>
+    <button class="go" id="go" type="button">&#9654; Sound and Viz</button>
+    <div class="small">Turn the sound up. Esc or the &#10005; closes the Viz; the knobs at the bottom are yours.</div>
+  </div>
+  <audio id="au" preload="metadata"></audio>
+</main>
+<footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
+<script src="../zeta.js?v=04d2d9e9"></script>
+<script>
+(function(){
+  const SET = {file: "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3", from: 852, to: 1346};   // Prez 14:12 to the end of Bee
+  const au = document.getElementById("au"), go = document.getElementById("go");
+  au.dataset.file = SET.file;
+  au.src = (window.zetaSrc ? zetaSrc(SET.file) : "../audio/" + SET.file);
+  au.addEventListener("timeupdate", () => { if (au.currentTime >= SET.to) au.pause(); });
+  const viz = () => new Promise(ok => {
+    if (window.zetaViz) return ok();
+    const s = document.createElement("script"); s.src = "../viz.js"; s.onload = ok; document.head.appendChild(s);
+  });
+  go.onclick = async () => {
+    if (au.readyState < 1) await new Promise(ok => au.addEventListener("loadedmetadata", ok, {once: true}));
+    if (au.currentTime < SET.from || au.currentTime >= SET.to) au.currentTime = SET.from;
+    au.play();
+    await viz();
+    if (!zetaViz.isOpen()) zetaViz.open(au);
+  };
+})();
+</script>
+</body>
+</html>

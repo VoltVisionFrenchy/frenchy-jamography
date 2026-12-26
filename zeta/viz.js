@@ -9,28 +9,58 @@ window.zetaViz = (function () {
   // seconds"). One unit of the Viz's clock is half a beat (so at 120 bpm it equals a second); decays are set in beats,
   // the LFO in beats per cycle, and the noise drift, rain and ooze run on this beat clock, faster when the band speeds up.
   const RING = 0.55;                                         // beat rings travel 0.55 screen units per half beat
+  const ALPH = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-";   // the note lane's characters
   const NB = 64, HSTEP = 0.1, OOZE = 0.15;                   // bass: 6.4 s of history, oozing out at 0.15 screen units a second
   // layer 2 (Steve 2026-12-26): the snare in a different dimension: a neutral horizontal line across the middle that
   // flares into a sharp, jagged oscilloscope trace on every snare hit (the laczi-snare lane), against the round rings
   // of the beat. Colour and decay are Steve's to change.
   const COLORS = {green: [0.3, 1.0, 0.45], white: [0.95, 0.95, 0.95], amber: [1.0, 0.7, 0.2], red: [1.0, 0.3, 0.3], cyan: [0.3, 0.95, 1.0], magenta: [1.0, 0.35, 0.9], violet: [0.55, 0.3, 1.0], yellow: [1.0, 0.9, 0.25]};
-  let spaceObj = null, spaceObjs = [], three = null, root = null, renderer = null, mat = null, raf = 0, beats = [], snares = [], snareAng = [], per = 0.5, eff = {per: 0.5, decay: 1, sdecay: 0.125, sdecaySec: 0.125, lfoHz: 0}, bass = null, bassTone = null, highs = null, spec = null, specNow = new Array(24).fill(0), rainX = 11.5, rainW = 3, rainLvl = 0, beatsFor = "", au = null;
+  let spaceObj = null, spaceObjs = [], three = null, root = null, renderer = null, mat = null, raf = 0, beats = [], snares = [], snareAng = [], per = 0.5, eff = {per: 0.5, decay: 1, sdecay: 0.125, sdecaySec: 0.125, lfoHz: 0}, bass = null, bassTone = null, highs = null, spec = null, specNow = new Array(48).fill(0), rosKeyReset = () => {}, notes = null, gate = null, ringT = [], starEv = [], ringKey = "", md = null, meterCv = null, mdAvg = [1, 1, 1], mdCanvas = null, mdPresets = {}, mdNames = [], mdCur = "", mdMsg = "", mdLoading = false, mdSwitch = 0, panelDiv = null, rainX = 11.5, rainW = 3, rainLvl = 0, beatsFor = "", au = null;
+  const firstVisit = !localStorage.getItem("zetaViz");          // a visitor who never touched a knob gets the default preset
   const store = JSON.parse(localStorage.getItem("zetaViz") || "{}");
-  const set = { decayB: store.decayB || 2, noise: store.noise || 0.3, lfoB: store.lfoB ?? 8,
-                sdecayB: store.sdecayB || 0.25, scolor: store.scolor || "green", ssize: store.ssize || 1, sstyle: store.sstyle || "swirl", bcolor: store.bcolor || "violet", rcolor: store.rcolor || "yellow", bratio: store.bratio || 1, followB: store.followB || 0.5, rsens: store.rsens || 1, ropac: store.ropac ?? 0.5, rsize: store.rsize || 0.4, rmot: store.rmot ?? 0.3, scene: ["A", "B", "C"].includes(store.scene) ? store.scene : "A" };
+  // the starting preset is Steve's look of 2026-12-26 04:01 ("yes to all": what a first visitor sees); every knob
+  // a visitor changes is remembered in their browser
+  const set = { decayB: store.decayB || 2, noise: store.noise || 0.3, lfoB: store.lfoB ?? 32,
+                sdecayB: store.sdecayB || 1, scolor: store.scolor || "bass", ssize: store.ssize || 8, sstyle: store.sstyle || "swirl", bcolor: store.bcolor || "rainbow", rcolor: store.rcolor || "violet", bratio: store.bratio || 0.25, followB: store.followB || 0.5, rmode: store.rmode || "notes", rsens: store.rsens || 0.25, ropac: store.ropac ?? 1, rsize: store.rsize || 0.2, rmot: store.rmot ?? 0.3, scene: ["A", "B", "C", "M"].includes(store.scene) ? store.scene : "A", mdp: store.mdp || "", mdcyc: store.mdcyc ?? 0,
+                ringDiv: store.ringDiv || "beat", strobe: store.strobe || "off", blook: store.blook || "ooze", meters: store.meters || "off",
+                trk: Object.assign({rings: ["beats"], stars: ["snare"], ooze: ["bass"]}, store.trk || {}),
+                ozComb: store.ozComb || "x", ozDir: store.ozDir || "down", sdir: store.sdir || "up", sdens: store.sdens || 1, res: store.res || 1,
+                spath: store.spath || "wave", sbend: store.sbend || 1,
+                offB: Object.assign({rings: 0, stars: 0, ooze: 0}, store.offB || {}),
+                opa: Object.assign({field: 1, rings: 1, stars: 1, ooze: 1, rain: 1}, store.opa || {}) };
   const save = () => localStorage.setItem("zetaViz", JSON.stringify(set));
+  // presets (Steve 2026-12-26): a preset is every look setting (not the panel's own state); saved by Steve on the laptop
+  // into zeta/viz-presets.json, which every visitor's Viz lists after a Publish
+  let presets = [], presetsApplied = false;
+  const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab"].includes(k)));
+  const laptop = location.hostname === "127.0.0.1" && location.pathname.startsWith("/site/");
+  async function loadPresets() {
+    try {
+      const d = await (await fetch(new URL("viz-presets.json", here), {cache: "no-cache"})).json();
+      presets = d.presets || [];
+      // the default preset (Steve 2026-12-26: "publish 02-nice to mobile"): what a first-time visitor sees
+      const def = presets.find(x => x.name === d.default);
+      if (firstVisit && def && !presetsApplied) { presetsApplied = true; Object.assign(set, def.set, {panel: "closed", tab: set.tab}); ringKey = ""; }
+    } catch (_) { presets = []; }
+  }
+  async function savePreset(name, del) {
+    const r = await fetch("/viz-presets", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name, set: LOOK(set), delete: !!del})});
+    await loadPresets(); return r.ok;
+  }
   const here = (document.querySelector('script[src*="zeta.js"]') || {}).src || location.href;
 
   const FRAG = `
     precision highp float;
     uniform float uTime, uAspect, uDecay, uNoise, uLfoPh, uLfoOn;
     uniform float uAge[${MAXR}];
+    uniform float uFlash, uOzDir, uOpRain;
+    uniform vec4 uOp;                                         // opacity: x background, y rings, z lasers, w ooze
     uniform float uSnAge[${MAXS}], uSnSeed[${MAXS}], uSnAng[${MAXS}], uSnDecay;
     uniform vec3 uSnColor;
-    uniform float uSnTone[${MAXS}], uSnMatch, uSnSize, uSnSwirl;
+    uniform float uSnTone[${MAXS}], uSnMatch, uSnSize, uSnSwirl, uSnDirM, uSnDens, uSnPath, uSnBend;
     uniform float uScope, uStars;
     uniform float uBass[${NB}], uBTone[${NB}], uBassTone, uHigh, uBPal;
-    uniform float uSpec[24];
+    uniform float uSpec[48], uNB;
     uniform vec3 uRColor;
     uniform vec3 uBColor;
     varying vec2 vUv;
@@ -62,8 +92,8 @@ window.zetaViz = (function () {
         float w = 0.012 + 0.03 * a;                           // and softens as it travels
         rings += exp(-a / uDecay) * exp(-pow((r - rr) / w, 2.0)) * (0.6 + 0.6 * n);
       }
-      vec3 base = vec3(0.04, 0.05, 0.09) + field * vec3(0.25, 0.4, 0.9);
-      vec3 col = base + rings * vec3(0.55, 0.75, 1.0);
+      vec3 base = vec3(0.04, 0.05, 0.09) * uOp.x + field * vec3(0.25, 0.4, 0.9) * uOp.x;
+      vec3 col = base + (rings * vec3(0.55, 0.75, 1.0) + vec3(uFlash * 0.6)) * uOp.y;   // strobe: a white flash on each ring
       // the snare: a jagged trace on the horizontal line, sharp steps (no smoothing), louder in the middle
       float x = p.x, yw = 0.0, flash = 0.0;
       for (int i = 0; i < ${MAXS}; i++) {
@@ -83,23 +113,42 @@ window.zetaViz = (function () {
       // size and colour (Steve 2026-12-26): a size knob, and the colour either picked or "bass": the bass's colour at the
       // moment of the hit (its palette at the bass tone of that moment)
       vec3 stars = vec3(0.0);
+      // direction and density (Steve 2026-12-26 16:50): up (the tone's +-45 degrees around straight up), down (the
+      // same, mirrored), around (the tone spread over the whole circle), kaleidoscope (copies at equal angles round the
+      // circle); density = beams per hit: 1 is a single beam, more fan out at their own angles like branching lightning
       for (int i = 0; i < ${MAXS}; i++) {
         float a = uSnAge[i]; if (a < 0.0) continue;
-        {
-          float ang = uSnAng[i], spd = 2.2;
+        for (int c = 0; c < 12; c++) {
+          if (float(c) >= uSnDens) break;
+          float a0 = uSnAng[i] - 1.5707963;                    // the tone's lean, -45..+45 degrees from straight up
+          float ang = uSnDirM < 0.5 ? 1.5707963 + a0 : uSnDirM < 1.5 ? -1.5707963 - a0 : uSnDirM < 2.5 ? 1.5707963 + a0 * 4.0
+                    : 1.5707963 + a0 + 6.2831853 * float(c) / max(uSnDens, 1.0);
+          if (c > 0 && uSnDirM < 2.5) ang += (hash(vec2(uSnSeed[i], float(c) * 7.1)) - 0.5) * 2.6;   // branches fan out
+          float spd = 2.2;
           vec2 dir = vec2(cos(ang), sin(ang));
-          float along = dot(p, dir), sp = p.x * dir.y - p.y * dir.x;
+          // the path (Steve 2026-12-26 "how to modify the path"): spiral bends every beam round the centre (the further
+          // out, the more), so the picture is turned by an angle that grows with the distance
+          vec2 pp = p;
+          if (uSnPath > 1.5 && uSnPath < 2.5) { float tw = -0.9 * uSnBend * length(p); pp = vec2(p.x * cos(tw) - p.y * sin(tw), p.x * sin(tw) + p.y * cos(tw)); }
+          float along = dot(pp, dir), sp = pp.x * dir.y - pp.y * dir.x;
           float wid = (0.0025 + 0.002 * along) * uSnSize;
+          if (abs(sp) > wid * 12.0 + 0.02) continue;            // far from this beam: skip the costly swirl
           float head = a * spd, tail = (0.12 + 0.25 * a * spd) * uSnSize;
-          float on = step(0.0, along) * smoothstep(head - tail, head, along) * step(along, head + 0.004);
+          // the tip: a soft taper instead of a straight cut (Steve 2026-12-26 "yes"): it fades and narrows over the last
+          // stretch; the laser keeps its short sharp tip
+          float tipL = uSnSwirl > 0.5 ? 0.05 * sqrt(uSnSize) : 0.004;
+          float on = step(0.0, along) * smoothstep(head - tail, head - 0.5 * tipL, along) * (1.0 - smoothstep(head - tipL, head + tipL, along));
           if (on <= 0.0) continue;
+          wid *= mix(1.0, 0.35, smoothstep(head - 2.0 * tipL, head + tipL, along));
           float brush = 1.0;
           if (uSnSwirl > 0.5) {
             // the swirl (Steve 2026-12-26: "instead of a uniform laser beam, like a laminar flow, more like a starry night
             // swirl that's moving"): the beam bends in slow curls that travel outward, and its body breaks into brush
             // strokes, a domain-warped noise in the beam's own frame, drifting with the beat clock
-            float seed = uSnSeed[i];
-            sp += wid * 2.5 * sin(along * 7.0 - uTime * 2.5 + seed) * smoothstep(0.0, 0.3, along);
+            float seed = uSnSeed[i] + float(c) * 3.3;
+            // wave: slow curls travelling outward (the original); zigzag: sharp lightning kinks; straight: none
+            if (uSnPath > 0.5 && uSnPath < 1.5) sp += wid * 2.5 * uSnBend * sin(along * 7.0 - uTime * 2.5 + seed) * smoothstep(0.0, 0.3, along);
+            if (uSnPath > 2.5) sp += wid * 3.0 * uSnBend * (abs(fract(along * 6.0 + seed) - 0.5) * 4.0 - 1.0) * smoothstep(0.0, 0.2, along);
             vec2 q = vec2(along * 5.0 - uTime * 1.2, sp / max(wid, 1e-4) * 0.35) + seed;
             q += 1.3 * vec2(fbm(q + vec2(0.0, uTime * 0.4)), fbm(q + vec2(5.2, -uTime * 0.3)));
             float f = fbm(q * 1.4);
@@ -110,7 +159,7 @@ window.zetaViz = (function () {
           stars += sc * on * brush * exp(-pow(sp / wid, 2.0)) * exp(-a / uSnDecay) * 1.6;
         }
       }
-      col += stars * uStars;
+      col += stars * uStars * uOp.z;
       // the bass (Steve 2026-12-26: "horizontal and down only ... a lot slower, like an ooze coming out ... smooth, like a
       // blanket"): the low band of the mix spreads out of the centre into the lower half, never above the horizon. The
       // distance from the centre is time: what the bass did 6 s ago has oozed to the edge, what it does now is at the
@@ -121,9 +170,12 @@ window.zetaViz = (function () {
       for (int k = 0; k < ${NB}; k++) { float w = max(0.0, 1.0 - abs(bx - float(k))); bl += uBass[k] * w; btn += uBTone[k] * w; bw += w; }
       btn /= max(bw, 1e-3);                                     // the bass tone when this part of the ooze came out
       vec3 bcol = bassPal(btn);
-      float phi = atan(-p.y, abs(p.x));                         // 0 = horizontal, 1.57 = straight down, < 0 = above
+      // the ooze's direction (Steve 2026-12-26, "OozeFlow, Downward"): down = the lower half (the original), up = the
+      // upper half, around = every way out of the centre
+      float sy = uOzDir > 0.5 && uOzDir < 1.5 ? -p.y : p.y;
+      float phi = uOzDir > 1.5 ? 1.0 : atan(-sy, abs(p.x));      // 0 = horizontal, 1.57 = straight away from the centre
       float lean = mix(0.35 + 0.65 * sin(max(phi, 0.0)), 0.55 + 0.45 * cos(max(phi, 0.0)), uBassTone);
-      float below = smoothstep(0.015, -0.03, p.y);
+      float below = uOzDir > 1.5 ? 1.0 : smoothstep(0.015, -0.03, sy);
       float tex = 0.65 + 0.35 * fbm(p * 3.0 - normalize(p + 1e-5) * uTime * 0.05);
       // the highs (Steve 2026-12-26: "like yellow rain ... fill the whole screen, coming straight down ... the high
       // frequency FFTs"): left to right is pitch, 500 Hz to 10 kHz in 24 bands (Steve: "certain frequencies will come down
@@ -137,14 +189,14 @@ window.zetaViz = (function () {
         float sp = (0.7 + 0.6 * hash(vec2(id, 3.1 + fl))) * (1.0 - 0.35 * fl);
         float yy = (p.y + uTime * sp) * 2.2 + hash(vec2(id, 7.7 + fl));
         float cell = floor(yy), fy = fract(yy);
-        float bx2 = clamp(p.x / uAspect + 0.5, 0.0, 1.0) * 23.0, sv = 0.0;
-        for (int b = 0; b < 24; b++) sv += uSpec[b] * max(0.0, 1.0 - abs(bx2 - float(b)));
+        float bx2 = clamp(p.x / uAspect + 0.5, 0.0, 1.0) * (uNB - 1.0), sv = 0.0;
+        for (int b = 0; b < 48; b++) sv += uSpec[b] * max(0.0, 1.0 - abs(bx2 - float(b)));
         float on = step(hash(vec2(id, cell + 31.0 * fl)), 0.005 + 0.95 * sv);
         float len = 0.18 + 0.12 * hash(vec2(cell, id));
         rain += on * step(0.0, fy) * smoothstep(len, 0.0, fy) * exp(-pow(fx / 0.09, 2.0)) * (1.0 - 0.45 * fl);
       }
-      col += uRColor * rain * (0.35 + 0.65 * uHigh) * 0.9;
-      col += bcol * pow(bl, 1.6) * lean * below * tex * smoothstep(0.0, 0.05, r) * 1.1;
+      col += uRColor * rain * (0.35 + 0.65 * uHigh) * 0.9 * uOpRain;
+      col += uOp.w * bcol * pow(bl, 1.6) * lean * below * tex * smoothstep(0.0, 0.05, r) * 1.1;
       gl_FragColor = vec4(col, 1.0);
     }
     vec3 bassPal(float t) { return uBPal < 0.5 ? uBColor : uBPal < 1.5 ? hsv(0.8 * t) : serape(t); }`;
@@ -169,42 +221,129 @@ window.zetaViz = (function () {
       // the bass curves from bass_curve.py (evenly spaced: t0, dt, values)
       bass = j.lanes.find(l => l.kind === "curve" && /^bass low/i.test(l.label)) || null;
       spec = j.lanes.find(l => l.kind === "spectrum") || null;
+      notes = j.lanes.find(l => l.kind === "notes") || null;
+      gate = j.lanes.find(l => l.kind === "gate" && /envelope/i.test(l.label)) || null;   // frenchy-bass-envelope (holds)
       highs = j.lanes.find(l => l.kind === "curve" && /^highs/i.test(l.label)) || null;
       bassTone = j.lanes.find(l => l.kind === "curve" && /^bass tone/i.test(l.label)) || null;
       if (bassTone) {
         const v = bassTone.values.filter(x => x > 0).sort((a, b) => a - b);
         bassTone.lo = v[Math.floor(v.length * 0.05)]; bassTone.hi = v[Math.floor(v.length * 0.95)];
       }
-    } catch (_) { beats = []; snares = []; snareAng = []; bass = bassTone = highs = spec = null; }                              // no beats yet for this tape: the field alone
+    } catch (_) { beats = []; snares = []; snareAng = []; bass = bassTone = highs = spec = notes = gate = null; }
+    ringKey = "";                              // no beats yet for this tape: the field alone
   }
 
   function panel() {
     const sel = "font:13px Segoe UI,sans-serif;background:#111c;color:#ddd;border:1px solid #666;border-radius:6px;padding:2px 4px;margin:0 10px 0 4px";
     const beatsTxt = v => ({0.0625: "1/16", 0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}[v] || v) + (v <= 1 ? " beat" : " beats");
     const opt = (vals, cur, fmt) => vals.map(v => `<option value="${v}"${v === cur ? " selected" : ""}>${fmt(v)}</option>`).join("");
-    const div = document.createElement("div");
-    div.style.cssText = "position:absolute;left:12px;bottom:12px;font:13px Segoe UI,sans-serif;color:#ccc;background:#0008;padding:6px 10px;border-radius:10px";
-    div.innerHTML = `<select data-k="scene" style="${sel}">${[["A", "A: ripple"], ["B", "B: space"], ["C", "C: blizzard"]].map(([c, n]) => `<option value="${c}"${c === set.scene ? " selected" : ""}>${n}</option>`).join("")}</select>` +
-      `decay <select data-k="decayB" style="${sel}">${opt([0.25, 0.5, 1, 2, 3, 4, 8], set.decayB, beatsTxt)}</select>` +
-      `noise <select data-k="noise" style="${sel}">${opt([0, 0.1, 0.3, 0.6, 1, 2], set.noise, v => v)}</select>` +
-      `LFO <select data-k="lfoB" style="${sel}">${opt([0, 1, 2, 4, 8, 16, 32], set.lfoB, v => v ? "every " + beatsTxt(v) : "off")}</select>` +
-      `| snare <select data-k="sdecayB" style="${sel}">${opt([0.0625, 0.125, 0.25, 0.5, 1, 2], set.sdecayB, beatsTxt)}</select>` +
-      `<select data-k="ssize" title="snare star size" style="${sel}">${opt([0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32], set.ssize, v => "size " + v)}</select>` +
-      `<select data-k="sstyle" style="${sel}">${["swirl", "laser"].map(c => `<option value="${c}"${c === set.sstyle ? " selected" : ""}>${c}</option>`).join("")}</select>` +
-      `<select data-k="scolor" title="snare colour; bass = the bass's colour at the moment of the hit" style="${sel}">${[...Object.keys(COLORS), "bass"].map(c => `<option value="${c}"${c === set.scolor ? " selected" : ""}>${c}</option>`).join("")}</select>` +
-      `| rain <select data-k="rcolor" style="${sel}">${Object.keys(COLORS).map(c => `<option value="${c}"${c === set.rcolor ? " selected" : ""}>${c}</option>`).join("")}</select>` +
-      `<select data-k="rsens" title="rain sensitivity" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2], set.rsens, v => "sens " + ({0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}[v] || v))}</select>` +
-      `<select data-k="followB" title="how fast the rain follows the music: its time constant in beats" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2, 4], set.followB, v => "follow " + beatsTxt(v))}</select>` +
-      `| bass <select data-k="bratio" title="how fast the bass oozes out, against the beat rings: 1 = in sync" style="${sel}">${opt([0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4], set.bratio, v => v === 1 ? "= beat" : v + "x beat")}</select>` +
-      `<select data-k="bcolor" style="${sel}">${[...Object.keys(COLORS), "rainbow", "blanket"].map(c => `<option value="${c}"${c === set.bcolor ? " selected" : ""}>${c}</option>`).join("")}</select>` +
-      `| rosette <select data-k="ropac" title="the rosette's opacity" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.ropac, v => v ? Math.round(v * 100) + "%" : "off")}</select>` +
-      `<select data-k="rsize" title="the rosette's size, a share of the screen height" style="${sel}">${opt([0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1], set.rsize, v => "size " + v)}</select>` +
-      `<select data-k="rmot" title="the rosette's motion" style="${sel}">${opt([0, 0.15, 0.3, 0.6, 1], set.rmot, v => ({0: "still", 0.15: "drift", 0.3: "undulate", 0.6: "swirl", 1: "wild"})[v])}</select>` +
-      `<span data-info style="color:#888"></span>`;
-    div.querySelectorAll("select").forEach(s => {
-      s.onchange = () => { set[s.dataset.k] = /color|scene|style/.test(s.dataset.k) ? s.value : +s.value; save(); s.blur(); };
-      s.addEventListener("keydown", e => e.stopPropagation());
-    });
+    // Show/hide, then sections (Steve 2026-12-26 12:50, the two-click rule): click 1 opens the panel (the gear), click 2
+    // picks a section, one per visual element; each section names what drives it (the start of the audio > visual
+    // mapping: one row per element, the source fixed for now). Open/closed and the section are remembered.
+    const div = panelDiv = document.createElement("div");
+    div.style.cssText = "position:absolute;left:12px;bottom:12px;font:13px Segoe UI,sans-serif;color:#ccc;background:#000a;padding:6px 10px;border-radius:10px;max-width:calc(100vw - 40px)";
+    const col = (k, list, cur) => `<select data-k="${k}" style="${sel}">${list.map(([v, n]) => `<option value="${v}"${v === cur ? " selected" : ""}>${n}</option>`).join("")}</select>`;
+    const named = list => list.map(c => [c, c]);
+    const L = (txt, html) => `<label style="white-space:nowrap;margin-right:6px">${txt}${html}</label>`;
+    const SECTIONS = [
+      ["scene", "Scene", "the whole picture", () =>
+        L("scene", col("scene", [["A", "A: ripple"], ["B", "B: space"], ["C", "C: blizzard"], ["M", "M: MilkDrop"]], set.scene)) + L("background", `<select data-opa="field" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.field ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
+        (set.scene === "M" ? (mdNames.length
+          ? L("preset", col("mdp", mdNames.map(n => [n, n.length > 48 ? n.slice(0, 46) + "..." : n]), set.mdp || mdCur)) +
+            L("change", `<select data-k="mdcyc" title="move on to a random preset every N beats" style="${sel}">${opt([0, 8, 16, 32, 64], set.mdcyc, v => v ? "every " + v + " beats" : "never")}</select>`)
+          : `<span style="color:#aaa;margin-right:8px">${mdMsg || "loading"}</span>`) +
+          "" : "") +
+        L("monitor", col("meters", named(["off", "on"]), set.meters)) +
+        L("noise", `<select data-k="noise" style="${sel}">${opt([0, 0.1, 0.3, 0.6, 1, 2], set.noise, v => v)}</select>`) +
+        L("LFO", `<select data-k="lfoB" style="${sel}">${opt([0, 1, 2, 4, 8, 16, 32], set.lfoB, v => v ? "every " + beatsTxt(v) : "off")}</select>`)],
+      ["beat", "Element 1: Rings", "rings fire on the events of every track picked (master beats at the chosen rhythm)", () =>
+        chips("rings", t => t.ev) + L("opacity", `<select data-opa="rings" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.rings ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
+        ((set.trk.rings || []).includes("beats") ? L("rhythm", col("ringDiv", [["beat", "every beat"], ["1/2", "1/8 notes"], ["1/4", "1/16 notes"], ["1/8", "1/32 notes"],
+          ["triplet", "triplets"], ["bar", "every bar"], ["stutter", "stutter"], ["zipper", "zipper"], ["clave", "clave (son 3-2)"], ["dembow", "reggaeton (dembow)"]], set.ringDiv)) : "") +
+        L("strobe", col("strobe", named(["off", "on"]), set.strobe)) +
+        L("decay", `<select data-k="decayB" style="${sel}">${opt([0.25, 0.5, 1, 2, 3, 4, 8], set.decayB, beatsTxt)}</select>`) + L("ahead", `<select data-off="rings" title="the visual runs this far ahead of the sound" style="${sel}">${opt([0, 0.0625, 0.125, 0.25, 0.5, 1], set.offB.rings || 0, v => v ? "+" + beatsTxt(v) : "0")}</select>`)],
+      ["snare", "Element 2: Swirl lasers", "stars fire on the events of every track picked (the snare's tone sets its angle)", () =>
+        chips("stars", t => t.ev) + L("opacity", `<select data-opa="stars" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.stars ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
+        L("decay", `<select data-k="sdecayB" style="${sel}">${opt([0.0625, 0.125, 0.25, 0.5, 1, 2], set.sdecayB, beatsTxt)}</select>`) + L("ahead", `<select data-off="stars" title="the visual runs this far ahead of the sound" style="${sel}">${opt([0, 0.0625, 0.125, 0.25, 0.5, 1], set.offB.stars || 0, v => v ? "+" + beatsTxt(v) : "0")}</select>`) +
+        L("size", `<select data-k="ssize" style="${sel}">${opt([0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32], set.ssize, v => v)}</select>`) +
+        L("style", col("sstyle", named(["swirl", "laser"]), set.sstyle)) +
+        L("direction", col("sdir", named(["up", "down", "around", "kaleidoscope"]), set.sdir)) +
+        L("path", col("spath", named(["straight", "wave", "spiral", "zigzag"]), set.spath)) +
+        L("bend", `<select data-k="sbend" style="${sel}">${opt([0.25, 0.5, 1, 2, 4], set.sbend, v => v)}</select>`) +
+        L("density", `<select data-k="sdens" style="${sel}">${opt([1, 2, 3, 4, 6, 8, 12], set.sdens, v => v)}</select>`) +
+        L("colour", col("scolor", named([...Object.keys(COLORS), "bass"]), set.scolor))],
+      ["bass", "Element 3: Ooze flow", "its level from every track picked, multiplied (a gate opens and shuts it) or the loudest", () =>
+        chips("ooze", t => t.cv) + L("opacity", `<select data-opa="ooze" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.ooze ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
+        L("ahead", `<select data-off="ooze" title="the visual runs this far ahead of the sound" style="${sel}">${opt([0, 0.0625, 0.125, 0.25, 0.5, 1], set.offB.ooze || 0, v => v ? "+" + beatsTxt(v) : "0")}</select>`) +
+        L("combine", col("ozComb", [["x", "multiply"], ["max", "loudest"]], set.ozComb)) +
+        L("direction", col("ozDir", named(["down", "up", "around"]), set.ozDir)) +
+        L("look", col("blook", [["ooze", "ooze"], ["milkdrop", "MilkDrop"]], set.blook)) +
+        L("speed", `<select data-k="bratio" style="${sel}">${opt([0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4], set.bratio, v => v === 1 ? "= beat" : v + "x beat")}</select>`) +
+        L("colour", col("bcolor", named([...Object.keys(COLORS), "rainbow", "blanket"]), set.bcolor))],
+      ["rain", "Element 4: Rain", "track: notes E3-E7 (sweep: spectrum)", () =>
+L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.rain ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
+        L("mode", col("rmode", named(["notes", "sweep"]), set.rmode)) +
+        L("colour", col("rcolor", named(Object.keys(COLORS)), set.rcolor)) +
+        L("sens", `<select data-k="rsens" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2], set.rsens, v => ({0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}[v] || v))}</select>`) +
+        L("follow", `<select data-k="followB" title="sweep mode: how fast the curtain follows" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2, 4], set.followB, beatsTxt)}</select>`)],
+      ["presets", "Presets", "", () =>
+        presets.map(x => `<button type="button" data-pre="${x.name.replace(/"/g, "&quot;")}" style="${tabCss(false)}">${x.name}</button>` +
+          (laptop ? `<button type="button" data-del="${x.name.replace(/"/g, "&quot;")}" title="delete" style="${tabCss(false)};padding:3px 7px">\u2715</button>` : "")).join("") +
+        (laptop ? `<button type="button" data-savepre style="${tabCss(true)}">\u2795 save</button>` : "")],
+      ["perf", "Speed", "", () =>
+        L("resolution", `<select data-k="res" style="${sel}">${opt([1, 0.75, 0.5, 0.35], set.res, v => v === 1 ? "full" : Math.round(v * 100) + "%")}</select>`) +
+        `<span data-perf style="font-size:12px;color:#bfe8c6"></span>`],
+      ["rosette", "Rosette", "track: beat clock", () =>
+        L("opacity", `<select data-k="ropac" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.ropac, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) +
+        L("size", `<select data-k="rsize" style="${sel}">${opt([0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1], set.rsize, v => v)}</select>`) +
+        L("motion", `<select data-k="rmot" style="${sel}">${opt([0, 0.15, 0.3, 0.6, 1], set.rmot, v => ({0: "still", 0.15: "drift", 0.3: "undulate", 0.6: "swirl", 1: "wild"})[v])}</select>`)],
+    ];
+    // track chips: every track this element can read; click one to add it or take it out
+    const chips = (el, can) => `<div style="margin:2px 0 4px">tracks ` + TRACKS.filter(can).map(t => {
+      const on = (set.trk[el] || []).includes(t.id);
+      return `<button type="button" data-chip="${el}:${t.id}" style="font:12px Segoe UI,sans-serif;cursor:pointer;margin:0 4px 2px 0;padding:1px 8px;border-radius:10px;border:1px solid ${on ? "#6fcf7f" : "#555"};background:${on ? "#16351c" : "#0008"};color:${on ? "#cfe" : "#999"}">${on ? "\u2713 " : ""}${t.name}</button>`;
+    }).join("") + `</div>`;
+    const tabCss = on => `font:13px Segoe UI,sans-serif;cursor:pointer;margin:0 4px 0 0;padding:3px 10px;border-radius:12px;border:1px solid ${on ? "#7aa2ff" : "#555"};background:${on ? "#1c2a4a" : "#0008"};color:${on ? "#dde6ff" : "#bbb"}`;
+    const render = () => {
+      const open = set.panel === "open", cur = SECTIONS.find(x => x[0] === set.tab) || SECTIONS[1];
+      div.innerHTML = `<button type="button" data-gear style="${tabCss(open)}" title="show or hide the Viz settings">\u2699 ${open ? "hide" : "settings"}</button>` +
+        (open ? SECTIONS.map(([k, n]) => `<button type="button" data-tab="${k}" style="${tabCss(k === cur[0])}">${n}</button>`).join("") +
+          `<div style="margin-top:6px">${cur[3]()}</div>` : "") +
+        `<div data-info title="the tracks this tape has (green = there, grey = not yet)" style="margin-top:4px;display:${open ? "block" : "none"}"></div>`;
+      div.querySelector("[data-gear]").onclick = e => { e.currentTarget.blur(); set.panel = open ? "closed" : "open"; save(); render(); };
+      div.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { set.tab = b.dataset.tab; save(); render(); });
+      div.querySelectorAll("[data-opa]").forEach(x => { x.onchange = () => { set.opa = Object.assign({}, set.opa, {[x.dataset.opa]: +x.value}); save(); x.blur(); };
+        x.addEventListener("keydown", e => e.stopPropagation()); });
+      div.querySelectorAll("[data-off]").forEach(x => { x.onchange = () => { set.offB = Object.assign({}, set.offB, {[x.dataset.off]: +x.value}); save(); x.blur(); };
+        x.addEventListener("keydown", e => e.stopPropagation()); });
+      div.querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {
+        const x = presets.find(p => p.name === b.dataset.pre); if (!x) return;
+        Object.assign(set, x.set, {panel: set.panel, tab: set.tab}); save(); ringKey = ""; rosKeyReset(); render();
+      });
+      div.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+        if (!confirm("Delete the preset \u201c" + b.dataset.del + "\u201d?")) return;
+        await savePreset(b.dataset.del, true); render();
+      });
+      const sp = div.querySelector("[data-savepre]");
+      if (sp) sp.onclick = async () => {
+        const name = prompt("Name this preset:"); if (!name || !name.trim()) return;
+        if (presets.some(p => p.name === name.trim()) && !confirm("Replace the preset \u201c" + name.trim() + "\u201d?")) return;
+        await savePreset(name.trim()); render();
+      };
+      div.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => {
+        const [el, id] = b.dataset.chip.split(":"), list = set.trk[el] || [];
+        set.trk = Object.assign({}, set.trk, {[el]: list.includes(id) ? list.filter(x => x !== id) : list.concat(id)});
+        save(); render();
+      });
+      div.querySelectorAll("button").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
+      div.querySelectorAll("select[data-k]").forEach(s => {
+        s.onchange = () => { set[s.dataset.k] = /color|scene|style|mode|mdp|Div|strobe|look|meters|Comb|Dir|sdir|spath/.test(s.dataset.k) ? s.value : +s.value; save(); s.blur(); if (/scene|blook/.test(s.dataset.k)) render(); };
+        s.addEventListener("keydown", e => e.stopPropagation());
+      });
+      const info = div.querySelector("[data-info]"); if (info && div._info) info.innerHTML = div._info;
+    };
+    render(); div._render = render;
+    loadPresets().then(render);
     return div;
   }
 
@@ -219,28 +358,50 @@ window.zetaViz = (function () {
     close.style.cssText = "position:absolute;right:14px;top:12px;font:18px Segoe UI,sans-serif;background:#0008;color:#ddd;border:1px solid #666;border-radius:50%;width:36px;height:36px;cursor:pointer";
     close.onclick = shut;
     renderer = new three.WebGLRenderer({antialias: true});
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * (set.res || 1));
+    let resNow = set.res || 1, fpsN = 0, fpsT = performance.now(), cpuMs = 0;
+    const gpu = (() => { try { const gl = renderer.getContext(), x = gl.getExtension("WEBGL_debug_renderer_info");
+      return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL).replace(/ANGLE \(|\)$/g, "").split(",").slice(1, 2).join("").trim() : ""; } catch (_) { return ""; } })();
     renderer.setSize(innerWidth, innerHeight);
     const ros = document.createElement("canvas");
     ros.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none";
-    root.append(renderer.domElement, ros, close, panel());
+    mdCanvas = document.createElement("canvas");
+    mdCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:none";
+    meterCv = document.createElement("canvas"); meterCv.width = 360; meterCv.height = 200;
+    meterCv.style.cssText = "position:absolute;left:12px;top:12px;background:#000a;border-radius:10px;display:none";
+    meterCv.title = "every track, the last 4 seconds; grey = empty for this tape";
+    root.append(renderer.domElement, mdCanvas, ros, meterCv, close, panel());
     let rosKey = "", rosT = 0;
+    rosKeyReset = () => { rosKey = ""; };
     document.body.appendChild(root);
     const scene = new three.Scene(), cam = new three.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     mat = new three.ShaderMaterial({vertexShader: VERT, fragmentShader: FRAG, uniforms: {
       uTime: {value: 0}, uAspect: {value: innerWidth / innerHeight}, uDecay: {value: set.decayB * 0.5},
-      uNoise: {value: set.noise}, uLfoPh: {value: 0}, uLfoOn: {value: 1}, uAge: {value: new Array(MAXR).fill(-1)},
+      uNoise: {value: set.noise}, uLfoPh: {value: 0}, uLfoOn: {value: 1}, uAge: {value: new Array(MAXR).fill(-1)}, uFlash: {value: 0}, uOzDir: {value: 0},
       uSnAge: {value: new Array(MAXS).fill(-1)}, uSnSeed: {value: new Array(MAXS).fill(0)}, uSnAng: {value: new Array(MAXS).fill(Math.PI / 2)}, uSnDecay: {value: set.sdecayB * 0.5},
-      uSnColor: {value: new three.Vector3(...(COLORS[set.scolor] || COLORS.green))}, uScope: {value: 0}, uStars: {value: 1}, uSnTone: {value: new Array(MAXS).fill(0.5)}, uSnMatch: {value: 0}, uSnSize: {value: 1}, uSnSwirl: {value: 1},
-      uBass: {value: new Array(NB).fill(0)}, uBassTone: {value: 0.5}, uHigh: {value: 0}, uSpec: {value: new Array(24).fill(0)}, uBTone: {value: new Array(NB).fill(0.5)}, uBPal: {value: 0}, uRColor: {value: new three.Vector3(...COLORS[set.rcolor] || COLORS.yellow)}, uBColor: {value: new three.Vector3(...COLORS[set.bcolor] || COLORS.violet)}}});
+      uSnColor: {value: new three.Vector3(...(COLORS[set.scolor] || COLORS.green))}, uScope: {value: 0}, uStars: {value: 1}, uOp: {value: new three.Vector4(1, 1, 1, 1)}, uOpRain: {value: 1}, uSnTone: {value: new Array(MAXS).fill(0.5)}, uSnMatch: {value: 0}, uSnSize: {value: 1}, uSnSwirl: {value: 1}, uSnDirM: {value: 0}, uSnDens: {value: 1}, uSnPath: {value: 1}, uSnBend: {value: 1},
+      uBass: {value: new Array(NB).fill(0)}, uBassTone: {value: 0.5}, uHigh: {value: 0}, uSpec: {value: new Array(48).fill(0)}, uNB: {value: 48}, uBTone: {value: new Array(NB).fill(0.5)}, uBPal: {value: 0}, uRColor: {value: new three.Vector3(...COLORS[set.rcolor] || COLORS.yellow)}, uBColor: {value: new three.Vector3(...COLORS[set.bcolor] || COLORS.violet)}}});
     scene.add(new three.Mesh(new three.PlaneGeometry(2, 2), mat));
     const space = spaceObj = buildSpace("wave"), blizzard = buildSpace("blizzard");
     let clk = 0, lastFrame = performance.now();
     const info = root.querySelector("[data-info]");
-    info.textContent = beats.length ? `${beats.length} beats` + (snares.length ? `, ${snares.length} snare hits` : "") + (bass ? ", bass" : "") + (highs ? ", highs" : "") : "no beats for this tape yet";
+    // what this tape has, as one-word pills (green = there, grey = not yet)
+    const pill = (on, w) => `<span style="font-size:11px;margin-right:4px;padding:0 7px;border-radius:9px;border:1px solid ${on ? "#6fcf7f" : "#555"};color:${on ? "#bfe8c6" : "#777"}">${w}</span>`;
+    info.parentElement._info = info.innerHTML = pill(beats.length, "beats") + pill(snares.length, "snare") + pill(gate, "envelope") +
+      pill(bass, "bass") + pill(highs, "highs") + pill(notes, "notes");
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      const rk = [set.ropac, set.rsize, innerWidth, innerHeight].join();
+      const fs0 = performance.now();
+      // speed (Steve 2026-12-26: "show me the CPU or other performance meters ... understand, reduce and optimize"):
+      // frames a second and the script's own time per frame, every second, in the Speed tab
+      fpsN++;
+      if (fs0 - fpsT > 1000) {
+        const el = root && root.querySelector("[data-perf]");
+        if (el) el.textContent = `${Math.round(fpsN * 1000 / (fs0 - fpsT))} fps \u00b7 script ${cpuMs.toFixed(1)} ms \u00b7 ${Math.round(innerWidth * (set.res || 1))}\u00d7${Math.round(innerHeight * (set.res || 1))} px` + (gpu ? ` \u00b7 ${gpu}` : "");
+        fpsN = 0; fpsT = fs0;
+      }
+      if ((set.res || 1) !== resNow) { resNow = set.res || 1; renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1) * resNow); renderer.setSize(innerWidth, innerHeight); }
+      const rk = [set.ropac, set.rsize, innerWidth, innerHeight, logo.complete].join();
       if (rk !== rosKey) { rosKey = rk; sizeRosette(ros); drawRosette(ros, rosT); }
       if (set.ropac && set.rmot) { rosT += 0.01 * Math.min(0.1, (performance.now() - lastFrame) / 1000) * 60 * 0.5 / per; drawRosette(ros, rosT); }
       if (au.dataset.file && au.dataset.file !== beatsFor) loadBeats(au.dataset.file);
@@ -273,23 +434,27 @@ window.zetaViz = (function () {
       u.uDecay.value = eff.decay; u.uNoise.value = set.noise;
       u.uLfoOn.value = set.lfoB ? 1 : 0;
       u.uLfoPh.value = set.lfoB ? 6.2831853 * (beatPos ?? clk * 2) / set.lfoB : 0;
-      // the ages of the most recent beats (in half beats since each one), newest first; -1 = empty slot
+      // the ring events (Steve 2026-12-26): the chosen track; on the master beats, the chosen rhythm laid on the beat grid
+      const rgk = [set.trk.rings, set.trk.stars, set.ringDiv, beats.length, snares.length, gate ? gate.times.length : 0].join("|");
+      if (rgk !== ringKey) { ringKey = rgk; ringT = eventsOf("rings").map(e => e[0]); starEv = eventsOf("stars"); }
+      // the ages of the most recent ring events (in half beats since each one), newest first; -1 = empty slot
       const ages = new Array(MAXR).fill(-1);
       let k = 0;
-      for (let i = beats.length - 1; i >= 0 && k < MAXR; i--) {
-        const a = U(now - beats[i]);
+      for (let i = ringT.length - 1; i >= 0 && k < MAXR; i--) {
+        const a = U(now + (set.offB.rings || 0) * per - ringT[i]);
         if (a < 0) continue;
         if (a > eff.decay * 5) break;
         ages[k++] = a;
       }
       u.uAge.value = ages;
+      u.uFlash.value = set.strobe === "on" && ages[0] >= 0 ? Math.exp(-ages[0] / 0.12) : 0;
       const sa = new Array(MAXS).fill(-1), ss = new Array(MAXS).fill(0), sg = new Array(MAXS).fill(Math.PI / 2), sh = new Array(MAXS).fill(-1);
       k = 0;
-      for (let i = snares.length - 1; i >= 0 && k < MAXS; i--) {
-        const a = U(now - snares[i]);
+      for (let i = starEv.length - 1; i >= 0 && k < MAXS; i--) {
+        const a = U(now + (set.offB.stars || 0) * per - starEv[i][0]);
         if (a < 0) continue;
         if (a > eff.sdecay * 6) break;
-        sa[k] = a; ss[k] = (i * 7.31) % 97; sg[k] = snareAng[i] ?? Math.PI / 2; sh[k] = snares[i]; k++;               // each hit its own jagged shape
+        sa[k] = a; ss[k] = (i * 7.31) % 97; sg[k] = starEv[i][1]; sh[k] = starEv[i][0]; k++;               // each hit its own jagged shape
       }
       u.uSnAge.value = sa; u.uSnSeed.value = ss; u.uSnAng.value = sg; u.uSnDecay.value = eff.sdecay;
       u.uSnColor.value.set(...COLORS[set.scolor] || COLORS.green);
@@ -300,7 +465,10 @@ window.zetaViz = (function () {
       // relative to each other"): 1 = the bass travels outward exactly as fast as the rings; sampling the history closer
       // together keeps each slot at the same radius but makes it a more recent moment
       const hs = HSTEP / ((set.bratio || 1) * RING / OOZE) * per / 0.5;
-      u.uBass.value = Array.from({length: NB}, (_, k) => bass ? at(bass, now - k * hs) : 0);
+      const oz = oozeAt;
+      u.uOzDir.value = {down: 0, up: 1, around: 2}[set.ozDir] || 0;
+      const mdLow = set.blook === "milkdrop" && set.scene === "A";
+      u.uBass.value = Array.from({length: NB}, (_, k) => mdLow ? 0 : oz(now + (set.offB.ooze || 0) * per - k * hs));
       if (bassTone && bassTone.hi > bassTone.lo) {
         const f = Math.min(1, Math.max(0, (at(bassTone, now) - bassTone.lo) / (bassTone.hi - bassTone.lo)));
         u.uBassTone.value += (f - u.uBassTone.value) * 0.03;    // eased, so the blanket changes shape slowly
@@ -312,7 +480,21 @@ window.zetaViz = (function () {
       // mass and spread; the rain's centre, width and strength then glide toward those, an integrator with a time
       // constant in beats (the "follow" knob). The rain falls as one curtain around that centre, so a sweep drags it
       // sideways. Checked on Prez: the followed centre against the MS-20 FFT lane, r = 0.80 (at about a half beat).
-      if (spec) {
+      // note rain (Steve 2026-12-26: the Prez intro's guitar arpeggio "should show up as a 1-2-3 raindrop sequence that
+      // moves to the right"): one column per semitone, E3 at the left to D#7 at the right; each frame (20 a second) the
+      // two strongest notes (above their usual level) rain in their columns and fade over about a quarter beat. No
+      // averaging, so a rising arpeggio rains as a staircase. Sensitivity 1/4 = the level as measured.
+      if (set.rmode !== "sweep" && notes) {
+        const fi = Math.floor((now - notes.t0) / notes.dt), ok = fi >= 0 && (fi + 1) * 4 <= notes.data.length;
+        const fade = Math.exp(-dtf / (0.25 * per));
+        for (let b = 0; b < 48; b++) specNow[b] *= fade;
+        if (ok) for (const o of [0, 2]) {
+          const n = ALPH.indexOf(notes.data[fi * 4 + o]), lv = ALPH.indexOf(notes.data[fi * 4 + o + 1]) / 63;
+          if (n >= 0 && n < 48) specNow[n] = Math.max(specNow[n], Math.min(1, lv * 4 * (set.rsens || 1)));
+        }
+        u.uSpec.value = specNow.slice(); u.uNB.value = 48;
+      } else if (spec) {
+        u.uNB.value = 24;
         const fi = Math.floor((now - spec.t0) / spec.dt), ok = fi >= 0 && (fi + 1) * 24 <= spec.data.length;
         let sw = 0, sx = 0, sxx = 0;
         for (let b = 0; b < 24; b++) {
@@ -334,11 +516,34 @@ window.zetaViz = (function () {
       u.uBTone.value = Array.from({length: NB}, (_, k) => tn(now - k * hs));
       u.uBPal.value = set.bcolor === "rainbow" ? 1 : set.bcolor === "blanket" ? 2 : 0;
       u.uSnTone.value = sh.map(t => t < 0 ? 0.5 : tn(t)); u.uSnMatch.value = set.scolor === "bass" ? 1 : 0; u.uSnSize.value = set.ssize || 1; u.uSnSwirl.value = set.sstyle === "laser" ? 0 : 1;
+      u.uSnDirM.value = {up: 0, down: 1, around: 2, kaleidoscope: 3}[set.sdir] || 0; u.uSnDens.value = set.sdens || 1;
+      u.uSnPath.value = {straight: 0, wave: 1, spiral: 2, zigzag: 3}[set.spath] ?? 1; u.uSnBend.value = set.sbend || 1;
       u.uRColor.value.set(...COLORS[set.rcolor] || COLORS.yellow);
+      const O = set.opa; u.uOp.value.set(O.field ?? 1, O.rings ?? 1, O.stars ?? 1, O.ooze ?? 1); u.uOpRain.value = O.rain ?? 1;
       u.uBColor.value.set(...COLORS[set.bcolor] || COLORS.violet);
-      if (set.scene === "B") { space.step(now, ages); renderer.render(space.scene, space.cam); }
+      const mdOn = set.scene === "M" || (set.scene === "A" && set.blook === "milkdrop");
+      mdCanvas.style.display = mdOn ? "block" : "none";
+      // the bass's MilkDrop look (Steve 2026-12-26): the same visualizer, shown in the lower half only, over scene A
+      mdCanvas.style.clipPath = set.scene === "M" ? "none" : "inset(50% 0 0 0)";
+      meters(set.meters === "on", now);
+      if (mdOn && set.scene !== "M") {
+        if (!md) loadMilk();
+        else { if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 2.0); }
+               try { md.render(); mdState = "ok, " + mdCur.slice(0, 30); } catch (e) { mdState = "error " + e; } }
+      }
+      if (set.scene === "M") {
+        if (!md) loadMilk();
+        else {
+          if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 2.0); mdSwitch = clk; }
+          if (set.mdcyc && clk - mdSwitch >= set.mdcyc * 2) {           // clk counts half beats
+            set.mdp = mdNames[Math.floor(Math.random() * mdNames.length)]; save(); if (panelDiv && panelDiv._render) panelDiv._render();
+          }
+          try { md.render(); mdState = "ok, " + mdCur.slice(0, 30); } catch (e) { mdState = "error " + e; }
+        }
+      } else if (set.scene === "B") { space.step(now, ages); renderer.render(space.scene, space.cam); }
       else if (set.scene === "C") { blizzard.step(now, ages); renderer.render(blizzard.scene, blizzard.cam); }
       else renderer.render(scene, cam);
+      cpuMs += (performance.now() - fs0 - cpuMs) * 0.1;
     };
     frame();
     addEventListener("resize", onResize); addEventListener("keydown", onKey, true);
@@ -420,7 +625,7 @@ window.zetaViz = (function () {
   // all on the beat clock; "still" draws it once
   function sizeRosette(cv) {
     const px = Math.round(set.rsize * Math.min(innerWidth, innerHeight)), dpr = Math.min(2, window.devicePixelRatio || 1);
-    cv.style.width = cv.style.height = px + "px"; cv.style.opacity = set.ropac;
+    cv.style.width = cv.style.height = px + "px";                 // opacity goes on the line only (the centre stays solid)
     cv.style.display = set.ropac ? "block" : "none";
     cv.width = cv.height = Math.max(1, Math.round(px * dpr));
   }
@@ -431,21 +636,182 @@ window.zetaViz = (function () {
     const outer = 0.47 * size, inner = hole * outer, cc = (outer + inner) / 2, dd = (outer - inner) / 2;
     const phi = 2.5 * M * Math.sin(t0 * 0.45);
     const k = (n - w) / w, laps = w / gcd(n, w), rot = Math.PI / 2 + t0 * 0.5 * M, steps = 360 * laps;
-    g.clearRect(0, 0, size, size); g.strokeStyle = "#e8e2cf"; g.lineWidth = Math.max(1, 5 * size / 450); g.beginPath();
+    g.clearRect(0, 0, size, size);
+    // the centre (Steve 2026-12-26: "black background with no transparency, with the small Zeta logo in the middle"):
+    // a solid black disc filling the hole, its edge softened over the last few percent, the logo across it
+    const disc = g.createRadialGradient(size / 2, size / 2, inner * 0.9, size / 2, size / 2, inner * 1.02);
+    disc.addColorStop(0, "#000"); disc.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = 1; g.fillStyle = disc; g.beginPath(); g.arc(size / 2, size / 2, inner * 1.02, 0, 2 * Math.PI); g.fill();
+    if (logo.complete && logo.naturalWidth) {
+      const lw = inner * 1.35, lh = lw * 210 / 785;
+      g.drawImage(logo, size / 2 - lw / 2, size / 2 - lh / 2, lw, lh);
+    }
+    g.globalAlpha = set.ropac; g.strokeStyle = "#e8e2cf"; g.lineWidth = Math.max(1, 5 * size / 450); g.beginPath();
     for (let i = 0; i <= steps; i++) {
       const t = 2 * Math.PI * laps * i / steps;
       const x = cc * Math.cos(t) + dd * Math.cos(k * t + phi), y = cc * Math.sin(t) - dd * Math.sin(k * t + phi);
       const X = size / 2 + x * Math.cos(rot) - y * Math.sin(rot), Y = size / 2 + x * Math.sin(rot) + y * Math.cos(rot);
       i ? g.lineTo(X, Y) : g.moveTo(X, Y);
     }
-    g.stroke();
+    g.stroke(); g.globalAlpha = 1;
+  }
+  const logo = new Image(); logo.src = new URL("img/zeta-logo.svg", here).href;
+  // Tracks (Steve 2026-12-26: lanes are inputs, like DAW tracks; elements take one or more). Each has a type:
+  // events (beats, hits, note-ons), curves (a level over time) or a gate (on/off holds: both its note-ons as events
+  // and its on/off as a curve). An element lists only the tracks it can read.
+  const TRACKS = [
+    {id: "beats", name: "master beats", ev: () => beats},
+    {id: "snare", name: "laczi-snare", ev: () => snares},
+    {id: "envelope", name: "frenchy-bass-envelope", ev: () => gate ? gate.times : [], cv: t => gateAt(t)},
+    {id: "bass", name: "bass low (30-120 Hz)", cv: t => bass ? curveAt(bass, t) : 0},
+    {id: "highs", name: "highs (4-10 kHz)", cv: t => highs ? curveAt(highs, t) : 0},
+  ];
+  function curveAt(c, t) { const x = (t - c.t0) / c.dt, i = Math.floor(x);
+    return i < 0 || i + 1 >= c.values.length ? 0 : c.values[i] + (c.values[i + 1] - c.values[i]) * (x - i); }
+  const trackList = el => (set.trk[el] || []).map(id => TRACKS.find(t => t.id === id)).filter(Boolean);
+  // events of an element: the union of its tracks' events; the master beats carry the chosen rhythm when the element
+  // is the rings; each event keeps where it came from (the snare's tone gives its star an angle)
+  function eventsOf(el) {
+    const out = [];
+    for (const t of trackList(el)) {
+      if (!t.ev) continue;
+      const ts = t.id === "beats" && el === "rings" ? ringTimes() : t.ev();
+      ts.forEach((x, i) => out.push([x, t.id === "snare" ? (snareAng[i] ?? Math.PI / 2) : Math.PI / 2]));
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+  // the ooze's level at time t: its curve tracks multiplied (x: a gate opens and shuts the bass) or the loudest (max)
+  function oozeAt(t) {
+    const cs = trackList("ooze").filter(x => x.cv);
+    if (!cs.length) return 0;
+    return set.ozComb === "max" ? Math.max(...cs.map(c => c.cv(t))) : cs.reduce((m, c) => m * c.cv(t), 1);
+  }
+  // ring events: the chosen track; on the master beats, a rhythm laid on the beat grid (Steve 2026-12-26: "1/8 1/16
+  // 1/32? triplet? stutter? strobe? zipper? salsa? reggaeton?"). Bars count 4 beats from each song's first beat (a
+  // song = a run of beats with gaps under 2 s), so bar-based rhythms are a guess until bar 1 is marked.
+  function ringTimes() {
+    const d = set.ringDiv || "beat";
+    if (d === "beat") return beats.slice();
+    const sub = {"1/2": [0, 1 / 2], "1/4": [0, 1 / 4, 2 / 4, 3 / 4], "1/8": [0, 1, 2, 3, 4, 5, 6, 7].map(x => x / 8),
+                 triplet: [0, 1 / 3, 2 / 3], stutter: [0, 1 / 8, 2 / 8, 3 / 8], zipper: [0, 1, 2, 3, 4, 5, 6, 7].map(x => x / 8)}[d];
+    // patterns in sixteenths over one bar (dembow) or two bars (son clave 3-2)
+    const pat = {clave: {len: 32, at: [0, 6, 12, 20, 24]}, dembow: {len: 16, at: [0, 3, 4, 6, 8, 11, 12, 14]}}[d];
+    const out = []; let songStart = 0;
+    for (let i = 0; i < beats.length; i++) {
+      if (i && beats[i] - beats[i - 1] >= 2) songStart = i;
+      const g = i + 1 < beats.length ? beats[i + 1] - beats[i] : 0;
+      if (!(g > 0.2 && g < 2)) { if (d !== "bar" && !pat) out.push(beats[i]); continue; }
+      const n = i - songStart;
+      if (d === "bar") { if (n % 4 === 0) out.push(beats[i]); continue; }
+      if (pat) { for (const p of pat.at) { const q = p - (n * 4) % pat.len; if (q >= 0 && q < 4) out.push(beats[i] + q / 4 * g); } continue; }
+      for (const f of sub) out.push(beats[i] + f * g);
+    }
+    return out.sort((a, b) => a - b);
+  }
+  // the bass envelope at time t: 1 while a hold is on (a 30 ms ramp at each edge), else 0
+  function gateAt(t) {
+    if (!gate) return 0;
+    const T = gate.times; let lo = 0, hi = T.length - 1;
+    if (!T.length || t < T[0]) return 0;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t) lo = m; else hi = m - 1; }
+    const a = t - T[lo], e = gate.durs[lo] - a;
+    return e < 0 ? 0 : Math.min(1, a / 0.03, e / 0.03 + 0.001);
+  }
+  // MilkDrop's three inputs as meters (Steve 2026-12-26: "can I see the VU meters for these 3 so that I can understand
+  // them?"): bass, mid and treble of the sound as it plays, each against its own running average, as MilkDrop does
+  // (1.0 = the average line, above it = louder than lately). The band edges are an approximation of MilkDrop's thirds:
+  // under 250 Hz, 250 Hz to 4 kHz, over 4 kHz.
+  // the track monitor (Steve 2026-12-26: the bass / mid / treble meters "all similar level ... like white noise"; "can
+  // we show all of the available tracks? which tracks have signal or emptiness"): one scrolling strip per track, the
+  // last 4 seconds, the playhead at the right edge. Events are ticks, the envelope is blocks, curves are lines; the live
+  // bands (what MilkDrop hears) are measured in dB on a fixed scale (-70 to -10 dBFS), so loud and quiet really differ.
+  // (The first meters divided each band by its own average, as MilkDrop does, which always hovers near 1.0.)
+  const LIVE = 240, live = [new Float32Array(LIVE), new Float32Array(LIVE), new Float32Array(LIVE)];
+  let liveI = 0, mdState = "";
+  function meters(show, now) {
+    if (!meterCv) return;
+    meterCv.style.display = show ? "block" : "none";
+    if (!show) return;
+    // live bands: power in each band from the analyser, in dB, scaled 0..1 over -70..-10 dBFS
+    if (au._zan) {
+      const an = au._zan[0], f = new Float32Array(an.frequencyBinCount), hz = an.context.sampleRate / an.fftSize;
+      an.getFloatFrequencyData(f);
+      const band = (a, b) => { let pw = 0; for (let i = Math.max(1, Math.floor(a / hz)); i < Math.min(f.length, Math.ceil(b / hz)); i++) pw += Math.pow(10, f[i] / 10); return 10 * Math.log10(pw + 1e-12); };
+      [band(20, 250), band(250, 4000), band(4000, 16000)].forEach((db, k) => { live[k][liveI % LIVE] = Math.max(0, Math.min(1, (db + 70) / 60)); });
+      liveI++;
+    }
+    const W = meterCv.width, rows = [
+      ["beats", "ev", beats], ["snare", "ev", snares], ["envelope", "gate", gate], ["bass low", "cv", bass], ["highs", "cv", highs],
+      ["notes", "notes", notes], ["live bass", "live", 0], ["live mid", "live", 1], ["live treble", "live", 2]];
+    const RH = 20, top = 4, H = top + rows.length * RH + 18, X0 = 78, WW = W - X0 - 6, SPAN = 4;
+    if (meterCv.height !== H) meterCv.height = H;
+    const g = meterCv.getContext("2d"); g.clearRect(0, 0, W, H); g.font = "11px Segoe UI, sans-serif";
+    const xt = t => X0 + (t - (now - SPAN)) / SPAN * WW;
+    rows.forEach(([name, kind, d], r) => {
+      const y = top + r * RH, has = kind === "live" ? !!au._zan : kind === "ev" ? d.length > 0 : !!d;
+      g.fillStyle = has ? "#ccc" : "#666"; g.fillText(name, 6, y + 14);
+      g.fillStyle = "#ffffff0d"; g.fillRect(X0, y + 2, WW, RH - 4);
+      if (!has) { g.fillStyle = "#666"; g.fillText("empty", X0 + 4, y + 14); return; }
+      g.fillStyle = g.strokeStyle = ["#9ab8ff", "#7dffa0", "#ffd27a", "#ff8ad0", "#c9a3ff", "#ffe08a", "#ff8a5c", "#ffd25c", "#7ad0ff"][r];
+      if (kind === "ev") {
+        let lo = 0, hi = d.length; while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] < now - SPAN) lo = m + 1; else hi = m; }
+        for (let i = lo; i < d.length && d[i] <= now; i++) g.fillRect(xt(d[i]), y + 3, 2, RH - 6);
+      } else if (kind === "gate") {
+        d.times.forEach((t, i) => { const a = Math.max(t, now - SPAN), b = Math.min(t + d.durs[i], now); if (b > a) g.fillRect(xt(a), y + 5, xt(b) - xt(a), RH - 10); });
+      } else if (kind === "cv" || kind === "notes") {
+        g.beginPath();
+        for (let k = 0; k <= 80; k++) {
+          const t = now - SPAN + k / 80 * SPAN;
+          let v = 0;
+          if (kind === "cv") v = curveAt(d, t);
+          else { const fi = Math.floor((t - d.t0) / d.dt); if (fi >= 0 && (fi + 1) * 4 <= d.data.length) v = ALPH.indexOf(d.data[fi * 4 + 1]) / 63; }
+          const yy = y + RH - 3 - v * (RH - 6); k ? g.lineTo(xt(t), yy) : g.moveTo(xt(t), yy);
+        }
+        g.stroke();
+      } else {
+        const buf = live[d]; g.beginPath();
+        for (let k = 0; k < LIVE; k++) { const v = buf[(liveI + k) % LIVE], x = X0 + k / (LIVE - 1) * WW, yy = y + RH - 3 - v * (RH - 6); k ? g.lineTo(x, yy) : g.moveTo(x, yy); }
+        g.stroke();
+      }
+    });
+    g.fillStyle = "#fff"; g.fillRect(X0 + WW - 1, top, 1, rows.length * RH);          // now
+    g.fillStyle = mdState.startsWith("error") ? "#ff8a8a" : "#888"; g.fillText(mdState ? "MilkDrop: " + mdState : "", 6, H - 5);
+  }
+  // M: MilkDrop (Steve 2026-12-26 12:54, Phase 1 exploration): the classic Winamp visualizer's presets through
+  // butterchurn (MIT, a WebGL port), loaded only when scene M is picked (about 0.85 MB from the jsDelivr CDN). Unlike
+  // our scenes it knows nothing of the tape's lanes: it listens to the sound itself, through the site's audio engine
+  // (zeta.js routes every tape from this site; a tape played from archive.org cannot be listened to this way).
+  const BC = "https://cdn.jsdelivr.net/npm/butterchurn@2.6.7/lib/butterchurn.min.js";
+  const BCP = "https://cdn.jsdelivr.net/npm/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js";
+  const loadScript = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  async function loadMilk() {
+    if (mdLoading) return;
+    if (!au._zg) { mdState = "waiting for the sound (play)"; if (mdMsg !== "play first") { mdMsg = "play first"; panelDiv && panelDiv._render(); } return; }
+    mdLoading = true; mdState = "loading";
+    try {
+      if (!window.butterchurn) await loadScript(BC);
+      if (!window.butterchurnPresets) await loadScript(BCP);
+      const bc = window.butterchurn.default || window.butterchurn, bp = window.butterchurnPresets.default || window.butterchurnPresets;
+      mdPresets = bp.getPresets(); mdNames = Object.keys(mdPresets).sort();
+      // butterchurn draws into the canvas's own pixels but never sizes the canvas: size it here (Steve 2026-12-26: the
+      // lower half stayed black; the 300 x 150 default canvas showed only a dark corner of the preset)
+      mdCanvas.width = innerWidth; mdCanvas.height = innerHeight;
+      md = bc.createVisualizer(au._zg.context, mdCanvas, {width: innerWidth, height: innerHeight, pixelRatio: 1});
+      md.connectAudio(au._zg);
+      mdCur = mdPresets[set.mdp] ? set.mdp : mdNames[Math.floor(Math.random() * mdNames.length)];
+      set.mdp = mdCur; save(); md.loadPreset(mdPresets[mdCur], 0);
+      mdMsg = "";
+    } catch (e) { mdMsg = "MilkDrop could not load (" + e + ")"; mdState = "error " + e; }
+    mdLoading = false; if (panelDiv && panelDiv._render) panelDiv._render();
   }
   function onResize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight); mat.uniforms.uAspect.value = innerWidth / innerHeight;
+    if (md) { mdCanvas.width = innerWidth; mdCanvas.height = innerHeight; md.setRendererSize(innerWidth, innerHeight); }
     for (const o of spaceObjs) { o.cam.aspect = innerWidth / innerHeight; o.cam.updateProjectionMatrix(); } }
   function onKey(e) { if (e.key === "Escape") { e.preventDefault(); shut(); } }
   function shut() {
     cancelAnimationFrame(raf); removeEventListener("resize", onResize); removeEventListener("keydown", onKey, true);
     if (renderer) { renderer.dispose(); renderer = null; }
+    md = null; mdCur = "";                                         // its canvas goes with the root; a new one next time
     if (root) { root.remove(); root = null; }
   }
   return {open, shut, isOpen: () => !!root};

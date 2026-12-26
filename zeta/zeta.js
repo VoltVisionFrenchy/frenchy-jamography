@@ -23,7 +23,7 @@
   // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); folders named in words (22:10): story/, fans/,
   // progress/, gallery/; the old Greek-named folders (and home/) only forward to them
   const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["fans/", "&gamma;", "Fans"],
-                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"]];
+                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Playground"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
