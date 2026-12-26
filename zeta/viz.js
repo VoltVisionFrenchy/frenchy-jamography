@@ -31,8 +31,8 @@ window.zetaViz = (function () {
   const save = () => localStorage.setItem("zetaViz", JSON.stringify(set));
   // presets (Steve 2026-12-26): a preset is every look setting (not the panel's own state); saved by Steve on the laptop
   // into zeta/viz-presets.json, which every visitor's Viz lists after a Publish
-  let presets = [], presetsApplied = false;
-  const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab"].includes(k)));
+  let presets = [], presetsApplied = false, curPreset = "", pSwitch = 0;
+  const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab", "meters", "pcyc"].includes(k)));
   const laptop = location.hostname === "127.0.0.1" && location.pathname.startsWith("/site/");
   async function loadPresets() {
     try {
@@ -222,7 +222,7 @@ window.zetaViz = (function () {
       bass = j.lanes.find(l => l.kind === "curve" && /^bass low/i.test(l.label)) || null;
       spec = j.lanes.find(l => l.kind === "spectrum") || null;
       notes = j.lanes.find(l => l.kind === "notes") || null;
-      gate = j.lanes.find(l => l.kind === "gate" && /envelope/i.test(l.label)) || null;   // frenchy-bass-envelope (holds)
+      gate = j.lanes.find(l => l.kind === "gate" && /bass/i.test(l.label)) || null;   // frenchy-bass-notes (holds; was "envelope")
       highs = j.lanes.find(l => l.kind === "curve" && /^highs/i.test(l.label)) || null;
       bassTone = j.lanes.find(l => l.kind === "curve" && /^bass tone/i.test(l.label)) || null;
       if (bassTone) {
@@ -276,8 +276,9 @@ window.zetaViz = (function () {
         chips("ooze", t => t.cv) + L("opacity", `<select data-opa="ooze" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0.75, 1], set.opa.ooze ?? 1, v => v ? Math.round(v * 100) + "%" : "off")}</select>`) + 
         L("ahead", `<select data-off="ooze" title="the visual runs this far ahead of the sound" style="${sel}">${opt([0, 0.0625, 0.125, 0.25, 0.5, 1], set.offB.ooze || 0, v => v ? "+" + beatsTxt(v) : "0")}</select>`) +
         L("combine", col("ozComb", [["x", "multiply"], ["max", "loudest"]], set.ozComb)) +
-        L("direction", col("ozDir", named(["down", "up", "around"]), set.ozDir)) +
+        L("area", col("ozDir", [["down", "lower"], ["up", "upper"], ["around", "full"]], set.ozDir)) +
         L("look", col("blook", [["ooze", "ooze"], ["milkdrop", "MilkDrop"]], set.blook)) +
+        (set.blook === "milkdrop" && mdNames.length ? L("preset", col("mdp", mdNames.map(n => [n, n.length > 40 ? n.slice(0, 38) + "..." : n]), set.mdp || mdCur)) : "") +
         L("speed", `<select data-k="bratio" style="${sel}">${opt([0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4], set.bratio, v => v === 1 ? "= beat" : v + "x beat")}</select>`) +
         L("colour", col("bcolor", named([...Object.keys(COLORS), "rainbow", "blanket"]), set.bcolor))],
       ["rain", "Element 4: Rain", "track: notes E3-E7 (sweep: spectrum)", () =>
@@ -287,6 +288,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         L("sens", `<select data-k="rsens" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2], set.rsens, v => ({0.125: "1/8", 0.25: "1/4", 0.5: "1/2"}[v] || v))}</select>`) +
         L("follow", `<select data-k="followB" title="sweep mode: how fast the curtain follows" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2, 4], set.followB, beatsTxt)}</select>`)],
       ["presets", "Presets", "", () =>
+        L("cycle", `<select data-k="pcyc" title="move to the next preset every N beats" style="${sel}">${opt([0, 8, 16, 32, 64], set.pcyc || 0, v => v ? "every " + v + " beats" : "off")}</select>`) +
         presets.map(x => `<button type="button" data-pre="${x.name.replace(/"/g, "&quot;")}" style="${tabCss(false)}">${x.name}</button>` +
           (laptop ? `<button type="button" data-del="${x.name.replace(/"/g, "&quot;")}" title="delete" style="${tabCss(false)};padding:3px 7px">\u2715</button>` : "")).join("") +
         (laptop ? `<button type="button" data-savepre style="${tabCss(true)}">\u2795 save</button>` : "")],
@@ -318,7 +320,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         x.addEventListener("keydown", e => e.stopPropagation()); });
       div.querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {
         const x = presets.find(p => p.name === b.dataset.pre); if (!x) return;
-        Object.assign(set, x.set, {panel: set.panel, tab: set.tab}); save(); ringKey = ""; rosKeyReset(); render();
+        applyPreset(x); pSwitch = null; save();            // the cycle restarts from this preset
       });
       div.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
         if (!confirm("Delete the preset \u201c" + b.dataset.del + "\u201d?")) return;
@@ -347,7 +349,16 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     return div;
   }
 
-  async function open(audio) {
+  // apply a preset's look, keeping the panel, the monitor and the cycle as they are
+  function applyPreset(x) {
+    const keep = {panel: set.panel, tab: set.tab, meters: set.meters, pcyc: set.pcyc};
+    Object.assign(set, x.set, keep); ringKey = ""; rosKeyReset(); curPreset = x.name;
+    if (panelDiv && panelDiv._render) panelDiv._render();
+  }
+  // open(audio, opts): a page may set this session's monitor and preset cycle (the Playground, Steve 2026-12-26:
+  // "default the monitor to off; default to cycling through the presets")
+  async function open(audio, opts) {
+    if (opts) { if (opts.monitor) set.meters = opts.monitor; if (opts.cycle != null) set.pcyc = opts.cycle; }
     au = audio;
     if (!three) three = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js");
     await loadBeats(au.dataset.file || "");
@@ -366,7 +377,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     const ros = document.createElement("canvas");
     ros.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none";
     mdCanvas = document.createElement("canvas");
-    mdCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:none";
+    mdCanvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;display:none";
     meterCv = document.createElement("canvas"); meterCv.width = 360; meterCv.height = 200;
     meterCv.style.cssText = "position:absolute;left:12px;top:12px;background:#000a;border-radius:10px;display:none";
     meterCv.title = "every track, the last 4 seconds; grey = empty for this tape";
@@ -387,8 +398,8 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     const info = root.querySelector("[data-info]");
     // what this tape has, as one-word pills (green = there, grey = not yet)
     const pill = (on, w) => `<span style="font-size:11px;margin-right:4px;padding:0 7px;border-radius:9px;border:1px solid ${on ? "#6fcf7f" : "#555"};color:${on ? "#bfe8c6" : "#777"}">${w}</span>`;
-    info.parentElement._info = info.innerHTML = pill(beats.length, "beats") + pill(snares.length, "snare") + pill(gate, "envelope") +
-      pill(bass, "bass") + pill(highs, "highs") + pill(notes, "notes");
+    info.parentElement._info = info.innerHTML = pill(beats.length, "beats") + pill(snares.length, "snare") + pill(gate, "bass notes") +
+      pill(bass, "bass") + pill(highs, "highs") + pill(notes, "melody");
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const fs0 = performance.now();
@@ -435,6 +446,12 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       u.uLfoOn.value = set.lfoB ? 1 : 0;
       u.uLfoPh.value = set.lfoB ? 6.2831853 * (beatPos ?? clk * 2) / set.lfoB : 0;
       // the ring events (Steve 2026-12-26): the chosen track; on the master beats, the chosen rhythm laid on the beat grid
+      if (pSwitch == null || pSwitch > clk) pSwitch = clk;
+      if (set.pcyc && presets.length > 1 && clk - pSwitch >= set.pcyc * 2) {     // clk counts half beats
+        pSwitch = clk;
+        const i = presets.findIndex(x => x.name === curPreset);
+        applyPreset(presets[(i + 1) % presets.length]);
+      }
       const rgk = [set.trk.rings, set.trk.stars, set.ringDiv, beats.length, snares.length, gate ? gate.times.length : 0].join("|");
       if (rgk !== ringKey) { ringKey = rgk; ringT = eventsOf("rings").map(e => e[0]); starEv = eventsOf("stars"); }
       // the ages of the most recent ring events (in half beats since each one), newest first; -1 = empty slot
@@ -524,12 +541,19 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       const mdOn = set.scene === "M" || (set.scene === "A" && set.blook === "milkdrop");
       mdCanvas.style.display = mdOn ? "block" : "none";
       // the bass's MilkDrop look (Steve 2026-12-26): the same visualizer, shown in the lower half only, over scene A
-      mdCanvas.style.clipPath = set.scene === "M" ? "none" : "inset(50% 0 0 0)";
+      // the bass's MilkDrop look: the whole preset squeezed into the lower half (not the bottom of a full-screen
+      // picture: most presets put their action in the middle, so that half was nearly all black), blended with
+      // "screen" so its black parts let the scene show through (Steve 2026-12-26: "milkdrop still broken for ooze")
+      // Element 3's area follows its direction (Steve 2026-12-26: "lower, upper, full/around") for MilkDrop too
+      const half = set.scene !== "M" && set.ozDir !== "around", mdW = innerWidth, mdH = half ? Math.round(innerHeight / 2) : innerHeight;
+      mdCanvas.style.top = half && set.ozDir !== "up" ? "50%" : "0"; mdCanvas.style.height = half ? "50%" : "100%";
+      mdCanvas.style.mixBlendMode = set.scene !== "M" ? "screen" : "normal";
+      if (md && (mdCanvas.width !== mdW || mdCanvas.height !== mdH)) { mdCanvas.width = mdW; mdCanvas.height = mdH; md.setRendererSize(mdW, mdH); }
       meters(set.meters === "on", now);
       if (mdOn && set.scene !== "M") {
         if (!md) loadMilk();
         else { if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 2.0); }
-               try { md.render(); mdState = "ok, " + mdCur.slice(0, 30); } catch (e) { mdState = "error " + e; } }
+               mdRender(set.bratio || 1); }
       }
       if (set.scene === "M") {
         if (!md) loadMilk();
@@ -538,7 +562,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
           if (set.mdcyc && clk - mdSwitch >= set.mdcyc * 2) {           // clk counts half beats
             set.mdp = mdNames[Math.floor(Math.random() * mdNames.length)]; save(); if (panelDiv && panelDiv._render) panelDiv._render();
           }
-          try { md.render(); mdState = "ok, " + mdCur.slice(0, 30); } catch (e) { mdState = "error " + e; }
+          mdRender(1);
         }
       } else if (set.scene === "B") { space.step(now, ages); renderer.render(space.scene, space.cam); }
       else if (set.scene === "C") { blizzard.step(now, ages); renderer.render(blizzard.scene, blizzard.cam); }
@@ -662,7 +686,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   const TRACKS = [
     {id: "beats", name: "master beats", ev: () => beats},
     {id: "snare", name: "laczi-snare", ev: () => snares},
-    {id: "envelope", name: "frenchy-bass-envelope", ev: () => gate ? gate.times : [], cv: t => gateAt(t)},
+    {id: "envelope", name: "frenchy-bass-notes", ev: () => gate ? gate.times : [], cv: t => gateAt(t)},
     {id: "bass", name: "bass low (30-120 Hz)", cv: t => bass ? curveAt(bass, t) : 0},
     {id: "highs", name: "highs (4-10 kHz)", cv: t => highs ? curveAt(highs, t) : 0},
   ];
@@ -741,8 +765,8 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       liveI++;
     }
     const W = meterCv.width, rows = [
-      ["beats", "ev", beats], ["snare", "ev", snares], ["envelope", "gate", gate], ["bass low", "cv", bass], ["highs", "cv", highs],
-      ["notes", "notes", notes], ["live bass", "live", 0], ["live mid", "live", 1], ["live treble", "live", 2]];
+      ["beats", "ev", beats], ["snare", "ev", snares], ["bass notes", "gate", gate], ["bass low", "cv", bass], ["highs", "cv", highs],
+      ["melody", "notes", notes], ["live bass", "live", 0], ["live mid", "live", 1], ["live treble", "live", 2]];
     const RH = 20, top = 4, H = top + rows.length * RH + 18, X0 = 78, WW = W - X0 - 6, SPAN = 4;
     if (meterCv.height !== H) meterCv.height = H;
     const g = meterCv.getContext("2d"); g.clearRect(0, 0, W, H); g.font = "11px Segoe UI, sans-serif";
@@ -784,6 +808,18 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   const BC = "https://cdn.jsdelivr.net/npm/butterchurn@2.6.7/lib/butterchurn.min.js";
   const BCP = "https://cdn.jsdelivr.net/npm/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js";
   const loadScript = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  // MilkDrop's speed (Steve 2026-12-26: "the speed setting doesn't change the MilkDrop speed"): presets move a step
+  // per rendered frame, so speed = how many MilkDrop frames per screen frame: the knob times the tempo (1 at 120 bpm),
+  // e.g. 2x renders twice a frame, 0.25x renders every 4th frame (the picture holds in between)
+  let mdAcc = 0;
+  function mdRender(k) {
+    mdAcc += Math.min(4, k * 0.5 / per);
+    let n = 0;
+    try {
+      while (mdAcc >= 1 && n < 4) { md.render({elapsedTime: 1 / 60}); mdAcc -= 1; n++; }
+      mdState = "ok, " + mdCur.slice(0, 30);
+    } catch (e) { mdState = "error " + e; }
+  }
   async function loadMilk() {
     if (mdLoading) return;
     if (!au._zg) { mdState = "waiting for the sound (play)"; if (mdMsg !== "play first") { mdMsg = "play first"; panelDiv && panelDiv._render(); } return; }
@@ -805,7 +841,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     mdLoading = false; if (panelDiv && panelDiv._render) panelDiv._render();
   }
   function onResize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight); mat.uniforms.uAspect.value = innerWidth / innerHeight;
-    if (md) { mdCanvas.width = innerWidth; mdCanvas.height = innerHeight; md.setRendererSize(innerWidth, innerHeight); }
+    if (md) { mdCanvas.width = 1; }                         // the frame loop sizes it again for the current look
     for (const o of spaceObjs) { o.cam.aspect = innerWidth / innerHeight; o.cam.updateProjectionMatrix(); } }
   function onKey(e) { if (e.key === "Escape") { e.preventDefault(); shut(); } }
   function shut() {

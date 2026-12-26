@@ -112,7 +112,7 @@
    "at": "2026-12-26 17:12"
   },
   {
-   "name": "03-nice",
+   "name": "04-awesome",
    "set": {
     "decayB": 4,
     "noise": 0.3,
@@ -131,11 +131,11 @@
     "rsize": 0.6,
     "rmot": 1,
     "scene": "A",
-    "mdp": "Geiss - Spiral Artifact",
+    "mdp": "Flexi - truly soft piece of software - this is generic texturing (Jelly) ",
     "mdcyc": 0,
     "ringDiv": "beat",
     "strobe": "off",
-    "blook": "ooze",
+    "blook": "milkdrop",
     "meters": "on",
     "trk": {
      "rings": [
@@ -162,13 +162,131 @@
     },
     "opa": {
      "field": 1,
-     "rings": 1,
-     "stars": 1,
-     "ooze": 0.1,
+     "rings": 0.75,
+     "stars": 0.5,
+     "ooze": 1,
      "rain": 1
     }
    },
-   "at": "2026-12-26 17:19"
+   "at": "2026-12-26 17:42"
+  },
+  {
+   "name": "05-psych",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 0.5,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 0.25,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Flexi - area 51",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "meters": "on",
+    "trk": {
+     "rings": [
+      "snare"
+     ],
+     "stars": [
+      "snare"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 8,
+    "res": 0.5,
+    "spath": "wave",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.75,
+     "stars": 0.5,
+     "ooze": 1,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-26 17:48"
+  },
+  {
+   "name": "06-awesome",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 0.5,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "martin [shadow harlequins shape code] - fata morgana",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "meters": "on",
+    "trk": {
+     "rings": [
+      "snare"
+     ],
+     "stars": [
+      "snare"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 8,
+    "res": 0.5,
+    "spath": "wave",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.75,
+     "stars": 0.5,
+     "ooze": 1,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-26 18:06"
   }
  ],
  "default": "02-nice"

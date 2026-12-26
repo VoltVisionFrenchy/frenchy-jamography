@@ -51,7 +51,8 @@
     if (au.currentTime < SET.from || au.currentTime >= SET.to) au.currentTime = SET.from;
     au.play();
     await viz();
-    if (!zetaViz.isOpen()) zetaViz.open(au);
+    // for testing (Steve 2026-12-26): the monitor off, and the presets in turn, a new one every 16 beats
+    if (!zetaViz.isOpen()) zetaViz.open(au, {monitor: "off", cycle: 16});
   };
 })();
 </script>
