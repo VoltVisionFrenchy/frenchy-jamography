@@ -164,18 +164,18 @@
       // route as Recording Markup's button, only on Steve's click and after a confirm. Everything edit mode does is saved
       // as it happens (passes, ratings, sound), so there is no unsaved state to check first.
       const pub = document.createElement("button"); pub.type = "button";
-      pub.style.cssText = css + ";background:#6fcf7f;color:#111;border-color:#6fcf7f;font-weight:700";
-      pub.textContent = "⇧ Publish"; pub.title = "put everything saved on the public site (both repos); asks first";
+      pub.style.cssText = css + ";color:#6fcf7f;border-color:#6fcf7f;line-height:1.25";   // shaped like its neighbours (Steve: "a little weird")
+      pub.innerHTML = "⇧<br>Publish"; pub.title = "put everything saved on the public site (both repos); asks first";
       pub.onclick = async () => {
         pub.blur();
         if (!confirm("Publish to the public site?\n\nThe saved markup and the site pages go to both repos; live in 1 to 3 minutes.")) return;
-        pub.disabled = true; pub.textContent = "publishing...";
+        pub.disabled = true; pub.innerHTML = "⇧<br>wait...";
         try {
           const j = await (await fetch("/publish", {method: "POST"})).json();
           if (j.ok) say("Published " + j.stamp + ": " + (j.log || []).join("; "));
           else say("PUBLISH FAILED: " + j.error + " " + (j.log || []).join("; "), true);
         } catch (e) { say("PUBLISH FAILED: " + e, true); }
-        pub.disabled = false; pub.textContent = "⇧ Publish";
+        pub.disabled = false; pub.innerHTML = "⇧<br>Publish";
       };
       cal.append(pub);
       cal.querySelectorAll("button").forEach(nofocus);

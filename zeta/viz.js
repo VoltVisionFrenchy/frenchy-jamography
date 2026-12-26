@@ -251,9 +251,20 @@ window.zetaViz = (function () {
       while (lo < hi) { const m = (lo + hi + 1) >> 1; if (beats[m] <= now) lo = m; else hi = m - 1; }
       const gap = beats.length > 1 && beats[lo] <= now && lo + 1 < beats.length ? beats[lo + 1] - beats[lo] : 0;
       const inBeat = gap > 0.2 && gap < 2;
-      if (inBeat) per = gap;
       const beatPos = inBeat ? lo + (now - beats[lo]) / gap : null;
       const tf = performance.now(), dtf = Math.min(0.1, (tf - lastFrame) / 1000); lastFrame = tf;
+      // the tempo: the median of the 8 beat gaps around now, eased over about 2 s. Taking the single gap made the rings
+      // jump backwards whenever a gap was longer than the last (Steve 2026-12-26: "stuttering backwards" in a syncopated
+      // intro), because a ring's radius is its age divided by the tempo
+      if (inBeat) {
+        const gs = [];
+        for (let i = Math.max(0, lo - 4); i < Math.min(beats.length - 1, lo + 4); i++) {
+          const g = beats[i + 1] - beats[i]; if (g > 0.2 && g < 2) gs.push(g);
+        }
+        gs.sort((a, b) => a - b);
+        const target = gs.length ? gs[gs.length >> 1] : gap;
+        per += (target - per) * (1 - Math.exp(-dtf / 2));
+      }
       clk += dtf * 0.5 / per;                                    // the beat clock, in half beats
       const U = sec => sec * 0.5 / per;                          // seconds of music -> half beats
       eff.per = per; eff.decay = set.decayB * 0.5; eff.sdecay = set.sdecayB * 0.5; eff.sdecaySec = set.sdecayB * per;
