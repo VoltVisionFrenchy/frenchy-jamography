@@ -365,6 +365,40 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   }
   // open(audio, opts): a page may set this session's monitor and preset cycle (the Playground, Steve 2026-12-26:
   // "default the monitor to off; default to cycling through the presets")
+  // the transport (Steve 2026-12-27, on the phone: "no playback control? play/pause/navigate ... you don't know what's
+  // playing"): what is playing (song, show) and previous song / play-pause / next song, bottom centre over the Viz (top centre, clear of the settings and the close button)
+  let songsData = null;
+  function transport() {
+    const bar = document.createElement("div");
+    bar.style.cssText = "position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;" +
+      "font:13px Segoe UI,sans-serif;color:#ddd;background:#000a;padding:6px 12px;border-radius:22px;max-width:min(calc(100vw - 130px),560px)";
+    const b = (t, title, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.title = title;
+      x.style.cssText = "font:18px Segoe UI Symbol,Segoe UI,sans-serif;width:38px;height:38px;border-radius:50%;border:1px solid #777;background:#111c;color:#eee;cursor:pointer;flex:none";
+      x.addEventListener("mousedown", e => e.preventDefault()); x.onclick = () => { x.blur(); fn(); }; bar.appendChild(x); return x; };
+    const starts = () => { const sh = songsData && songsData.shows.find(s => s.file === au.dataset.file);
+      return sh ? {sh, list: sh.songs.filter(x => !/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(x.title))} : null; };
+    const jump = dir => { const st = starts(), now = au.currentTime || 0;
+      if (!st || !st.list.length) { au.currentTime = Math.max(0, now + dir * 10); return; }
+      const T = st.list.map(x => x.start);
+      if (dir > 0) { const n = T.find(t => t > now + 0.5); if (n != null) au.currentTime = n; }
+      else { const p = T.filter(t => t < now - 3); au.currentTime = p.length ? p[p.length - 1] : 0; } };
+    b("\u23EE", "previous song", () => jump(-1));
+    const pp = b("\u23EF", "play or pause", () => au.paused ? au.play() : au.pause());
+    b("\u23ED", "next song", () => jump(1));
+    const lab = document.createElement("div"); lab.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25";
+    bar.appendChild(lab);
+    const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+    const upd = () => {
+      if (!root) return clearInterval(tick);
+      pp.textContent = au.paused ? "\u25B6" : "\u23F8";
+      const st = starts(), now = au.currentTime || 0;
+      const song = st ? st.list.filter(x => x.start <= now + 0.2).pop() : null;
+      lab.innerHTML = `<b>${song ? song.title : ""}</b><br><span style="color:#aaa;font-size:12px">${st ? (st.sh.short || st.sh.where) : ""} \u00b7 ${mm(now)}</span>`;
+    };
+    const tick = setInterval(upd, 500); upd();
+    if (!songsData) fetch(new URL("songs.json", here), {cache: "no-cache"}).then(r => r.json()).then(d => { songsData = d; upd(); }).catch(() => {});
+    return bar;
+  }
   async function open(audio, opts) {
     if (opts) { if (opts.monitor) set.meters = opts.monitor; if (opts.cycle != null) set.pcyc = opts.cycle; }
     au = audio;
@@ -389,7 +423,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     meterCv = document.createElement("canvas"); meterCv.width = 360; meterCv.height = 200;
     meterCv.style.cssText = "position:absolute;left:12px;top:12px;background:#000a;border-radius:10px;display:none";
     meterCv.title = "every track, the last 4 seconds; grey = empty for this tape";
-    root.append(renderer.domElement, mdCanvas, ros, meterCv, close, panel());
+    root.append(renderer.domElement, mdCanvas, ros, meterCv, close, panel(), transport());
     let rosKey = "", rosT = 0;
     rosKeyReset = () => { rosKey = ""; };
     document.body.appendChild(root);
@@ -652,7 +686,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   }
   // the rosette (Steve 2026-12-26: "add the rosette in the middle, top of everything, with an opacity and size"): the
   // sticker's figure from zeta/rosette/ (13 loops, wheel 8, hole 0.49, a loop pointing straight down), drawn once on a
-  // 2D canvas over the Viz. Moving by default (Steve 2026-12-26: "slowly moving, undulating"): as on the rosette page's
+  // 2D canvas over the Viz (top centre, clear of the settings and the close button). Moving by default (Steve 2026-12-26: "slowly moving, undulating"): as on the rosette page's
   // Motion slider, the hole breathes, the loops swirl (a phase shift, so the line always closes) and the figure turns,
   // all on the beat clock; "still" draws it once
   function sizeRosette(cv) {

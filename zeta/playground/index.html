@@ -30,11 +30,14 @@
     <p>Big Blue Ball 2, New Year's Eve 1998: <strong>Prez</strong> into <strong>Bee</strong></p>
     <button class="go" id="go" type="button">&#9654; Sound and Viz</button>
     <div class="small">Turn the sound up. Esc or the &#10005; closes the Viz; the knobs at the bottom are yours.</div>
+    <div id="np" style="display:none;margin-top:22px;align-items:center;justify-content:center;gap:10px">
+      <button id="pp" type="button" class="go" style="font-size:1rem;padding:8px 16px">&#9208;</button>
+      <span id="nptxt" style="color:var(--dim)"></span></div>
   </div>
   <audio id="au" preload="metadata"></audio>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=ac9a93d5"></script>
+<script src="../zeta.js?v=328d0733"></script>
 <script>
 (function(){
   const SET = {file: "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3", from: 852, to: 1346};   // Prez 14:12 to the end of Bee
@@ -42,9 +45,16 @@
   au.dataset.file = SET.file;
   au.src = (window.zetaSrc ? zetaSrc(SET.file) : "../audio/" + SET.file);
   au.addEventListener("timeupdate", () => { if (au.currentTime >= SET.to) au.pause(); });
+  // after the Viz closes: what is playing, play/pause, and the big button goes back into the Viz (Steve 2026-12-27)
+  const np = document.getElementById("np"), pp = document.getElementById("pp"), txt = document.getElementById("nptxt");
+  const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+  const upd = () => { np.style.display = "flex"; pp.innerHTML = au.paused ? "&#9654;" : "&#9208;";
+    txt.textContent = (au.currentTime < 1053 ? "Prez" : "Bee") + " \u00b7 Big Blue Ball 2 \u00b7 " + mm(au.currentTime) + " / " + mm(SET.to); };
+  ["play", "pause", "timeupdate"].forEach(ev => au.addEventListener(ev, upd));
+  pp.onclick = () => au.paused ? au.play() : au.pause();
   const viz = () => new Promise(ok => {
     if (window.zetaViz) return ok();
-    const s = document.createElement("script"); s.src = "../viz.js?v=608337a0"; s.onload = ok; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "../viz.js?v=4cf757d9"; s.onload = ok; document.head.appendChild(s);
   });
   go.onclick = async () => {
     if (au.readyState < 1) await new Promise(ok => au.addEventListener("loadedmetadata", ok, {once: true}));
