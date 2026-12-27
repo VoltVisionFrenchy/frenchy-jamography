@@ -150,6 +150,55 @@
     // the lane editor's bar (GL#47): shown while a lane is edited; icons only (Steve 2026-12-26: no sentences)
     const edBar = document.createElement("div"); edBar.style.cssText = "display:none;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:3px;font:12px Segoe UI,sans-serif;color:#ccc;padding:2px 0";
     side.insertBefore(edBar, msgEl);
+    // The drone (Steve 2026-12-26, GL#37): "is the bass on G, is Prez in B?" is settled by ear, not by a detector: hold
+    // a note under the tape and hear whether it feels like home. Two clicks: the note button opens the keys; a key
+    // starts (or stops) a soft held tone; in "tap" mode a key just sounds once. Octave, level and tuning (A = 440 by
+    // default; the tapes run within about 0.5% of true speed, GL#31) are in the same row. Its own audio context, so it
+    // mixes under the tape without touching the tape's volume chain.
+    const droneBar = document.createElement("div");
+    droneBar.style.cssText = "display:none;flex-direction:column;gap:3px;font:12px Segoe UI,sans-serif;color:#ccc";
+    side.insertBefore(droneBar, msgEl);
+    let droneOpen = false, dctx = null, dNode = null, dNote = -1;
+    const dset = Object.assign({oct: 3, lvl: 0.25, a4: 440, mode: "hold"}, JSON.parse(localStorage.getItem("zetaDrone") || "{}"));
+    const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const hzOf = n => dset.a4 * Math.pow(2, (n + 12 * (dset.oct + 1) - 69) / 12);
+    function tone(n, secs) {
+      dctx = dctx || new AudioContext(); dctx.resume();
+      const f = hzOf(n), g = dctx.createGain(), lp = dctx.createBiquadFilter(), o1 = dctx.createOscillator(), o2 = dctx.createOscillator(), g2 = dctx.createGain();
+      o1.type = "sine"; o1.frequency.value = f; o2.type = "triangle"; o2.frequency.value = f * 2; g2.gain.value = 0.25;
+      lp.type = "lowpass"; lp.frequency.value = Math.min(4000, f * 6);
+      o1.connect(g); o2.connect(g2).connect(g); g.connect(lp).connect(dctx.destination);
+      const t = dctx.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(dset.lvl, t + 0.08);
+      o1.start(t); o2.start(t);
+      const stop = (at = dctx.currentTime) => { g.gain.cancelScheduledValues(at); g.gain.setValueAtTime(g.gain.value, at); g.gain.linearRampToValueAtTime(0, at + 0.15); o1.stop(at + 0.2); o2.stop(at + 0.2); };
+      if (secs) stop(t + secs);
+      return {stop, g};
+    }
+    function droneStop() { if (dNode) { dNode.stop(); dNode = null; } dNote = -1; }
+    function droneRender() {
+      droneBar.style.display = droneOpen ? "flex" : "none";
+      if (!droneOpen) { droneStop(); return; }
+      const save = () => localStorage.setItem("zetaDrone", JSON.stringify(dset));
+      const kb = n => { const on = n === dNote, black = NAMES[n].includes("#");
+        return `<button type="button" data-dk="${n}" title="${NAMES[n]}${dset.oct}" style="font:11px Segoe UI,sans-serif;width:21px;padding:2px 0;border-radius:4px;cursor:pointer;border:1px solid ${on ? "#ffd27a" : "#666"};background:${on ? "#6b5520" : black ? "#111" : "#333"};color:${on ? "#fff" : "#ccc"}">${NAMES[n].replace("#", "\u266F")}</button>`; };
+      const sel = (k, vals, fmt) => `<select data-dset="${k}" style="${css};margin-left:0;padding:1px 2px">${vals.map(v => `<option value="${v}"${v === dset[k] ? " selected" : ""}>${fmt(v)}</option>`).join("")}</select>`;
+      droneBar.innerHTML = `<div style="display:flex;gap:2px">${NAMES.map((_, n) => kb(n)).join("")}</div>` +
+        `<div style="display:flex;gap:3px;align-items:center;white-space:nowrap">` +
+        sel("mode", ["hold", "tap"], v => v) + sel("oct", [1, 2, 3, 4, 5], v => "oct " + v) +
+        sel("lvl", [0.05, 0.1, 0.25, 0.5, 0.8], v => "vol " + Math.round(v * 100)) +
+        sel("a4", [436, 438, 439, 440, 441, 442, 444], v => "A " + v) + `</div>`;
+      droneBar.querySelectorAll("[data-dk]").forEach(b => { nofocus(b); b.onclick = () => {
+        const n = +b.dataset.dk;
+        if (dset.mode === "tap") { tone(n, 0.9); return; }
+        if (n === dNote) droneStop(); else { droneStop(); dNode = tone(n); dNote = n; }
+        droneRender(); say(dNote >= 0 ? "drone " + NAMES[dNote] + dset.oct + " " + hzOf(dNote).toFixed(1) + " Hz" : "");
+      }; });
+      droneBar.querySelectorAll("[data-dset]").forEach(x => { x.addEventListener("keydown", e => e.stopPropagation()); x.onchange = () => {
+        const k = x.dataset.dset; dset[k] = k === "mode" ? x.value : +x.value; save(); x.blur();
+        if (dNote >= 0 && k !== "mode") { const n = dNote; droneStop(); dNode = tone(n); dNote = n; }   // retune the held note
+        droneRender();
+      }; });
+    }
     let ed = null;
     function gridSnap(t) {
       if (!ed || !ed.div) return t;
@@ -232,6 +281,9 @@
         pub.disabled = false; pub.innerHTML = "⇧<br>Publish";
       };
       cal.append(pub);
+      const dr = document.createElement("button"); dr.type = "button"; dr.style.cssText = css + (droneOpen ? ";border-color:#7aa2ff;color:#dde6ff" : "");
+      dr.textContent = "\u{1F3B5}"; dr.title = "the drone: a note to hold under the tape (and keys to tap)";
+      dr.onclick = () => { dr.blur(); droneOpen = !droneOpen; droneRender(); showCal(); }; cal.append(dr);
       cal.querySelectorAll("button").forEach(nofocus);
     };
     // Step 4, tap passes (Steve 2026-12-24 "how do I arm recording?"): Arm (or R), play, tap ; along with the tape.

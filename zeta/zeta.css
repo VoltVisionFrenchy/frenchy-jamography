@@ -87,7 +87,14 @@ nav.top span a.g b { font-size: 1.15rem; font-weight: 600; }
 nav.top span a.g small { font-size: .68rem; color: var(--dim); letter-spacing: .3px; }
 nav.top span a.g:hover small, nav.top span a.g.on small { color: inherit; }
 nav.top span a.g.on { background: var(--accent); color: #111; }
-@media (max-width: 500px) { nav.top span a.g { padding: 2px 7px 3px; min-width: 0; } nav.top span { gap: 4px; } }
+/* phones: all seven tabs on one row (Steve 2026-12-27: "Playground drops down"): they share the row equally, a little
+   less padding and a slightly smaller word under each letter */
+@media (max-width: 500px) {
+  nav.top span { gap: 3px; flex-wrap: nowrap; flex: 1 1 100%; }
+  nav.top span a.g { flex: 1 1 0; min-width: 0; padding: 2px 2px 3px; }
+  nav.top span a.g b { font-size: 1.05rem; }
+  nav.top span a.g small { font-size: .62rem; letter-spacing: 0; white-space: nowrap; }
+}
 #rosette { cursor: pointer; display: block; }
 
 /* merit badges (Steve 2026-12-05) */
@@ -561,12 +568,17 @@ main.hero .ctlrow .homeplay { flex: 0 1 auto; min-width: 0; } main.hero #homepla
    window less the tabs, the logo, the controls and the back link), and the room left over is shared equally by three gaps:
    tabs to logo, logo to picture, picture to controls. The logo's height is its width x 266/785. */
 main.hero .logo { margin: auto auto 0; }
+/* each height first in vh, then in dvh: a browser without dvh (TVs on Chromium before 108, older iPhones) keeps the vh
+   line instead of collapsing the box to nothing (2026-12-27, docs/compatibility-audit.md: the LG showed only captions) */
 main.hero figure.eraslides { flex: none; margin: auto auto 0; width: min(100%, 860px);
+  height: max(160px, calc(100vh - 40px - 14px - 56px - 96px - 3 * 18px - min(100vw - 40px, 774px, 135vh) * 0.316));
   height: max(160px, calc(100dvh - 40px - 14px - 56px - 96px - 3 * 18px - min(100vw - 40px, 774px, 135vh) * 0.316)); }
 main.hero .ctlrow { margin: auto auto 0; }
 main.hero .ctlrow + .eras { margin: 6px auto 4px; }
 @media (max-width: 560px) {   /* phones: a picture box no taller than a wide photo needs, so the spare room goes to the even gaps */
-  main.hero figure.eraslides { height: max(160px, min(calc(100dvh - 40px - 14px - 56px - 120px - 3 * 18px - (100vw - 40px) * 0.316),
+  main.hero figure.eraslides { height: max(160px, min(calc(100vh - 40px - 14px - 56px - 120px - 3 * 18px - (100vw - 40px) * 0.316),
+                                                      calc((100vw - 40px) * 0.85 + 22px)));
+                                height: max(160px, min(calc(100dvh - 40px - 14px - 56px - 120px - 3 * 18px - (100vw - 40px) * 0.316),
                                                       calc((100vw - 40px) * 0.85 + 22px))); } }
 
 /* VU meters at the right end of the player bar (Steve 2026-12-12 20:16) */

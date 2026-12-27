@@ -290,6 +290,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       ["presets", "Presets", "", () =>
         L("cycle", `<select data-k="pcyc" title="move to the next preset every N beats" style="${sel}">${opt([0, 8, 16, 32, 64], set.pcyc || 0, v => v ? "every " + v + " beats" : "off")}</select>`) +
         presets.map(x => `<button type="button" data-pre="${x.name.replace(/"/g, "&quot;")}" style="${tabCss(false)}">${x.name}</button>` +
+          (laptop ? `<button type="button" data-ren="${x.name.replace(/"/g, "&quot;")}" title="rename" style="${tabCss(false)};padding:3px 7px">\u270E</button>` : "") +
           (laptop ? `<button type="button" data-del="${x.name.replace(/"/g, "&quot;")}" title="delete" style="${tabCss(false)};padding:3px 7px">\u2715</button>` : "")).join("") +
         (laptop ? `<button type="button" data-savepre style="${tabCss(true)}">\u2795 save</button>` : "")],
       ["perf", "Speed", "", () =>
@@ -321,6 +322,13 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       div.querySelectorAll("[data-pre]").forEach(b => b.onclick = () => {
         const x = presets.find(p => p.name === b.dataset.pre); if (!x) return;
         applyPreset(x); pSwitch = null; save();            // the cycle restarts from this preset
+      });
+      div.querySelectorAll("[data-ren]").forEach(b => b.onclick = async () => {
+        const to = prompt("New name for \u201c" + b.dataset.ren + "\u201d:", b.dataset.ren); if (!to || !to.trim() || to.trim() === b.dataset.ren) return;
+        const r = await fetch("/viz-presets", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: b.dataset.ren, rename: to.trim()})});
+        if (!r.ok) { alert((await r.json().catch(() => ({}))).error || "rename failed"); return; }
+        if (curPreset === b.dataset.ren) curPreset = to.trim();
+        await loadPresets(); render();
       });
       div.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
         if (!confirm("Delete the preset \u201c" + b.dataset.del + "\u201d?")) return;

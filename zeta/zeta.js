@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "b1d6daae", "edit.js": "cefc0b31"};
+  const SUBV = {"viz.js": "608337a0", "edit.js": "ee0f1578"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -26,7 +26,7 @@
   // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); folders named in words (22:10): story/, fans/,
   // progress/, gallery/; the old Greek-named folders (and home/) only forward to them
   const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["fans/", "&gamma;", "Fans"],
-                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Playground"]];
+                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Viz"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
