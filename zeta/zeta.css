@@ -632,3 +632,15 @@ main.hero .hjump[hidden] { display: none; }
 .method th { color: #aaa; font-weight: 600; }
 .method .small { font-size: .8rem; color: #999; }
 .method ol { padding-left: 20px; }
+
+/* the player bar on phones (Steve 2026-12-27, phone walk: the name wrapped into a tall column, the volume control ran
+   under the level meter, the Viz button fell off, and the zoom buttons sat on the song names): row 1 holds play, time,
+   volume and Viz; the name moves to its own single line, cut short with an ellipsis; the zoom buttons go to the bottom
+   right of the waveform, clear of the song names */
+#np { min-width: 0; }
+@media (max-width: 560px) {
+  #nowbar .nbtop { flex-wrap: wrap; row-gap: 4px; gap: 8px; }
+  #nowbar .nbtop #np { order: 9; flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8rem; }
+  #nowbar .nbtop .boost .lv { min-width: 4.2em; }
+  .wzoom { top: auto !important; bottom: 20px; }
+}

@@ -12,6 +12,7 @@ window.ZetaWave = function (canvas, audio) {
   wrap.style.cssText = "position:relative";
   canvas.parentNode.insertBefore(wrap, canvas); wrap.appendChild(canvas);
   const bar = document.createElement("div");
+  bar.className = "wzoom";                                  // phones move it to the bottom right (zeta.css)
   bar.style.cssText = "position:absolute;right:2px;top:16px;display:flex;gap:3px;z-index:2";
   bar.innerHTML = [["in", "+", "zoom in (or mouse wheel)"], ["out", "&minus;", "zoom out"], ["all", "&#10530; Fit", "zoom to fit: show the whole tape"]]
     .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
