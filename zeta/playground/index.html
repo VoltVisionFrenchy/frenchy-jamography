@@ -37,7 +37,7 @@
   <audio id="au" preload="metadata"></audio>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=be8f07c0"></script>
+<script src="../zeta.js?v=9aa09ae5"></script>
 <script>
 (function(){
   const SET = {file: "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3", from: 852, to: 1346};   // Prez 14:12 to the end of Bee
@@ -54,7 +54,7 @@
   pp.onclick = () => au.paused ? au.play() : au.pause();
   const viz = () => new Promise(ok => {
     if (window.zetaViz) return ok();
-    const s = document.createElement("script"); s.src = "../viz.js?v=508129c0"; s.onload = ok; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "../viz.js?v=405310cf"; s.onload = ok; document.head.appendChild(s);
   });
   go.onclick = async () => {
     if (au.readyState < 1) await new Promise(ok => au.addEventListener("loadedmetadata", ok, {once: true}));

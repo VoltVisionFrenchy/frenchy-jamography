@@ -31,7 +31,7 @@ window.zetaViz = (function () {
   const save = () => localStorage.setItem("zetaViz", JSON.stringify(set));
   // presets (Steve 2026-12-26): a preset is every look setting (not the panel's own state); saved by Steve on the laptop
   // into zeta/viz-presets.json, which every visitor's Viz lists after a Publish
-  let presets = [], songPresets = [], seq = null, seqI = 0, curSong = "", presetsApplied = false, curPreset = "", pSwitch = 0;
+  let mdCycled = false, presets = [], songPresets = [], seq = null, timed = null, seqI = 0, curSong = "", presetsApplied = false, curPreset = "", pSwitch = 0;
   const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab", "meters", "pcyc"].includes(k)));
   const laptop = location.hostname === "127.0.0.1" && location.pathname.startsWith("/site/");
   async function loadPresets() {
@@ -292,9 +292,19 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         L("new song", col("newSong", [["random", "random preset"], ["keep", "keep"]], set.newSong || "random")) +
         (() => { const sg = songNow(); if (!sg) return "";
           const own = songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sg.start) < 1);
-          return `<div style="margin:4px 0">${sg.title}: ${own ? own.presets.join(" \u203a ") : "<span style='color:#888'>random</span>"}` +
-            (laptop ? ` <button type="button" data-seqadd style="${tabCss(false)}" title="add the preset showing now to this song's sequence">\u2795 ${curPreset || "current"}</button>` +
-                      (own ? ` <button type="button" data-seqclr style="${tabCss(false)}" title="clear this song's sequence">\u2715</button>` : "") : "") + `</div>`; })() +
+          const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
+          const nb = (k, d, i) => `<button type="button" data-nudge="${i}:${d}" style="${tabCss(false)};padding:1px 7px">${k}</button>`;
+          const rows = own ? own.presets.map((e, i) => e && e.at != null
+            ? `<div style="display:flex;align-items:center;gap:4px;margin:2px 0"><b style="min-width:7em">${e.name}</b>` +
+              (laptop ? `<input data-at="${i}" value="${fmt(e.at)}" title="the moment (minutes:seconds on the tape); type and press Enter" style="${sel};width:6.5em;margin:0">` +
+                nb("\u25B6", "play", i).replace('data-nudge="' + i + ':play"', 'data-from="' + i + '"') + nb("-1", -1, i) + nb("-0.5", -0.5, i) + nb("+0.5", 0.5, i) + nb("+1", 1, i) +
+                `<button type="button" data-tostart="${i}" title="put this mark exactly on the song's start" style="${tabCss(false)};padding:1px 7px">\u21E4 start</button>` +
+                `<button type="button" data-seqdel="${i}" title="remove" style="${tabCss(false)};padding:1px 7px">\u2715</button>` : `<span>${fmt(e.at)}</span>`) + `</div>`
+            : `<span>${e.name || e}</span> `).join("") : "<span style='color:#888'>random</span>";
+          return `<div style="margin:4px 0">${sg.title}:<div style="margin:2px 0 0 8px">${rows}</div>` +
+            (laptop ? `<button type="button" data-seqhere style="${tabCss(true)}" title="${curPreset || "the preset showing"} from this moment (snapped to the nearest beat)">\u2795 here: ${curPreset || "current"}</button>` +
+                      ` <button type="button" data-seqadd style="${tabCss(false)}" title="add the preset showing now to the step-every-N-beats sequence">\u2795 ${curPreset || "current"} (step)</button>` +
+                      (own ? ` <button type="button" data-seqclr style="${tabCss(false)}" title="clear this song's sequence">\u2715 all</button>` : "") : "") + `</div>`; })() +
         presets.map(x => `<button type="button" data-pre="${x.name.replace(/"/g, "&quot;")}" style="${tabCss(false)}">${x.name}</button>` +
           (laptop ? `<button type="button" data-ren="${x.name.replace(/"/g, "&quot;")}" title="rename" style="${tabCss(false)};padding:3px 7px">\u270E</button>` : "") +
           (laptop ? `<button type="button" data-del="${x.name.replace(/"/g, "&quot;")}" title="delete" style="${tabCss(false)};padding:3px 7px">\u2715</button>` : "")).join("") +
@@ -337,6 +347,23 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         const own = songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sg.start) < 1);
         seqSave((own ? own.presets : []).concat(curPreset)); };
       const sc = div.querySelector("[data-seqclr]"); if (sc) sc.onclick = () => seqSave([]);
+      // marked moments (Steve 2026-12-27: "the time a precise transition happens"; fixed nudges because "when tuning
+      // timing you need consistency"; and the time as text "just in case")
+      const ownNow = () => { const sg = songNow(); return sg && songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sg.start) < 1); };
+      const list = () => (ownNow() || {presets: []}).presets.map(e => (e && e.at != null) ? {name: e.name, at: e.at} : e);
+      const snap = t => { if (!beats.length) return t; let b = beats[0]; for (const x of beats) { if (Math.abs(x - t) < Math.abs(b - t)) b = x; } return Math.abs(b - t) < 0.4 ? b : t; };
+      const sh = div.querySelector("[data-seqhere]");
+      if (sh) sh.onclick = () => { if (!curPreset) return; const L0 = list().filter(e => e && e.at != null);
+        seqSave(L0.concat({name: curPreset, at: +snap(au.currentTime || 0).toFixed(3)}).sort((a, b) => a.at - b.at)); };
+      div.querySelectorAll("[data-nudge]").forEach(x => x.onclick = () => { const [i, d] = x.dataset.nudge.split(":"), L1 = list();
+        if (L1[i] && L1[i].at != null) { L1[i].at = Math.max(0, +(L1[i].at + +d).toFixed(3)); seqSave(L1.sort((a, b) => (a.at ?? 0) - (b.at ?? 0))); } });
+      div.querySelectorAll("[data-tostart]").forEach(x => x.onclick = () => { const sg = songNow(), L4 = list(); const e = L4[x.dataset.tostart];
+        if (sg && e && e.at != null) { e.at = sg.start; seqSave(L4.sort((a, b) => (a.at ?? 0) - (b.at ?? 0))); } });
+      div.querySelectorAll("[data-from]").forEach(x => x.onclick = () => { const e = list()[x.dataset.from]; if (e && e.at != null) { au.currentTime = Math.max(0, e.at - 2); au.play(); } });
+      div.querySelectorAll("[data-seqdel]").forEach(x => x.onclick = () => { const L2 = list(); L2.splice(+x.dataset.seqdel, 1); seqSave(L2); });
+      div.querySelectorAll("[data-at]").forEach(x => { x.addEventListener("keydown", e => { e.stopPropagation();
+        if (e.key !== "Enter") return; const m = x.value.trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); if (!m) { x.style.borderColor = "#f66"; return; }
+        const L3 = list(), t = (+(m[1] || 0)) * 60 + +m[2]; if (L3[x.dataset.at]) { L3[x.dataset.at].at = t; seqSave(L3.sort((a, b) => (a.at ?? 0) - (b.at ?? 0))); } }); });
       div.querySelectorAll("[data-ren]").forEach(b => b.onclick = async () => {
         const to = prompt("New name for \u201c" + b.dataset.ren + "\u201d:", b.dataset.ren); if (!to || !to.trim() || to.trim() === b.dataset.ren) return;
         const r = await fetch("/viz-presets", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: b.dataset.ren, rename: to.trim()})});
@@ -402,8 +429,13 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       const T = st.list.map(x => x.start);
       if (dir > 0) { const n = T.find(t => t > now + 0.5); if (n != null) au.currentTime = n; }
       else { const p = T.filter(t => t < now - 3); au.currentTime = p.length ? p[p.length - 1] : 0; } };
+    // fixed steps back and ahead (Steve 2026-12-27: "how do I make the playhead go back by 1 s? 5 s?")
+    const nudge = d => { au.currentTime = Math.max(0, Math.min(au.duration || 1e9, (au.currentTime || 0) + d)); };
+    const sm = (t, title, fn) => { const x = b(t, title, fn); x.style.font = "12px Segoe UI,sans-serif"; x.style.width = "34px"; x.style.height = "30px"; x.style.borderRadius = "15px"; return x; };
     b("\u23EE", "previous song", () => jump(-1));
+    sm("\u22125", "5 s back", () => nudge(-5)); sm("\u22121", "1 s back", () => nudge(-1));
     const pp = b("\u23EF", "play or pause", () => au.paused ? au.play() : au.pause());
+    sm("+1", "1 s ahead", () => nudge(1)); sm("+5", "5 s ahead", () => nudge(5));
     b("\u23ED", "next song", () => jump(1));
     const lab = document.createElement("div"); lab.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25";
     bar.appendChild(lab);
@@ -514,11 +546,20 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       if (sk !== curSong && presets.length) {
         curSong = sk;
         const own = sgN && songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sgN.start) < 1);
-        seq = own ? own.presets.map(n => presets.find(p => p.name === n)).filter(Boolean) : null;
-        if (seq && seq.length) { seqI = 0; applyPreset(seq[0]); pSwitch = clk; }
+        timed = own && own.presets.some(e => e && e.at != null) ? own.presets.filter(e => e && e.at != null).slice().sort((a, b) => a.at - b.at) : null;
+        seq = !timed && own ? own.presets.map(n => presets.find(p => p.name === (n.name || n))).filter(Boolean) : null;
+        if (timed) { seqI = -1; }
+        else if (seq && seq.length) { seqI = 0; applyPreset(seq[0]); pSwitch = clk; }
         else if (sgN && set.newSong !== "keep" && presets.length > 1) { seq = null; applyPreset(presets[Math.floor(Math.random() * presets.length)]); pSwitch = clk; }
       }
-      const step = set.pcyc || (seq && seq.length > 1 ? 16 : 0);       // a sequence moves on every 16 beats unless set
+      // marked moments: the preset whose moment is the latest one passed (a jump back or ahead lands right too)
+      if (timed && timed.length) {
+        const now = au.currentTime || 0; let k = -1;
+        timed.forEach((e, i) => { if (e.at <= now + 0.02) k = i; });
+        if (k < 0) k = 0;
+        if (k !== seqI) { seqI = k; const x = presets.find(p => p.name === timed[k].name); if (x) applyPreset(x); }
+      }
+      const step = timed ? 0 : set.pcyc || (seq && seq.length > 1 ? 16 : 0);       // a sequence moves on every 16 beats unless set
       if (step && clk - pSwitch >= step * 2) {                          // clk counts half beats
         pSwitch = clk;
         if (seq && seq.length > 1) { seqI = (seqI + 1) % seq.length; applyPreset(seq[seqI]); }
@@ -622,17 +663,18 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       mdCanvas.style.mixBlendMode = set.scene !== "M" ? "screen" : "normal";
       if (md && (mdCanvas.width !== mdW || mdCanvas.height !== mdH)) { mdCanvas.width = mdW; mdCanvas.height = mdH; md.setRendererSize(mdW, mdH); }
       meters(set.meters === "on", now);
+      if (!md && !mdOn && au._zg && presets.some(p => p.set && (p.set.scene === "M" || p.set.blook === "milkdrop"))) loadMilk();
       if (mdOn && set.scene !== "M") {
         if (!md) loadMilk();
-        else { if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 2.0); }
+        else { if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 0); }
                mdRender(set.bratio || 1); }
       }
       if (set.scene === "M") {
         if (!md) loadMilk();
         else {
-          if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 2.0); mdSwitch = clk; }
+          if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { const blend = mdCycled ? 2.0 : 0; mdCycled = false; mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], blend); mdSwitch = clk; }
           if (set.mdcyc && clk - mdSwitch >= set.mdcyc * 2) {           // clk counts half beats
-            set.mdp = mdNames[Math.floor(Math.random() * mdNames.length)]; save(); if (panelDiv && panelDiv._render) panelDiv._render();
+            set.mdp = mdNames[Math.floor(Math.random() * mdNames.length)]; mdCycled = true; save(); if (panelDiv && panelDiv._render) panelDiv._render();
           }
           mdRender(1);
         }

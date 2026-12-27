@@ -522,5 +522,40 @@
   }
  ],
  "default": "02-nice",
- "songs": []
+ "songs": [
+  {
+   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
+   "start": 1053.0,
+   "title": "Bee",
+   "presets": [
+    {
+     "name": "beeA",
+     "at": 1053.746
+    },
+    {
+     "name": "08-beeB",
+     "at": 1098.98
+    }
+   ]
+  },
+  {
+   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
+   "start": 852.0,
+   "title": "Prez",
+   "presets": [
+    {
+     "name": "09-prezA",
+     "at": 854.139
+    },
+    {
+     "name": "04-prezB",
+     "at": 892.235
+    },
+    {
+     "name": "07-prezC",
+     "at": 907.303
+    }
+   ]
+  }
+ ]
 }
