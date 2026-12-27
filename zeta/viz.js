@@ -31,13 +31,13 @@ window.zetaViz = (function () {
   const save = () => localStorage.setItem("zetaViz", JSON.stringify(set));
   // presets (Steve 2026-12-26): a preset is every look setting (not the panel's own state); saved by Steve on the laptop
   // into zeta/viz-presets.json, which every visitor's Viz lists after a Publish
-  let presets = [], presetsApplied = false, curPreset = "", pSwitch = 0;
+  let presets = [], songPresets = [], seq = null, seqI = 0, curSong = "", presetsApplied = false, curPreset = "", pSwitch = 0;
   const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab", "meters", "pcyc"].includes(k)));
   const laptop = location.hostname === "127.0.0.1" && location.pathname.startsWith("/site/");
   async function loadPresets() {
     try {
       const d = await (await fetch(new URL("viz-presets.json", here), {cache: "no-cache"})).json();
-      presets = d.presets || [];
+      presets = d.presets || []; songPresets = d.songs || [];
       // the default preset (Steve 2026-12-26: "publish 02-nice to mobile"): what a first-time visitor sees
       const def = presets.find(x => x.name === d.default);
       if (firstVisit && def && !presetsApplied) { presetsApplied = true; Object.assign(set, def.set, {panel: "closed", tab: set.tab}); ringKey = ""; }
@@ -289,6 +289,12 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         L("follow", `<select data-k="followB" title="sweep mode: how fast the curtain follows" style="${sel}">${opt([0.125, 0.25, 0.5, 1, 2, 4], set.followB, beatsTxt)}</select>`)],
       ["presets", "Presets", "", () =>
         L("cycle", `<select data-k="pcyc" title="move to the next preset every N beats" style="${sel}">${opt([0, 8, 16, 32, 64], set.pcyc || 0, v => v ? "every " + v + " beats" : "off")}</select>`) +
+        L("new song", col("newSong", [["random", "random preset"], ["keep", "keep"]], set.newSong || "random")) +
+        (() => { const sg = songNow(); if (!sg) return "";
+          const own = songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sg.start) < 1);
+          return `<div style="margin:4px 0">${sg.title}: ${own ? own.presets.join(" \u203a ") : "<span style='color:#888'>random</span>"}` +
+            (laptop ? ` <button type="button" data-seqadd style="${tabCss(false)}" title="add the preset showing now to this song's sequence">\u2795 ${curPreset || "current"}</button>` +
+                      (own ? ` <button type="button" data-seqclr style="${tabCss(false)}" title="clear this song's sequence">\u2715</button>` : "") : "") + `</div>`; })() +
         presets.map(x => `<button type="button" data-pre="${x.name.replace(/"/g, "&quot;")}" style="${tabCss(false)}">${x.name}</button>` +
           (laptop ? `<button type="button" data-ren="${x.name.replace(/"/g, "&quot;")}" title="rename" style="${tabCss(false)};padding:3px 7px">\u270E</button>` : "") +
           (laptop ? `<button type="button" data-del="${x.name.replace(/"/g, "&quot;")}" title="delete" style="${tabCss(false)};padding:3px 7px">\u2715</button>` : "")).join("") +
@@ -323,6 +329,14 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         const x = presets.find(p => p.name === b.dataset.pre); if (!x) return;
         applyPreset(x); pSwitch = null; save();            // the cycle restarts from this preset
       });
+      const seqSave = async list => { const sg = songNow(); if (!sg) return;
+        await fetch("/viz-presets", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({song: {file: au.dataset.file, start: sg.start, title: sg.title, presets: list}})});
+        await loadPresets(); curSong = ""; render(); };
+      const sa = div.querySelector("[data-seqadd]"); if (sa) sa.onclick = () => { const sg = songNow(); if (!sg || !curPreset) return;
+        const own = songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sg.start) < 1);
+        seqSave((own ? own.presets : []).concat(curPreset)); };
+      const sc = div.querySelector("[data-seqclr]"); if (sc) sc.onclick = () => seqSave([]);
       div.querySelectorAll("[data-ren]").forEach(b => b.onclick = async () => {
         const to = prompt("New name for \u201c" + b.dataset.ren + "\u201d:", b.dataset.ren); if (!to || !to.trim() || to.trim() === b.dataset.ren) return;
         const r = await fetch("/viz-presets", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: b.dataset.ren, rename: to.trim()})});
@@ -347,7 +361,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       });
       div.querySelectorAll("button").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
       div.querySelectorAll("select[data-k]").forEach(s => {
-        s.onchange = () => { set[s.dataset.k] = /color|scene|style|mode|mdp|Div|strobe|look|meters|Comb|Dir|sdir|spath/.test(s.dataset.k) ? s.value : +s.value; save(); s.blur(); if (/scene|blook/.test(s.dataset.k)) render(); };
+        s.onchange = () => { set[s.dataset.k] = /color|scene|style|mode|mdp|Div|strobe|look|meters|Comb|Dir|sdir|spath|newSong/.test(s.dataset.k) ? s.value : +s.value; save(); s.blur(); if (/scene|blook/.test(s.dataset.k)) render(); };
         s.addEventListener("keydown", e => e.stopPropagation());
       });
       const info = div.querySelector("[data-info]"); if (info && div._info) info.innerHTML = div._info;
@@ -368,6 +382,12 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   // the transport (Steve 2026-12-27, on the phone: "no playback control? play/pause/navigate ... you don't know what's
   // playing"): what is playing (song, show) and previous song / play-pause / next song, bottom centre at the bottom, like the site's own player bar (Steve 2026-12-27), with the settings just above it
   let songsData = null;
+  // the song playing now (its title and start), from songs.json; null between songs or before the data loads
+  function songNow() {
+    const sh = songsData && songsData.shows.find(s => s.file === au.dataset.file); if (!sh) return null;
+    const list = sh.songs.filter(x => !/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(x.title));
+    const now = au.currentTime || 0; return list.filter(x => x.start <= now + 0.2).pop() || null;
+  }
   function transport() {
     const bar = document.createElement("div");
     bar.style.cssText = "position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;" +
@@ -424,6 +444,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     meterCv.style.cssText = "position:absolute;left:12px;top:12px;background:#000a;border-radius:10px;display:none";
     meterCv.title = "every track, the last 4 seconds; grey = empty for this tape";
     root.append(renderer.domElement, mdCanvas, ros, meterCv, close, panel(), transport());
+    const ld = document.getElementById("zviz-loading"); if (ld) ld.remove();     // the "Loading..." from zeta.js
     let rosKey = "", rosT = 0;
     rosKeyReset = () => { rosKey = ""; };
     document.body.appendChild(root);
@@ -489,10 +510,19 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       u.uLfoPh.value = set.lfoB ? 6.2831853 * (beatPos ?? clk * 2) / set.lfoB : 0;
       // the ring events (Steve 2026-12-26): the chosen track; on the master beats, the chosen rhythm laid on the beat grid
       if (pSwitch == null || pSwitch > clk) pSwitch = clk;
-      if (set.pcyc && presets.length > 1 && clk - pSwitch >= set.pcyc * 2) {     // clk counts half beats
+      const sgN = songNow(), sk = sgN ? au.dataset.file + "@" + sgN.start : "";
+      if (sk !== curSong && presets.length) {
+        curSong = sk;
+        const own = sgN && songPresets.find(x => x.file === au.dataset.file && Math.abs(x.start - sgN.start) < 1);
+        seq = own ? own.presets.map(n => presets.find(p => p.name === n)).filter(Boolean) : null;
+        if (seq && seq.length) { seqI = 0; applyPreset(seq[0]); pSwitch = clk; }
+        else if (sgN && set.newSong !== "keep" && presets.length > 1) { seq = null; applyPreset(presets[Math.floor(Math.random() * presets.length)]); pSwitch = clk; }
+      }
+      const step = set.pcyc || (seq && seq.length > 1 ? 16 : 0);       // a sequence moves on every 16 beats unless set
+      if (step && clk - pSwitch >= step * 2) {                          // clk counts half beats
         pSwitch = clk;
-        const i = presets.findIndex(x => x.name === curPreset);
-        applyPreset(presets[(i + 1) % presets.length]);
+        if (seq && seq.length > 1) { seqI = (seqI + 1) % seq.length; applyPreset(seq[seqI]); }
+        else if (!seq && presets.length > 1) { const i = presets.findIndex(x => x.name === curPreset); applyPreset(presets[(i + 1) % presets.length]); }
       }
       const rgk = [set.trk.rings, set.trk.stars, set.ringDiv, beats.length, snares.length, gate ? gate.times.length : 0].join("|");
       if (rgk !== ringKey) { ringKey = rgk; ringT = eventsOf("rings").map(e => e[0]); starEv = eventsOf("stars"); }

@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "84e190d1", "edit.js": "ae845b70"};
+  const SUBV = {"viz.js": "508129c0", "edit.js": "a5881125"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -484,6 +484,17 @@
 
   // Viz (Steve 2026-12-26, GL#45): a button in a player bar opens the Viz; viz.js loads on first use. Used by all three
   // Tapes views (by Show, by Song, Highlights; Steve 2026-12-27)
+  // "Loading..." at once when the Viz is asked for (Steve 2026-12-27: "reduces the freeze-up anxiety"): the small rosette
+  // icon (already loaded as the tab icon) turning, until the Viz opens; viz.js removes it
+  window.zetaVizLoading = () => {
+    if (document.getElementById("zviz-loading")) return;
+    const d = document.createElement("div"); d.id = "zviz-loading";
+    d.style.cssText = "position:fixed;inset:0;z-index:10000;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:16px Segoe UI,sans-serif;color:#ddd";
+    d.innerHTML = `<img src="${base}img/rosette-icon.svg" alt="" style="width:72px;height:72px;animation:zvizspin 2.4s linear infinite"><div>Loading the Viz…</div>` +
+      `<style>@keyframes zvizspin { to { transform: rotate(360deg); } }</style>`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 30000);                    // never stuck: gone after 30 s whatever happens
+  };
   window.zetaAddViz = (bar, au) => {
     if (!bar || bar.querySelector("[data-viz]")) return;
     const vb = document.createElement("button");
@@ -491,6 +502,7 @@
     vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
     vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
     vb.onclick = () => {
+      if (!window.zetaViz || !window.zetaViz.isOpen()) zetaVizLoading();
       const go = () => window.zetaViz.open(au);
       if (window.zetaViz) return go();
       const s = document.createElement("script"); s.src = base + "viz.js" + (SUBV["viz.js"] ? "?v=" + SUBV["viz.js"] : ""); s.onload = go; document.head.appendChild(s);

@@ -39,7 +39,7 @@
       // a soft shadow where the tall edit panel meets the page above, instead of a hard cut (Steve 2026-12-26)
       const nb = document.getElementById("nowbar"); if (nb) nb.style.boxShadow = on ? "0 -18px 30px 8px #000c" : "";
       cal.style.display = on ? "flex" : "none"; if (on) showCal();
-      rate.style.display = on ? "flex" : "none"; if (on) loadMaster().then(() => drawRate(true));
+      rate.style.display = on ? "flex" : "none"; if (on) loadMaster().then(() => { drawRate(true); overview(true); }); else overview(false);
       wave.gutter(on ? GUT : 0); if (!on) canvas.style.height = "";
       if (on) { index = await (await fetch("/annotations/index.json", {cache: "no-store"})).json(); await safeLoad(au.dataset.file); }
       else { lanes = []; wave.lanes([]); }
@@ -415,6 +415,44 @@
     side.prepend(rate);
     let master = null, curKey = "";
     const isMoment = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
+    // The review overview (Steve 2026-12-27, retirement checklist item 39): on the by Show list, in edit mode only, a dot
+    // and counts on every tape, and a summary line on top. A song's three everyday passes: listened (listened through,
+    // with Frenchy's rating and a sound score: the tape's or its own), timed (start confirmed), banter done. Green = every
+    // song has all three; red = no song listened yet; yellow = in between; purple = a song still unidentified ("?").
+    function overview(show) {
+      document.querySelectorAll(".zov, #zov-sum").forEach(x => x.remove());
+      if (!show || !master) return;
+      const isM = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
+      const tally = {green: 0, yellow: 0, red: 0, purple: 0};
+      const st = sh => {
+        const real = sh.songs.filter(x => !isM(x.title)), n = real.length;
+        const L = real.filter(x => x.listened && (x.reviews || []).some(r => r.by === "frenchy") && (x.sound != null || sh.sound != null)).length;
+        const T = real.filter(x => x.confirmed).length, B = real.filter(x => x.passes && x.passes.banter).length;
+        const unk = real.some(x => /\?/.test(x.title));
+        const dot = !n ? "white" : unk ? "purple" : L === n && T === n && B === n ? "green" : real.some(x => x.listened) ? "yellow" : "red";
+        return {n, L, T, B, dot};
+      };
+      const C = {green: "#7fe08f", yellow: "#ffd27a", red: "#ff8a8a", purple: "#c9a7ff", white: "#999"};
+      document.querySelectorAll("details.show[data-file], .sideblk[data-file]").forEach(el => {
+        const sh = master.shows.find(x => x.file === el.dataset.file); if (!sh) return;
+        if (el.matches("details.show") && el.querySelector(".sideblk[data-file]")) return;    // its sides carry their own
+        const r = st(sh); if (r.dot in tally) tally[r.dot]++;
+        const b = document.createElement("span"); b.className = "zov";
+        b.title = `${r.n} songs: ${r.L} listened (rated, sound), ${r.T} timed, ${r.B} banter done`;
+        b.style.cssText = "display:inline-flex;align-items:center;gap:5px;font:12px Segoe UI,sans-serif;color:#bbb;margin:0 8px;white-space:nowrap";
+        b.innerHTML = `<span style="width:11px;height:11px;border-radius:50%;background:${C[r.dot]};display:inline-block"></span>` +
+          `<span>\u{1F442}${r.L} \u23F1${r.T} \u{1F4AC}${r.B} / ${r.n}</span>`;
+        const host = el.querySelector(":scope > summary") || el;
+        host.insertBefore(b, host.firstChild);
+      });
+      const first = document.querySelector("details.show"); if (!first) return;
+      const sum = document.createElement("div"); sum.id = "zov-sum";
+      sum.style.cssText = "font:13px Segoe UI,sans-serif;color:#ccc;margin:8px 0;padding:6px 10px;border:1px solid #3a3f4d;border-radius:8px;background:#0b0d14";
+      sum.innerHTML = `Review: <b style="color:${C.green}">${tally.green} done</b> \u00b7 <span style="color:${C.yellow}">${tally.yellow} in progress</span> \u00b7 ` +
+        `<span style="color:${C.red}">${tally.red} not started</span>` + (tally.purple ? ` \u00b7 <span style="color:${C.purple}">${tally.purple} with an unidentified song</span>` : "") +
+        ` <span style="color:#888">(\u{1F442} listened \u00b7 \u23F1 timed \u00b7 \u{1F4AC} banter, of the songs)</span>`;
+      first.parentNode.insertBefore(sum, first.closest("section, div") === first.parentNode ? first : first);
+    }
     async function loadMaster() { master = await (await fetch("/songs.json", {cache: "no-store"})).json(); curKey = ""; }
     function songNow() {
       const show = master && master.shows.find(s => s.file === au.dataset.file); if (!show) return [null, null];
