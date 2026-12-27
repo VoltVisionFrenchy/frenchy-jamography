@@ -241,7 +241,7 @@ window.zetaViz = (function () {
     // picks a section, one per visual element; each section names what drives it (the start of the audio > visual
     // mapping: one row per element, the source fixed for now). Open/closed and the section are remembered.
     const div = panelDiv = document.createElement("div");
-    div.style.cssText = "position:absolute;left:12px;bottom:12px;font:13px Segoe UI,sans-serif;color:#ccc;background:#000a;padding:6px 10px;border-radius:10px;max-width:calc(100vw - 40px)";
+    div.style.cssText = "position:absolute;left:12px;bottom:68px;font:13px Segoe UI,sans-serif;color:#ccc;background:#000a;padding:6px 10px;border-radius:10px;max-width:calc(100vw - 40px)";
     const col = (k, list, cur) => `<select data-k="${k}" style="${sel}">${list.map(([v, n]) => `<option value="${v}"${v === cur ? " selected" : ""}>${n}</option>`).join("")}</select>`;
     const named = list => list.map(c => [c, c]);
     const L = (txt, html) => `<label style="white-space:nowrap;margin-right:6px">${txt}${html}</label>`;
@@ -366,12 +366,12 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   // open(audio, opts): a page may set this session's monitor and preset cycle (the Playground, Steve 2026-12-26:
   // "default the monitor to off; default to cycling through the presets")
   // the transport (Steve 2026-12-27, on the phone: "no playback control? play/pause/navigate ... you don't know what's
-  // playing"): what is playing (song, show) and previous song / play-pause / next song, bottom centre over the Viz (top centre, clear of the settings and the close button)
+  // playing"): what is playing (song, show) and previous song / play-pause / next song, bottom centre at the bottom, like the site's own player bar (Steve 2026-12-27), with the settings just above it
   let songsData = null;
   function transport() {
     const bar = document.createElement("div");
-    bar.style.cssText = "position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;" +
-      "font:13px Segoe UI,sans-serif;color:#ddd;background:#000a;padding:6px 12px;border-radius:22px;max-width:min(calc(100vw - 130px),560px)";
+    bar.style.cssText = "position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;" +
+      "font:13px Segoe UI,sans-serif;color:#ddd;background:#000a;padding:6px 12px;border-radius:22px;max-width:min(92vw,560px)";
     const b = (t, title, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = t; x.title = title;
       x.style.cssText = "font:18px Segoe UI Symbol,Segoe UI,sans-serif;width:38px;height:38px;border-radius:50%;border:1px solid #777;background:#111c;color:#eee;cursor:pointer;flex:none";
       x.addEventListener("mousedown", e => e.preventDefault()); x.onclick = () => { x.blur(); fn(); }; bar.appendChild(x); return x; };
