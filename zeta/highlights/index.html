@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=3e6031ad"></script>
+<script src="../zeta.js?v=ac9a93d5"></script>
 <script src="../wave.js?v=22a1e1e5"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -153,7 +153,10 @@
     if (on.has(k)) { if (on.size > 1) on.delete(k); } else on.add(k);      // the last one on stays on
     showReel();
   });
-  const wave = ZetaWave(document.getElementById("wave"), au), mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  const wave = ZetaWave(document.getElementById("wave"), au);
+  window.zetaTapeWave = wave; window.zetaTapePlayer = au;                 // edit mode and the Viz (Steve 2026-12-27)
+  if (window.zetaAddViz) zetaAddViz(document.querySelector(".hlbar"), au);
+  const mmss2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const isMo2 = t => /^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(t);
   document.getElementById("hlplay").onclick = () => { au.paused ? au.play() : au.pause(); };
   ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => au.addEventListener(ev, () => {
@@ -175,6 +178,7 @@
       ? {t: x.start, kind: (x.title.match(/^\s*\(?\s*(fire|note|groove|quote)!*\s*:/i) || [, "moment"])[1].toLowerCase(), len: x.end > x.start ? x.end - x.start : isFire(x.title) ? lenOf(x.title) : 0}
       : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}));
     wave.zoom(Math.max(0, c.start - 45), c.start + c.len + 45);
+    if (window.zetaSetTape) zetaSetTape(au, c.show.file);
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();
   }

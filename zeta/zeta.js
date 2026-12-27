@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "608337a0", "edit.js": "ee0f1578"};
+  const SUBV = {"viz.js": "608337a0", "edit.js": "ae845b70"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -26,7 +26,7 @@
   // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); folders named in words (22:10): story/, fans/,
   // progress/, gallery/; the old Greek-named folders (and home/) only forward to them
   const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["fans/", "&gamma;", "Fans"],
-                ["progress/", "&delta;", "Progress"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Viz"]];
+                ["progress/", "&delta;", "Lab"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Viz"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
@@ -482,6 +482,23 @@
     requestAnimationFrame(draw);
   }
 
+  // Viz (Steve 2026-12-26, GL#45): a button in a player bar opens the Viz; viz.js loads on first use. Used by all three
+  // Tapes views (by Show, by Song, Highlights; Steve 2026-12-27)
+  window.zetaAddViz = (bar, au) => {
+    if (!bar || bar.querySelector("[data-viz]")) return;
+    const vb = document.createElement("button");
+    vb.type = "button"; vb.textContent = "◎ Viz"; vb.title = "visualization (V opens and closes)"; vb.dataset.viz = "1";
+    vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
+    vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
+    vb.onclick = () => {
+      const go = () => window.zetaViz.open(au);
+      if (window.zetaViz) return go();
+      const s = document.createElement("script"); s.src = base + "viz.js" + (SUBV["viz.js"] ? "?v=" + SUBV["viz.js"] : ""); s.onload = go; document.head.appendChild(s);
+    };
+    bar.appendChild(vb);
+  };
+  // which tape a player holds, for edit mode and the Viz (they read au.dataset.file)
+  window.zetaSetTape = (au, file) => { if (au.dataset.file !== file) { au.dataset.file = file; document.dispatchEvent(new CustomEvent("zeta:tape", {detail: {file}})); } };
   // Shows: one shared player in a bar at the bottom (Steve 2026-12-05: one thing plays at a time, so one
   // timeline). A show's play button starts it; a song link jumps the player to the song's start.
   const player = document.getElementById("player");
@@ -529,20 +546,7 @@
       sc.onload = () => { wave = ZetaWave(wv, player); window.zetaTapeWave = wave; window.zetaTapePlayer = player; if (player.dataset.file) setWave(); };
       document.head.appendChild(sc);
     }
-    // Viz (Steve 2026-12-26, GL#45): a button in the player bar opens the beat-driven ripple; viz.js loads on first use
-    const nbtop = document.querySelector("#nowbar .nbtop");
-    if (nbtop) {
-      const vb = document.createElement("button");
-      vb.type = "button"; vb.textContent = "◎ Viz"; vb.title = "visualization: ripples on the beat (V opens and closes)"; vb.dataset.viz = "1";
-      vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
-      vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
-      vb.onclick = () => {
-        const go = () => window.zetaViz.open(player);
-        if (window.zetaViz) return go();
-        const s = document.createElement("script"); s.src = base + "viz.js" + (SUBV["viz.js"] ? "?v=" + SUBV["viz.js"] : ""); s.onload = go; document.head.appendChild(s);
-      };
-      nbtop.appendChild(vb);
-    }
+    zetaAddViz(document.querySelector("#nowbar .nbtop"), player);
     const playFrom = (file, t, label) => {
       document.body.classList.add("playing"); np.textContent = label;
       const go = () => { player.currentTime = t; player.play(); };
@@ -674,7 +678,8 @@
     if (wv) {
       const sc = document.createElement("script");
       sc.src = base + "wave.js" + (ver ? "?v=" + ver : "");
-      sc.onload = () => { wave = ZetaWave(wv, pv); };
+      sc.onload = () => { wave = ZetaWave(wv, pv); window.zetaTapeWave = wave; window.zetaTapePlayer = pv;
+                          zetaAddViz(document.querySelector("#nowbar .nbtop"), pv); };
       document.head.appendChild(sc);
       fetch(base + "songs.json").then(r => r.json()).then(d => { data = d; });
       nbplay.onclick = () => { pinned = true; clearTimeout(timer); pv.paused ? pv.play() : pv.pause(); };
@@ -699,14 +704,14 @@
     pv.addEventListener("ended", () => {
       if (!cur || !cur.dataset.next) return;
       const file = cur.dataset.next, sh = document.querySelector(`.ver[data-file="${file}"]`);
-      pvFile = file; pv.src = zetaSrc(file, sh && sh.dataset.archive);
+      pvFile = file; zetaSetTape(pv, file); pv.src = zetaSrc(file, sh && sh.dataset.archive);
       pv.addEventListener("loadedmetadata", () => { pv.currentTime = 0; pv.play(); }, {once: true}); pv.load();
       if (wave) { wave.load(base + "peaks/" + file.replace(/\.mp3$/, ".json")); wave.zoom(0, 120); }
     });
     const play = (el, keep) => {
       if (cur === el) { if (keep) { pinned = true; clearTimeout(timer); } return; }
       stop(); cur = el; pinned = !!keep; el.classList.add("playing"); frame(el);
-      const src = zetaSrc(el.dataset.file, el.dataset.archive); pvFile = el.dataset.file;
+      const src = zetaSrc(el.dataset.file, el.dataset.archive); pvFile = el.dataset.file; zetaSetTape(pv, pvFile);
       const go = () => { pv.currentTime = +el.dataset.t; pv.play(); if (!pinned) timer = setTimeout(stop, 30000); };
       if (pv.getAttribute("src") !== src) { pv.src = src; pv.preload = "metadata"; pv.addEventListener("loadedmetadata", go, {once:true}); pv.load(); } else go();
     };

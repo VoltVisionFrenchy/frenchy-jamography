@@ -4,12 +4,13 @@
 // Step 1 and 2: an Edit button in the Tapes player bar; each JAMS file for the playing tape becomes a lane under the
 // waveform, shown or hidden with one click, and played as clicks with one click ("a markup layer, then play or mute it").
 (function () {
-  const ready = () => window.zetaTapeWave && window.zetaTapePlayer && document.querySelector("#nowbar .nbtop");
+  const BAR = "#nowbar .nbtop, .hlbar";                       // the player bar on by Show, by Song and Highlights
+  const ready = () => window.zetaTapeWave && window.zetaTapePlayer && document.querySelector(BAR);
   const wait = setInterval(() => { if (ready()) { clearInterval(wait); start(); } }, 300);
   setTimeout(() => clearInterval(wait), 20000);
 
   function start() {
-    const wave = window.zetaTapeWave, au = window.zetaTapePlayer, top = document.querySelector("#nowbar .nbtop");
+    const wave = window.zetaTapeWave, au = window.zetaTapePlayer, top = document.querySelector(BAR);
     const css = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
     const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "✎ Edit"; btn.title = "edit mode (laptop only); key E";
     btn.style.cssText = css; top.appendChild(btn);
