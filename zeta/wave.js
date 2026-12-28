@@ -18,7 +18,7 @@ window.ZetaWave = function (canvas, audio) {
     .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
          `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
   wrap.appendChild(bar);
-  let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false;
+  let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false, sel = null;   // sel = [t0, t1] lit (edit mode)
   let gutter = 0;                                           // css px on the left for lane headers (edit mode, Ableton style)
   const LANE = 24;                                          // css px per lane row
   let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
@@ -62,6 +62,8 @@ window.ZetaWave = function (canvas, audio) {
       g.fillStyle = x < pos ? accent : "#4d4d4d";
       g.fillRect(x, mid - h, Math.max(1, WW / cols - 0.4), 2 * h);
     }
+    // the selected song lit, as in Recording Markup (Steve 2026-12-27, retirement checklist row 41)
+    if (sel) { g.fillStyle = "rgba(255,159,26,0.16)"; g.fillRect(X(sel[0]), top, Math.max(2, X(sel[1]) - X(sel[0])), H - top - bot); }
     // markers: songs as lines with a label on top, moments as an icon underneath
     g.font = `${10.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
     const rowEnd = [-1, -1];                                // two label rows, so close songs both keep their names
@@ -238,6 +240,7 @@ window.ZetaWave = function (canvas, audio) {
                   if (pending) { clampView(...pending); pending = null; } redraw(); }).catch(() => {}); },
     // show only seconds a to b (used by the Highlights reel to frame a fire clip)
     zoom(a, b) { if (peaks) clampView(a, b); else pending = [a, b]; redraw(); },
+    select(a, b) { sel = a == null ? null : [a, b]; redraw(); },
     marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); },
     lanes(list) { lanes = list || []; redraw(); },
     gutter(px) { gutter = px || 0; redraw(); },

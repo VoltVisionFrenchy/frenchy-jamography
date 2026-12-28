@@ -40,13 +40,16 @@
       const nb = document.getElementById("nowbar"); if (nb) nb.style.boxShadow = on ? "0 -18px 30px 8px #000c" : "";
       cal.style.display = on ? "flex" : "none"; if (on) showCal();
       rate.style.display = on ? "flex" : "none"; if (on) loadMaster().then(() => { drawRate(true); overview(true); }); else overview(false);
-      wave.gutter(on ? GUT : 0); if (!on) canvas.style.height = "";
-      if (on) { index = await (await fetch("/annotations/index.json", {cache: "no-store"})).json(); await safeLoad(au.dataset.file); }
-      else { lanes = []; wave.lanes([]); }
+      wave.gutter(on ? GUT : 0); if (!on) wave.select(null); if (!on) canvas.style.height = "";
+      if (on) { index = await (await fetch("/annotations/index.json", {cache: "no-store"})).json(); await safeLoad(au.dataset.file); await loadMaster(); setMode(mode); }
+      else { lanes = []; wave.lanes([]); table.style.display = "none"; }
     };
-    document.addEventListener("zeta:tape", e => { if (on) safeLoad(e.detail.file); });
+    document.addEventListener("zeta:tape", e => { if (on) safeLoad(e.detail.file).then(() => { openBat = -1; if (mode === "review") setMode("review"); }); });
     document.addEventListener("keydown", e => {
       if (!e.repeat && (e.key === "e" || e.key === "E") && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.target.isContentEditable) {
+        // E switches edit mode on, and off again, but never within 5 s of typing in a text box (Steve 2026-12-27: an
+        // "e" typed just after a box lost its focus threw him out 10 to 20 times; then: "E won't exit edit mode")
+        if (on && Date.now() - lastTyped < 5000) return;
         e.preventDefault(); btn.click();
       }
       // zoom keys (+ - F) and time keys live in zeta.js for every listener (Steve 2026-12-24)
@@ -147,7 +150,8 @@
     side.appendChild(cal);
     const msgEl = document.createElement("div"); msgEl.style.cssText = "font-size:11px;color:#999;min-height:14px";
     side.appendChild(msgEl);
-    let msgT = 0;
+    let msgT = 0, lastTyped = 0;
+    document.addEventListener("keydown", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) lastTyped = Date.now(); }, true);
     // the lane editor's bar (GL#47): shown while a lane is edited; icons only (Steve 2026-12-26: no sentences)
     const edBar = document.createElement("div"); edBar.style.cssText = "display:none;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:3px;font:12px Segoe UI,sans-serif;color:#ccc;padding:2px 0";
     side.insertBefore(edBar, msgEl);
@@ -451,8 +455,284 @@
       sum.innerHTML = `Review: <b style="color:${C.green}">${tally.green} done</b> \u00b7 <span style="color:${C.yellow}">${tally.yellow} in progress</span> \u00b7 ` +
         `<span style="color:${C.red}">${tally.red} not started</span>` + (tally.purple ? ` \u00b7 <span style="color:${C.purple}">${tally.purple} with an unidentified song</span>` : "") +
         ` <span style="color:#888">(\u{1F442} listened \u00b7 \u23F1 timed \u00b7 \u{1F4AC} banter, of the songs)</span>`;
-      first.parentNode.insertBefore(sum, first.closest("section, div") === first.parentNode ? first : first);
+      // above the View / filter bar (Steve 2026-12-27: "it should go above" it); the first show if there is no bar
+      const fbar = document.querySelector(".fbar");
+      if (fbar) fbar.parentNode.insertBefore(sum, fbar); else first.parentNode.insertBefore(sum, first);
+      // every song and moment of every tape, with a filter (Recording Markup's "All markers"); a click plays it
+      const box = document.createElement("div"); box.style.cssText = "margin-top:6px";
+      box.innerHTML = `<input placeholder="find any song or moment on any tape, e.g. fire, banter, Prez" style="width:60%;font:13px Segoe UI,sans-serif;background:#141414;color:#ddd;border:0;border-radius:3px;padding:3px 6px">` +
+        `<div class="zov-list" style="max-height:30vh;overflow:auto;margin-top:4px"></div>`;
+      sum.appendChild(box);
+      const inp = box.querySelector("input"), out = box.querySelector(".zov-list"), mm2 = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+      inp.addEventListener("keydown", e => e.stopPropagation());
+      inp.oninput = () => { const qv = inp.value.trim().toLowerCase(); out.innerHTML = "";
+        if (qv.length < 2) return;
+        const hits = []; master.shows.forEach(sh => sh.songs.forEach(x => { if ((x.title + " " + sh.where + " " + sh.date).toLowerCase().includes(qv)) hits.push([sh, x]); }));
+        out.innerHTML = hits.slice(0, 200).map(([sh, x], k) => `<div data-hit="${k}" style="cursor:pointer;padding:1px 4px">${sh.date} \u00b7 ${mm2(x.start)} \u00b7 ${x.title.replace(/</g, "&lt;")} <span style="color:#777">${sh.where}</span></div>`).join("") +
+          (hits.length > 200 ? `<div style="color:#888">\u2026 ${hits.length - 200} more</div>` : "");
+        out.querySelectorAll("[data-hit]").forEach(d => d.onclick = () => { const [sh, x] = hits[+d.dataset.hit];
+          if (window.zetaPlayFrom) zetaPlayFrom(sh.file, x.start, `${sh.date} ${sh.where} \u00b7 ${x.title}`); }); };
     }
+
+    // ---- Review mode (Steve 2026-12-27, GL#37; replaces Recording Markup's "Songs and moments" table, its "main
+    // worksurface"). Edit mode has two modes, Review | Lanes; Review (default) shows the tape's songs and moments as rows
+    // under the player: gold star, the ear battery (the five passes, tap for the ticks), the start time (type it, or
+    // the fixed nudges -1 -0.5 +0.5 +1: "you need consistency when tuning timing"), the title, Frenchy's rating, play
+    // from here, start = playhead, end = playhead for moments, remove. Every change saves at once through the server's
+    // /save (the same route Recording Markup used), with its stale-tab guard.
+    let mode = localStorage.getItem("zetaEditMode") || "review", openBat = -1, openNote = -1, litRow = -1, saving = null, pendingDraw = false;
+    const modeBar = document.createElement("div"); modeBar.style.cssText = "display:flex;gap:4px";
+    side.prepend(modeBar);
+    const table = panel;                                     // the row under the player's top line
+    // an Ableton-like look, the dark theme (Steve 2026-12-27: "the Ableton dark mode rather than the tan"; "lots of black with some outlines; more ableton-esque?"): mid-grey panels,
+    // flat filled buttons with no outlines, a colour strip per row like Ableton's clip colours (songs blue, banter
+    // violet, fire orange, notes yellow, flubs red, grooves teal), the playing row lit, orange for what is on
+    table.classList.add("zrev");
+    const abl = document.createElement("style");
+    abl.textContent = `
+      .zrev { background:#1e1e1e; border-radius:4px; padding:4px 6px !important; margin:4px 0; }
+      .zrev table { border-collapse:separate !important; border-spacing:0 2px; }
+      .zrev tr { background:#262626; }
+      .zrev tr.alt { background:#232323; }
+      .zrev tr.live { background:#2e3a48 !important; }
+      .zrev td { padding:2px 3px; }
+      .zrev td.strip { width:6px; padding:0; }
+      .zrev button, .zrev select, .zrev input { border:0 !important; border-radius:3px !important; background:#3a3a3a !important; color:#cfcfcf !important; }
+      .zrev button:hover { background:#4a4a4a !important; }
+      .zrev input { background:#141414 !important; }
+      .zrev input.ok { box-shadow: inset 3px 0 0 #7fd17f; }
+      .zrev input.est { box-shadow: inset 3px 0 0 #d99a4e; }
+      .zrev button.star { background:none !important; }
+      .zrev .bat { white-space:nowrap; }
+      .zrev .bat b { display:inline-block; width:6px; height:11px; margin-left:2px; background:#444; vertical-align:-1px; }
+      .zrev .bat b.y { background:#ff9f1a; }`;
+    document.head.appendChild(abl);
+    const WHO = ["Frenchy", "Jonny", "Jeff", "N8", "Chris", "Drama", "Crowd"];
+    const WHO_RE = /^\s*(frenchy|jonny|jeff|n8|chris|drama|crowd)(\s+said)?\s*:\s*/i;   // a name at the start of the words
+    const WHO_OF = t => { const m = t.replace(/^\s*\(?\s*(?:banter|joke|note|moment|flub|fire|groove|quote)!*\s*:\s*/i, "").match(WHO_RE);
+      return m ? WHO.find(w => w.toLowerCase() === m[1].toLowerCase()) : ""; };
+    const KIND = t => { const m = t.match(/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)/i), k = m ? m[1].toLowerCase() : "song";
+      return {song: "#5ec4ff", banter: "#b28dd4", joke: "#b28dd4", quote: "#b28dd4", moment: "#b28dd4", fire: "#ff8a3d", note: "#e6d34a", flub: "#ff6b6b", groove: "#4fd1b8"}[k]; };
+    const mmss = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+    const parseT = v => { const m = String(v).trim().match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+(m[1] || 0)) * 60 + +m[2] : null; };
+    function drawModes() {
+      const pill = (k, w) => `<button type="button" data-mode="${k}" style="${css};margin-left:0;${mode === k ? "background:#759ef0;color:#000;border-color:#759ef0" : ""}">${w}</button>`;
+      modeBar.innerHTML = pill("review", "Review") + pill("lanes", "Lanes");
+      modeBar.querySelectorAll("button").forEach(b => { nofocus(b); b.onclick = () => setMode(b.dataset.mode); });
+    }
+    table.addEventListener("focusout", () => setTimeout(() => {
+      if (pendingDraw && !(document.activeElement && table.contains(document.activeElement))) drawTable(); }, 0));
+    function setMode(m) {
+      mode = m; localStorage.setItem("zetaEditMode", m); drawModes();
+      if (!on) return;
+      if (m === "review") {
+        heads.style.display = "none"; rate.style.display = "none"; wave.lanes([]); canvas.style.height = "";
+        table.style.display = "block"; drawTable();
+      } else {
+        table.style.display = "none"; heads.style.display = "block"; rate.style.display = "flex"; show(); drawRate(true);
+      }
+    }
+    const tapeNow = () => master && master.shows.find(x => x.file === au.dataset.file);
+    async function saveTape(sh) {
+      clearTimeout(saving);
+      saving = setTimeout(async () => {
+        const r = await fetch("/save", {method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({file: sh.file, rev: sh._rev, songs: sh.songs, sound: sh.sound, hidden: !!sh.hidden, who: "frenchy"})});
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) { say("\u2717 " + (j.error || r.status), true); await loadMaster(); drawTable(); return; }
+        sh.songs = j.songs; sh._rev = j.rev; say("\u2713 saved " + j.stamp);
+        const fe = document.activeElement;
+        if (fe && table.contains(fe) && /INPUT|TEXTAREA|SELECT/.test(fe.tagName)) pendingDraw = true; else drawTable();
+        overview(true);
+      }, 600);
+    }
+    function drawTable() {
+      if (!on || mode !== "review") return;
+      pendingDraw = false;
+      // keep the list where it was (Steve 2026-12-27: "the scroll suddenly jumps way up; very jarring"): every click
+      // redraws the table, so its scroll position is carried over
+      const keepScroll = (table.querySelector(".zscroll") || {}).scrollTop || 0;
+      const sh = tapeNow();
+      if (!sh) { table.innerHTML = `<div style="color:#999;padding:4px">Play a tape to review it.</div>`; return; }
+      // a moment at the very same time as a song is part of that song (Steve 2026-12-27: "should the intro be part of the
+      // song as opposed to before the song?"): it is listed under the song, not above it
+      sh.songs.sort((a, b) => a.start - b.start || isMoment(a.title) - isMoment(b.title));
+      const now = au.currentTime || 0;
+      let n = 0;
+      const sel = "font:12px Segoe UI,sans-serif;background:#111;color:#ddd;border:1px solid #555;border-radius:6px;padding:1px 3px";
+      const nb = "font:12px Segoe UI,sans-serif;padding:1px 6px;border-radius:6px;border:1px solid #555;background:#0008;color:#ddd;cursor:pointer";
+      const rows = sh.songs.map((x, i) => {
+        const mo = isMoment(x.title), num = mo ? "" : ++n;
+        const nextStart = (sh.songs[i + 1] || {}).start ?? 1e9, live = now >= x.start && now < nextStart;
+        const P = x.passes || {}, checks = [!!x.listened, !!x.confirmed, !!P.banter, !!P.sections, !!P.beats], done = checks.filter(Boolean).length;
+        const mine = (x.reviews || []).find(r => r.by === "frenchy"), cur = mine && mine.stars != null ? +mine.stars : null;
+        const halves = Array.from({length: 21}, (_, k) => k / 2); if (cur != null && !halves.includes(cur)) halves.push(cur);
+        // moments are rated too (Steve 2026-12-27: "I liked rating banter for the good ones")
+        const rating = `<select data-i="${i}" data-f="stars" title="your rating" style="${sel}"><option value="">unrated</option>` +
+          halves.sort((a, b) => b - a).map(v => `<option value="${v}"${v === cur ? " selected" : ""}>${v}</option>`).join("") + `</select>`;
+        const bat = mo ? "" : `<button type="button" class="bat" data-bat="${i}" title="review passes: ${done} of 5 (tap for the ticks)" style="${nb}">\u{1F442}${checks.map(c => `<b class="${c ? "y" : ""}"></b>`).join("")}</button>`;
+        const batRow = i === openBat && !mo ? `<tr><td class="strip" style="background:${KIND(x.title)}"></td><td></td><td colspan="9" style="padding:2px 0 6px">` +
+          [["listened", "listened through"], ["timed", "start right"], ["banter", "banter done"], ["sections", "sections done"], ["beats", "beats tapped"]]
+            .map(([k, w], j) => `<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-pass="${i}:${k}"${checks[j] ? " checked" : ""}> ${w}</label>`).join("") +
+          `<label title="sound quality of this song only, when it differs from the rest of the tape (rare)">sound quality, this song <select data-i="${i}" data-f="sound" style="${sel}"><option value="">same as the tape${sh.sound != null ? " (" + sh.sound + ")" : ""}</option>` +
+            Array.from({length: 11}, (_, k) => 10 - k).map(v => `<option value="${v}"${x.sound === v ? " selected" : ""}>${v}</option>`).join("") + `</select></label>` +
+          `<div style="display:flex;gap:6px;margin-top:4px"><input data-i="${i}" data-f="comment" placeholder="your comment with the rating" value="${((mine && mine.text) || "").replace(/"/g, "&quot;")}" style="${sel};flex:2">` +
+          `<input data-i="${i}" data-f="credits" placeholder="credits: guest or different line-up" value="${(x.credits || "").replace(/"/g, "&quot;")}" style="${sel};flex:1"></div></td></tr>` : "";
+        return `<tr class="${live ? "live" : i % 2 ? "alt" : ""}"><td class="strip" style="background:${KIND(x.title)}"></td>` +
+          `<td><button type="button" class="star" data-gold="${i}" title="gold" style="${nb};color:${x.gold ? "#ff9f1a" : "#666"} !important">\u2605</button></td>` +
+          `<td>${bat}</td>` +
+          `<td><input class="${x.confirmed ? "ok" : "est"}" data-i="${i}" data-f="start" value="${mmss(x.start)}" title="start (m:ss.s); type and press Enter. Green edge: start right; brown: estimated" style="${sel};width:5.2em"></td>` +
+          `<td style="color:#9ab;text-align:right">${num || `<select data-kindof="${i}" title="kind of moment" style="${sel}">` +
+             ["Banter", "Fire", "Note", "Flub", "Groove", "Quote"].map(k => `<option${x.title.toLowerCase().startsWith(k.toLowerCase()) ? " selected" : ""}>${k}</option>`).join("") + `</select>`}</td>` +
+          `<td style="width:100%"><input data-i="${i}" data-f="title" value="${x.title.replace(/"/g, "&quot;")}" style="${sel};width:100%;font-weight:${mo ? 400 : 700}"></td>` +
+          // who said it: only on talk (banter, quotes, jokes) or where a name is already written (Steve 2026-12-27: "why
+          // does Fire! have a who?")
+          `<td style="white-space:nowrap">${mo ? (() => { const who = WHO_OF(x.title);       // shows who is already named in the text (Steve 2026-12-27)
+             if (!who && !/^\s*\(?\s*(banter|quote|joke)/i.test(x.title)) return rating;
+             return `<select data-who="${i}" title="who said it (written into the text as 'Name said:')" style="${sel}"><option value="">\u{1F5E3} who</option>` +
+             WHO.map(w => `<option${w === who ? " selected" : ""}>${w}</option>`).join("") + `</select> ` + rating; })() : rating}</td>` +
+          `<td style="white-space:nowrap"><button type="button" data-play="${i}" title="play from here" style="${nb}">\u25B6</button>` +
+            [-1, -0.5, 0.5, 1].map(d => `<button type="button" data-nudge="${i}:${d}" style="${nb}">${d > 0 ? "+" : ""}${d}</button>`).join("") +
+            `<button type="button" data-here="${i}" title="start = the playhead" style="${nb}">\u2193now</button>` +
+            (mo ? "" : `<button type="button" data-atstart="${i}" title="a moment exactly at this song's start (the kind picked in the toolbar), part of the song" style="${nb}">\u2795\u{1F4AC}</button>`) +
+            (mo ? `<button type="button" data-end="${i}" title="this moment ends at the playhead${x.end ? " (now " + mmss(x.end) + ")" : ""}" style="${nb}">\u21E5${x.end ? mmss(x.end) : "end"}</button>` : "") +
+            (mo && /^\s*\(?\s*(banter|quote|joke)/i.test(x.title) ? `<button type="button" data-note="${i}" title="the full transcript of this moment${x.note ? " (written)" : ""}" style="${nb}${x.note ? ";color:#ff9f1a !important" : ""}">\u{1F4DD}</button>` : "") +
+            `<button type="button" data-del="${i}" title="remove" style="${nb}">\u2715</button></td></tr>` + batRow +
+          (i === openNote ? `<tr><td class="strip" style="background:${KIND(x.title)}"></td><td colspan="10" style="padding:3px 0 6px">` +
+            `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:3px">` +
+            WHO.map(w => `<button type="button" data-say="${w}" style="${nb}">${w}</button>`).join("") +
+            `<button type="button" data-back3 title="play the last 3 seconds again (Ctrl+Space in the box)" style="${nb}">\u27F23</button>` +
+            `<button type="button" data-pp2 title="play or pause" style="${nb}">\u23EF</button>` +
+            `<span style="color:#888;margin-left:6px">one line per speaker; saves as you go</span></div>` +
+            `<textarea data-notebox="${i}" rows="6" style="width:100%;box-sizing:border-box;font:13px Segoe UI,sans-serif;background:#141414;color:#ddd;border:0;border-radius:3px;padding:6px">${(x.note || "").replace(/</g, "&lt;")}</textarea></td></tr>` : "");
+      }).join("");
+      const kinds = ["Banter", "Fire", "Note", "Flub", "Groove"];
+      const tp = [["\u23EE", "prev", "previous song or moment"], ["-10", -10], ["-5", -5], ["-1", -1], ["\u23EF", "pp", "play or stop"], ["+1", 1], ["+5", 5], ["+10", 10], ["\u23ED", "next", "next song or moment"]]
+        .map(([w, k, tt]) => `<button type="button" data-tp="${k}" title="${tt || (k > 0 ? k + " s ahead" : -k + " s back")}" style="${nb};min-width:2.6em">${w}</button>`).join("");
+      table.innerHTML = `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:2px 0 4px">${tp}` +
+        `<span data-clock style="margin-left:10px;font:13px Segoe UI,sans-serif;font-variant-numeric:tabular-nums;color:#ddd"></span>` +
+        // the tape's badges (Recording Markup's RECORDING line: tracked, listened, gold, special credits)
+        (() => { const real = sh.songs.filter(x => !isMoment(x.title)), c = f => real.filter(f).length;
+          return `<span style="margin-left:auto;color:#aaa;font:12px Segoe UI,sans-serif;white-space:nowrap">\u23F1 ${c(x => x.confirmed)}/${real.length} tracked \u00b7 ` +
+            `\u{1F442} ${c(x => x.listened)}/${real.length} listened \u00b7 \u2605 ${c(x => x.gold)} gold \u00b7 \u{1F465} ${c(x => x.credits)} credits</span>`; })() + `</div>` +
+        `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0">` +
+        `<button type="button" data-add="song" style="${nb}">\u2795 song here</button>` +
+        `<button type="button" data-add="moment" style="${nb}">\u2795 moment here</button><select data-kind style="${sel}">${kinds.map(k => `<option>${k}</option>`).join("")}</select>` +
+        `<button type="button" data-add="quick" title="banter here, words later" style="${nb}">\u{1F4AC}? quick banter</button>` +
+        `<span style="margin-left:auto" title="sound quality of the whole tape, 0 to 10; every song uses it unless it has its own">sound quality <select data-tape="sound" style="${sel}"><option value="">--</option>${Array.from({length: 11}, (_, k) => 10 - k).map(v => `<option value="${v}"${sh.sound === v ? " selected" : ""}>${v}</option>`).join("")}</select></span>` +
+        `<label title="hidden: kept here, left off every public page"><input type="checkbox" data-tape="hidden"${sh.hidden ? " checked" : ""}> \u{1F648}</label>` +
+        `<button type="button" data-copy="name" title="copy the recording's date and place" style="${nb}">\u{1F4CB} name</button>` +
+        `<button type="button" data-copy="all" title="copy everything about this recording, as plain text" style="${nb}">\u{1F4CB} all</button>` +
+        `<a href="https://docs.google.com/spreadsheets/d/1-vog95VYSZ7K9SgIcoUjwi74c59xaVGTN0FVwRSzdjE/edit" target="zetavotes" title="the Zeta votes Google Sheet" style="${nb};text-decoration:none">\u{1F4CA} votes</a>` +
+        `<button type="button" data-quit title="stop the local server (start it again with scripts\\recording-markup.cmd)" style="${nb}">\u23FB</button></div>` +
+        `<div class="zscroll" style="max-height:38vh;overflow:auto"><table style="border-collapse:collapse;width:100%;font:13px Segoe UI,sans-serif;color:#ddd">${rows}</table></div>`;
+      const T = table, songs = sh.songs, changed = () => saveTape(sh);
+      const zs = T.querySelector(".zscroll"); if (zs) zs.scrollTop = keepScroll;
+      T.querySelectorAll("button").forEach(nofocus);
+      T.querySelectorAll("input, select").forEach(x => x.addEventListener("keydown", e => e.stopPropagation()));
+      T.querySelectorAll("[data-gold]").forEach(b => b.onclick = () => { const x = songs[b.dataset.gold]; x.gold = !x.gold; changed(); drawTable(); });
+      T.querySelectorAll("[data-bat]").forEach(b => b.onclick = () => { openBat = openBat === +b.dataset.bat ? -1 : +b.dataset.bat; drawTable(); });
+      T.querySelectorAll("[data-pass]").forEach(c => c.onchange = () => { const [i, k] = c.dataset.pass.split(":"), x = songs[i];
+        if (k === "listened") x.listened = c.checked; else if (k === "timed") x.confirmed = c.checked;
+        else { x.passes = Object.assign({}, x.passes, {[k]: c.checked}); }
+        changed(); drawTable(); });
+      T.querySelectorAll("[data-f]").forEach(inp => {
+        const i = +inp.dataset.i, f = inp.dataset.f, x = songs[i];
+        if (inp.tagName === "SELECT") inp.onchange = () => { inp.blur();
+          if (f === "stars") { const rv = (x.reviews || []).filter(r => r.by !== "frenchy"), old = (x.reviews || []).find(r => r.by === "frenchy");
+            if (inp.value !== "" || (old && old.text)) rv.push({by: "frenchy", stars: inp.value === "" ? null : +inp.value, text: (old && old.text) || "", at: new Date().toISOString().slice(0, 10)});
+            x.reviews = rv; }
+          if (f === "sound") { if (inp.value === "") delete x.sound; else x.sound = +inp.value; }
+          changed(); };
+        else inp.addEventListener("keydown", e => { if (e.key !== "Enter") return; inp.blur(); });
+        if (inp.tagName === "INPUT") inp.onchange = () => {
+          if (f === "start") { const t = parseT(inp.value); if (t == null) { inp.style.borderColor = "#f66"; return; } x.start = Math.round(t * 10) / 10; x.confirmed = true; }
+          if (f === "title") { if (!inp.value.trim()) return; x.title = inp.value.trim(); }
+          if (f === "credits") { if (inp.value.trim()) x.credits = inp.value.trim(); else delete x.credits; }
+          if (f === "comment") { const rv = (x.reviews || []).filter(r => r.by !== "frenchy"), me = (x.reviews || []).find(r => r.by === "frenchy") || {by: "frenchy", stars: null};
+            rv.push(Object.assign({}, me, {text: inp.value.trim(), at: me.at || new Date().toISOString().slice(0, 10)})); x.reviews = rv; }
+          changed(); drawTable(); };
+      });
+      T.querySelectorAll("[data-kindof]").forEach(c => c.onchange = () => { const x = songs[c.dataset.kindof];
+        x.title = x.title.replace(/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:\s*/i, c.value + ": "); changed(); drawTable(); });
+      // who said it: "Kind: Name said: words" (the form of the 150-odd banter lines already in the archive); picking a
+      // name replaces the one already there, or puts it right after the kind; picking "who" takes it out
+      T.querySelectorAll("[data-who]").forEach(c => c.onchange = () => { const x = songs[c.dataset.who];
+        const m = x.title.match(/^(\s*\(?\s*(?:banter|joke|note|moment|flub|fire|groove|quote)!*\s*:\s*)(.*)$/i) || ["", "", x.title];
+        let rest = m[2].replace(WHO_RE, "");
+        x.title = m[1] + (c.value ? c.value + " said: " : "") + rest; changed(); drawTable();   // the archive's own form: "Name said:"
+        const inp = T.querySelector(`[data-i="${c.dataset.who}"][data-f="title"]`); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } });
+      T.querySelectorAll("[data-note]").forEach(b => b.onclick = () => { openNote = openNote === +b.dataset.note ? -1 : +b.dataset.note; drawTable();
+        const box = table.querySelector("[data-notebox]"); if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } });
+      const nbx = T.querySelector("[data-notebox]");
+      if (nbx) {
+        const x = songs[+nbx.dataset.notebox]; let nt = null;
+        const back3 = () => { au.currentTime = Math.max(0, (au.currentTime || 0) - 3); au.play(); };
+        nbx.addEventListener("keydown", e => { e.stopPropagation(); if (e.ctrlKey && e.code === "Space") { e.preventDefault(); back3(); } });
+        nbx.addEventListener("input", () => { x.note = nbx.value; clearTimeout(nt); nt = setTimeout(changed, 900); });
+        T.querySelectorAll("[data-say]").forEach(b => b.onclick = () => { const v = nbx.value.replace(/\s+$/, "");
+          nbx.value = (v ? v + "\n" : "") + b.dataset.say + ": "; x.note = nbx.value; changed(); nbx.focus(); nbx.setSelectionRange(nbx.value.length, nbx.value.length); });
+        const b3 = T.querySelector("[data-back3]"); if (b3) b3.onclick = () => { back3(); nbx.focus(); };
+        const p2 = T.querySelector("[data-pp2]"); if (p2) p2.onclick = () => { au.paused ? au.play() : au.pause(); nbx.focus(); };
+      }
+      T.querySelectorAll("[data-play]").forEach(b => b.onclick = () => { au.currentTime = songs[b.dataset.play].start; au.play(); });
+      // the row being worked on lights its stretch of the waveform, up to the next row's start (checklist row 41)
+      T.onfocusin = T.onclick = e => { const tr = e.target.closest && e.target.closest("tr"), d = tr && tr.querySelector("[data-del]");
+        if (!d) return; const i = +d.dataset.del, x = songs[i]; if (!x) return; litRow = i;
+        const nx = songs.find((y, k) => k > i && y.start > x.start);
+        wave.select(x.start, x.end || (nx ? nx.start : (au.duration || x.start + 30))); };
+      if (litRow >= 0 && !songs[litRow]) { litRow = -1; wave.select(null); }
+      T.querySelectorAll("[data-nudge]").forEach(b => b.onclick = () => { const [i, d] = b.dataset.nudge.split(":"), x = songs[i];
+        x.start = Math.max(0, Math.round((x.start + +d) * 10) / 10); x.confirmed = true; au.currentTime = x.start; changed(); drawTable(); });
+      // a moment exactly at a song's start (Steve 2026-12-27: "a Banter: introduction right at the exact moment Prez starts")
+      T.querySelectorAll("[data-atstart]").forEach(b => b.onclick = () => { const i = +b.dataset.atstart, x = songs[i];
+        const what = prompt(T.querySelector("[data-kind]").value + " at " + mmss(x.start) + " (the start of " + x.title + "):"); if (!what) return;
+        songs.splice(i + 1, 0, {title: T.querySelector("[data-kind]").value + ": " + what.trim(), start: x.start, confirmed: true}); changed(); drawTable(); });
+      T.querySelectorAll("[data-here]").forEach(b => b.onclick = () => { const x = songs[b.dataset.here]; x.start = Math.round((au.currentTime || 0) * 10) / 10; x.confirmed = true; changed(); drawTable(); });
+      T.querySelectorAll("[data-end]").forEach(b => b.onclick = () => { const x = songs[b.dataset.end]; const t = Math.round((au.currentTime || 0) * 10) / 10; if (t > x.start) { x.end = t; changed(); drawTable(); } });
+      T.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const x = songs[b.dataset.del]; if (!confirm("Remove \u201c" + x.title + "\u201d?")) return; songs.splice(+b.dataset.del, 1); changed(); drawTable(); });
+      T.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+        const t = Math.round((au.currentTime || 0) * 10) / 10, k = b.dataset.add;
+        let title = k === "quick" ? "Banter: ?" : prompt(k === "song" ? "Song title:" : "What happens here?");
+        if (!title) return;
+        if (k === "moment") title = T.querySelector("[data-kind]").value + ": " + title;
+        const nw = {title, start: t, confirmed: true}; songs.push(nw); changed(); drawTable();
+        // straight into its text box, the cursor at the end ("?" selected for a quick banter), so typing just goes on
+        const k2 = songs.indexOf(nw), box = table.querySelector(`[data-i="${k2}"][data-f="title"]`);
+        if (box) { box.focus(); const q2 = box.value.lastIndexOf("?"); if (k === "quick" && q2 >= 0) box.setSelectionRange(q2, q2 + 1); else box.setSelectionRange(box.value.length, box.value.length); } });
+      const copy = async (text, what) => { try { await navigator.clipboard.writeText(text); say("\u2713 copied " + what); } catch (_) { prompt("Copy:", text); } };
+      T.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => {
+        if (b.dataset.copy === "name") return copy(`${sh.date} ${sh.where}`, "the name");
+        const real = songs.filter(s2 => !isMoment(s2.title)), L = [`${sh.date} ${sh.where}`, `file: ${sh.file}`, `length: ${mmss(sh.duration || 0)}`,
+          `sound: ${sh.sound != null ? sh.sound + "/10" : "unrated"}`, ...(sh.note ? [`note: ${sh.note}`] : []), `${real.length} songs, ${songs.length - real.length} moments`, ""];
+        for (const s2 of songs) { const mo2 = isMoment(s2.title), P2 = s2.passes || {};
+          const flags = mo2 ? [] : [s2.confirmed ? "time checked" : "time estimated", s2.listened ? "listened" : "", P2.banter ? "banter done" : "", s2.gold ? "gold" : ""].filter(Boolean);
+          L.push(`${(mmss(s2.start) + (s2.end > s2.start ? " to " + mmss(s2.end) : "")).padEnd(17)}${mo2 ? "  -> " : ""}${s2.title}${flags.length ? "  [" + flags.join(", ") + "]" : ""}`);
+          for (const r of s2.reviews || []) L.push(`${"".padEnd(19)}${r.by}: ${r.stars != null ? r.stars + "/10" : ""}${r.text ? " " + r.text : ""}`);
+          if (s2.credits) L.push(`${"".padEnd(19)}credits: ${s2.credits}`); }
+        copy(L.join("\n"), "everything"); });
+      T.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => { const k = b.dataset.tp, now = au.currentTime || 0;
+        if (k === "pp") { au.paused ? au.play() : au.pause(); return; }
+        if (k === "prev" || k === "next") { const T2 = songs.map(x => x.start);
+          const t = k === "next" ? T2.find(x => x > now + 0.3) : T2.filter(x => x < now - 2).pop();
+          au.currentTime = t != null ? t : k === "next" ? now : 0; return; }
+        au.currentTime = Math.max(0, Math.min(au.duration || 1e9, now + +k)); });
+      tick();
+      const q = T.querySelector("[data-quit]"); if (q) q.onclick = async () => { if (!confirm("Stop the local server? Edit mode stops saving until it is started again.")) return;
+        await fetch("/quit", {method: "POST"}).catch(() => {}); say("server stopped", true); };
+      T.querySelectorAll("[data-tape]").forEach(c => c.onchange = () => {
+        if (c.dataset.tape === "sound") sh.sound = c.value === "" ? null : +c.value; else sh.hidden = c.checked;
+        changed(); });
+    }
+    // the clock in tenths, the length and the time left (Recording Markup's "3:24.0 / 19:20.3  -15:56.3 left")
+    function tick() { const c = table.querySelector("[data-clock]"); if (!c) return; const t = au.currentTime || 0, d = au.duration || 0;
+      c.textContent = `${mmss(t)} / ${mmss(d)}   \u2212${mmss(Math.max(0, d - t))} left`; }
+    au.addEventListener("timeupdate", () => { if (on && mode === "review") tick(); });
+    au.addEventListener("timeupdate", () => { if (on && mode === "review" && document.activeElement && !table.contains(document.activeElement)) {
+      const sh = tapeNow(); if (!sh) return; const now = au.currentTime || 0;
+      const rows = table.querySelectorAll("table > tbody > tr, table > tr"); let r = 0;
+      sh.songs.forEach((x, i) => { const live = now >= x.start && now < ((sh.songs[i + 1] || {}).start ?? 1e9); const tr = rows[r++]; if (tr) { tr.classList.toggle("live", live); tr.classList.toggle("alt", !live && i % 2 === 1); } if (i === openBat) r++; if (i === openNote) r++; }); } });
+
     async function loadMaster() { master = await (await fetch("/songs.json", {cache: "no-store"})).json(); curKey = ""; }
     function songNow() {
       const show = master && master.shows.find(s => s.file === au.dataset.file); if (!show) return [null, null];

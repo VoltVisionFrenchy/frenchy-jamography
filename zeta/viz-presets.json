@@ -519,28 +519,249 @@
     }
    },
    "at": "2026-12-27 00:23"
+  },
+  {
+   "name": "OverTheOutside-02",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 2,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Flexi - alien fish pond",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "trk": {
+     "rings": [
+      "beats"
+     ],
+     "stars": [
+      "beats",
+      "live"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 12,
+    "res": 0.5,
+    "spath": "spiral",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.1,
+     "stars": 0.5,
+     "ooze": 0.25,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-27 19:31"
+  },
+  {
+   "name": "OverTheOutside-03",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 2,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Flexi + amandio c - piercing 05 - Kopie (2) - Kopie",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "trk": {
+     "rings": [
+      "beats"
+     ],
+     "stars": [
+      "beats",
+      "live"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 12,
+    "res": 0.5,
+    "spath": "spiral",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.1,
+     "stars": 0.5,
+     "ooze": 0.25,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-27 19:33"
+  },
+  {
+   "name": "OverTheOutside-04",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 2,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "Flexi + amandio c - piercing 05 - Kopie (2) - Kopie",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "trk": {
+     "rings": [
+      "beats"
+     ],
+     "stars": [
+      "beats",
+      "live"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 12,
+    "res": 0.5,
+    "spath": "spiral",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.1,
+     "stars": 0.5,
+     "ooze": 0.25,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-27 19:34"
+  },
+  {
+   "name": "OverTheOutside-01",
+   "set": {
+    "decayB": 4,
+    "noise": 0.3,
+    "lfoB": 32,
+    "sdecayB": 2,
+    "scolor": "bass",
+    "ssize": 8,
+    "sstyle": "swirl",
+    "bcolor": "blanket",
+    "rcolor": "magenta",
+    "bratio": 1,
+    "followB": 1,
+    "rmode": "notes",
+    "rsens": 0.125,
+    "ropac": 1,
+    "rsize": 0.6,
+    "rmot": 1,
+    "scene": "A",
+    "mdp": "$$$ Royal - Mashup (431)",
+    "mdcyc": 0,
+    "ringDiv": "beat",
+    "strobe": "off",
+    "blook": "milkdrop",
+    "trk": {
+     "rings": [
+      "beats"
+     ],
+     "stars": [
+      "beats",
+      "live"
+     ],
+     "ooze": [
+      "bass"
+     ]
+    },
+    "ozComb": "max",
+    "ozDir": "around",
+    "sdir": "kaleidoscope",
+    "sdens": 12,
+    "res": 0.5,
+    "spath": "spiral",
+    "sbend": 1,
+    "offB": {
+     "rings": 0.5,
+     "stars": 0.125,
+     "ooze": 0
+    },
+    "opa": {
+     "field": 1,
+     "rings": 0.1,
+     "stars": 0.5,
+     "ooze": 0.25,
+     "rain": 1
+    }
+   },
+   "at": "2026-12-27 19:39"
   }
  ],
  "default": "02-nice",
  "songs": [
   {
    "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
-   "start": 1053.0,
-   "title": "Bee",
-   "presets": [
-    {
-     "name": "beeA",
-     "at": 1053.746
-    },
-    {
-     "name": "08-beeB",
-     "at": 1098.98
-    }
-   ]
-  },
-  {
-   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
-   "start": 852.0,
+   "start": 851.9,
    "title": "Prez",
    "presets": [
     {
@@ -549,11 +770,73 @@
     },
     {
      "name": "04-prezB",
-     "at": 892.235
+     "at": 891.235
     },
     {
      "name": "07-prezC",
      "at": 907.303
+    },
+    {
+     "name": "04-prezB",
+     "at": 923.333
+    },
+    {
+     "name": "07-prezC",
+     "at": 939.496
+    },
+    {
+     "name": "04-prezB",
+     "at": 955.381
+    },
+    {
+     "name": "09-prezA",
+     "at": 971.263
+    },
+    {
+     "name": "04-prezB",
+     "at": 1019.618
+    },
+    {
+     "name": "09-prezA",
+     "at": 1049.702
+    }
+   ]
+  },
+  {
+   "file": "1998-12-31_ZetaCauliflower_BigBlueBall2_JamestownNY_SideA.mp3",
+   "start": 1053.0,
+   "title": "Bee",
+   "presets": [
+    {
+     "name": "beeA",
+     "at": 1056.746
+    },
+    {
+     "name": "08-beeB",
+     "at": 1098.98
+    }
+   ]
+  },
+  {
+   "file": "1998-10-30_ZetaCauliflower_Goodbar_BeggarsBanquet_SideB.mp3",
+   "start": 219.0,
+   "title": "Over the Outside",
+   "presets": [
+    {
+     "name": "OverTheOutside-01",
+     "at": 393.459
+    },
+    {
+     "name": "OverTheOutside-02",
+     "at": 397.874
+    },
+    {
+     "name": "OverTheOutside-04",
+     "at": 428.547
+    },
+    {
+     "name": "OverTheOutside-03",
+     "at": 429.987
     }
    ]
   }

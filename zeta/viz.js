@@ -31,7 +31,7 @@ window.zetaViz = (function () {
   const save = () => localStorage.setItem("zetaViz", JSON.stringify(set));
   // presets (Steve 2026-12-26): a preset is every look setting (not the panel's own state); saved by Steve on the laptop
   // into zeta/viz-presets.json, which every visitor's Viz lists after a Publish
-  let mdCycled = false, presets = [], songPresets = [], seq = null, timed = null, seqI = 0, curSong = "", presetsApplied = false, curPreset = "", pSwitch = 0;
+  let mdCycled = false, presets = [], songPresets = [], seq = null, timed = null, seqI = 0, curSong = "", presetsApplied = false, curPreset = "", pSwitch = 0, litKey = "";
   const LOOK = s => Object.fromEntries(Object.entries(s).filter(([k]) => !["panel", "tab", "meters", "pcyc"].includes(k)));
   const laptop = location.hostname === "127.0.0.1" && location.pathname.startsWith("/site/");
   async function loadPresets() {
@@ -208,6 +208,13 @@ window.zetaViz = (function () {
       const j = await (await fetch(new URL("beats/" + file.replace(/\.mp3$/, ".json"), here), {cache: "no-cache"})).json();
       const isSnare = l => /snare/i.test(l.label);
       beats = j.lanes.filter(l => !isSnare(l) && l.kind === "beat").flatMap(l => l.times).sort((a, b) => a - b);
+      // the chip says where the beats came from (Steve 2026-12-27: "where did the master beats come from?"): tapped
+      // by a player = master beats; the librosa estimate = estimated beats
+      window.zetaBeatsEst = j.lanes.some(l => l.kind === "beat" && /estimated/i.test(l.label || ""));
+      // where each beat lane came from, for the monitor (Steve 2026-12-27: "midi_input or librosa or other?")
+      window.zetaBeatLanes = j.lanes.filter(l => !isSnare(l) && l.kind === "beat" && l.times.length)
+        .map(l => ({src: /estimated|librosa/i.test(l.label || "") ? "librosa" : "tapped: " + (l.label || "?"), a: l.times[0], b: l.times[l.times.length - 1]}))
+        .sort((x, y) => (x.src === "librosa") - (y.src === "librosa"));   // tapped first: they win where they exist
       // each hit's tone (spectral centroid, Hz, from merge_lane_passes.py) -> an angle: the 5th..95th percentile of
       // this tape's hits spans 135..45 degrees (+45 left of straight up to -45 right); no tone = straight up
       const hits = j.lanes.filter(isSnare).flatMap(l => l.times.map((t, i) => [t, (l.values || [])[i]])).sort((a, b) => a[0] - b[0]);
@@ -295,7 +302,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
           const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
           const nb = (k, d, i) => `<button type="button" data-nudge="${i}:${d}" style="${tabCss(false)};padding:1px 7px">${k}</button>`;
           const rows = own ? own.presets.map((e, i) => e && e.at != null
-            ? `<div style="display:flex;align-items:center;gap:4px;margin:2px 0"><b style="min-width:7em">${e.name}</b>` +
+            ? `<div data-mat="${e.at}" style="display:flex;align-items:center;gap:4px;margin:2px 0;border-left:3px solid transparent;padding-left:4px"><b style="min-width:7em">${e.name}</b>` +
               (laptop ? `<input data-at="${i}" value="${fmt(e.at)}" title="the moment (minutes:seconds on the tape); type and press Enter" style="${sel};width:6.5em;margin:0">` +
                 nb("\u25B6", "play", i).replace('data-nudge="' + i + ':play"', 'data-from="' + i + '"') + nb("-1", -1, i) + nb("-0.5", -0.5, i) + nb("+0.5", 0.5, i) + nb("+1", 1, i) +
                 `<button type="button" data-tostart="${i}" title="put this mark exactly on the song's start" style="${tabCss(false)};padding:1px 7px">\u21E4 start</button>` +
@@ -319,11 +326,12 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
     ];
     // track chips: every track this element can read; click one to add it or take it out
     const chips = (el, can) => `<div style="margin:2px 0 4px">tracks ` + TRACKS.filter(can).map(t => {
-      const on = (set.trk[el] || []).includes(t.id);
-      return `<button type="button" data-chip="${el}:${t.id}" style="font:12px Segoe UI,sans-serif;cursor:pointer;margin:0 4px 2px 0;padding:1px 8px;border-radius:10px;border:1px solid ${on ? "#6fcf7f" : "#555"};background:${on ? "#16351c" : "#0008"};color:${on ? "#cfe" : "#999"}">${on ? "\u2713 " : ""}${t.name}</button>`;
+      const on = (set.trk[el] || []).includes(t.id), miss = !hasData(t);   // not on this tape: dashed and dim (Steve 2026-12-27)
+      return `<button type="button" data-chip="${el}:${t.id}" style="font:12px Segoe UI,sans-serif;cursor:pointer;margin:0 4px 2px 0;padding:1px 8px;border-radius:10px;border:1px ${miss ? "dashed" : "solid"} ${on ? "#6fcf7f" : "#555"};background:${on && !miss ? "#16351c" : "#0008"};color:${miss ? "#666" : on ? "#cfe" : "#999"}" title="${miss ? "not on this tape: if no picked track is here, the element uses the live track" : t.id === "live" ? "heard from the sound as it plays: works on every tape, but only reacts (cannot run ahead)" : ""}">${on ? "\u2713 " : ""}${t.name}${miss ? " (not on this tape)" : ""}</button>`;
     }).join("") + `</div>`;
     const tabCss = on => `font:13px Segoe UI,sans-serif;cursor:pointer;margin:0 4px 0 0;padding:3px 10px;border-radius:12px;border:1px solid ${on ? "#7aa2ff" : "#555"};background:${on ? "#1c2a4a" : "#0008"};color:${on ? "#dde6ff" : "#bbb"}`;
     const render = () => {
+      litKey = "";
       const open = set.panel === "open", cur = SECTIONS.find(x => x[0] === set.tab) || SECTIONS[1];
       div.innerHTML = `<button type="button" data-gear style="${tabCss(open)}" title="show or hide the Viz settings">\u2699 ${open ? "hide" : "settings"}</button>` +
         (open ? SECTIONS.map(([k, n]) => `<button type="button" data-tab="${k}" style="${tabCss(k === cur[0])}">${n}</button>`).join("") +
@@ -426,7 +434,10 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       return sh ? {sh, list: sh.songs.filter(x => !/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote)!*\s*:/i.test(x.title))} : null; };
     const jump = dir => { const st = starts(), now = au.currentTime || 0;
       if (!st || !st.list.length) { au.currentTime = Math.max(0, now + dir * 10); return; }
-      const T = st.list.map(x => x.start);
+      // songs, plus fire and groove clips (Steve 2026-12-27: in Highlights, "a new fire section, but I cannot restart it"):
+      // back goes to the start of the song or clip playing (or the one before, within its first 3 s)
+      const clips = st.sh.songs.filter(x => /^\s*\(?\s*(fire|groove)/i.test(x.title)).map(x => x.start);
+      const T = st.list.map(x => x.start).concat(clips).sort((a, b) => a - b);
       if (dir > 0) { const n = T.find(t => t > now + 0.5); if (n != null) au.currentTime = n; }
       else { const p = T.filter(t => t < now - 3); au.currentTime = p.length ? p[p.length - 1] : 0; } };
     // fixed steps back and ahead (Steve 2026-12-27: "how do I make the playhead go back by 1 s? 5 s?")
@@ -453,6 +464,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   }
   async function open(audio, opts) {
     if (opts) { if (opts.monitor) set.meters = opts.monitor; if (opts.cycle != null) set.pcyc = opts.cycle; }
+    curSong = ""; seq = null; timed = null;                  // each opening looks at the song afresh
     au = audio;
     if (!three) three = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js");
     await loadBeats(au.dataset.file || "");
@@ -550,14 +562,22 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         seq = !timed && own ? own.presets.map(n => presets.find(p => p.name === (n.name || n))).filter(Boolean) : null;
         if (timed) { seqI = -1; }
         else if (seq && seq.length) { seqI = 0; applyPreset(seq[0]); pSwitch = clk; }
-        else if (sgN && set.newSong !== "keep" && presets.length > 1) { seq = null; applyPreset(presets[Math.floor(Math.random() * presets.length)]); pSwitch = clk; }
+        else if (sgN && set.newSong !== "keep" && presets.length > 1) { seq = null;
+          // a random preset that differs from the one showing, and whose MilkDrop picture differs too where possible
+          // (Steve 2026-12-27: "still on the same viz as before; I thought it was random?": several presets share one
+          // MilkDrop picture, and the song memory survived closing the Viz)
+          const cur = presets.find(p => p.name === curPreset), md0 = cur && cur.set && cur.set.mdp;
+          let pool = presets.filter(p => p.name !== curPreset && !(md0 && p.set && p.set.mdp === md0 && p.set.blook === "milkdrop"));
+          if (!pool.length) pool = presets.filter(p => p.name !== curPreset);
+          applyPreset(pool[Math.floor(Math.random() * pool.length)]); pSwitch = clk; }
       }
       // marked moments: the preset whose moment is the latest one passed (a jump back or ahead lands right too)
       if (timed && timed.length) {
         const now = au.currentTime || 0; let k = -1;
         timed.forEach((e, i) => { if (e.at <= now + 0.02) k = i; });
-        if (k < 0) k = 0;
-        if (k !== seqI) { seqI = k; const x = presets.find(p => p.name === timed[k].name); if (x) applyPreset(x); }
+        // before this song's first mark nothing changes: the last preset of the song before carries on (Steve 2026-12-27:
+        // Bee starts at 17:33 but beeA is marked 17:36.75, so the end of Prez stays on screen until then)
+        if (k >= 0 && k !== seqI) { seqI = k; const x = presets.find(p => p.name === timed[k].name); if (x) applyPreset(x); }
       }
       const step = timed ? 0 : set.pcyc || (seq && seq.length > 1 ? 16 : 0);       // a sequence moves on every 16 beats unless set
       if (step && clk - pSwitch >= step * 2) {                          // clk counts half beats
@@ -565,7 +585,7 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
         if (seq && seq.length > 1) { seqI = (seqI + 1) % seq.length; applyPreset(seq[seqI]); }
         else if (!seq && presets.length > 1) { const i = presets.findIndex(x => x.name === curPreset); applyPreset(presets[(i + 1) % presets.length]); }
       }
-      const rgk = [set.trk.rings, set.trk.stars, set.ringDiv, beats.length, snares.length, gate ? gate.times.length : 0].join("|");
+      const rgk = [set.trk.rings, set.trk.stars, set.ringDiv, beats.length, snares.length, gate ? gate.times.length : 0, liveEv.length, liveEv[liveEv.length - 1]].join("|");
       if (rgk !== ringKey) { ringKey = rgk; ringT = eventsOf("rings").map(e => e[0]); starEv = eventsOf("stars"); }
       // the ages of the most recent ring events (in half beats since each one), newest first; -1 = empty slot
       const ages = new Array(MAXR).fill(-1);
@@ -653,17 +673,46 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       u.uBColor.value.set(...COLORS[set.bcolor] || COLORS.violet);
       const mdOn = set.scene === "M" || (set.scene === "A" && set.blook === "milkdrop");
       mdCanvas.style.display = mdOn ? "block" : "none";
+      let warmSet = null;
+      if (md && !mdOn && timed) {
+        const now2 = au.currentTime || 0, nx = timed.find(e => e.at > now2 && e.at - now2 < 6);
+        const np = nx && presets.find(p => p.name === nx.name), ns = np && np.set;
+        if (ns && (ns.scene === "M" || ns.blook === "milkdrop") && ns.mdp && mdPresets[ns.mdp]) warmSet = ns;
+      }
+      const L = mdOn ? set : warmSet || set;
       // the bass's MilkDrop look (Steve 2026-12-26): the same visualizer, shown in the lower half only, over scene A
       // the bass's MilkDrop look: the whole preset squeezed into the lower half (not the bottom of a full-screen
       // picture: most presets put their action in the middle, so that half was nearly all black), blended with
       // "screen" so its black parts let the scene show through (Steve 2026-12-26: "milkdrop still broken for ooze")
       // Element 3's area follows its direction (Steve 2026-12-26: "lower, upper, full/around") for MilkDrop too
-      const half = set.scene !== "M" && set.ozDir !== "around", mdW = innerWidth, mdH = half ? Math.round(innerHeight / 2) : innerHeight;
-      mdCanvas.style.top = half && set.ozDir !== "up" ? "50%" : "0"; mdCanvas.style.height = half ? "50%" : "100%";
-      mdCanvas.style.mixBlendMode = set.scene !== "M" ? "screen" : "normal";
+      const half = L.scene !== "M" && L.ozDir !== "around", mdW = innerWidth, mdH = half ? Math.round(innerHeight / 2) : innerHeight;
+      mdCanvas.style.top = half && L.ozDir !== "up" ? "50%" : "0"; mdCanvas.style.height = half ? "50%" : "100%";
+      mdCanvas.style.mixBlendMode = L.scene !== "M" ? "screen" : "normal";
       if (md && (mdCanvas.width !== mdW || mdCanvas.height !== mdH)) { mdCanvas.width = mdW; mdCanvas.height = mdH; md.setRendererSize(mdW, mdH); }
       meters(set.meters === "on", now);
+      liveTick(now);
+      // the Presets tab lights the preset showing and the song's mark now in force (Steve 2026-12-27: "it doesn't show
+      // which preset is currently showing as the playhead plays")
+      const gear = document.querySelector("[data-gear]"), panel = gear && gear.parentNode;
+      if (panel) {
+        const mk = [...panel.querySelectorAll("[data-mat]")].filter(d => +d.dataset.mat <= now + 0.05).pop();
+        const key = curPreset + "|" + (mk ? mk.dataset.mat : "");
+        if (key !== litKey) { litKey = key;
+          panel.querySelectorAll("[data-pre]").forEach(b => { const on = b.dataset.pre === curPreset;
+            b.style.outline = on ? "2px solid #ff9f1a" : ""; b.style.color = on ? "#ff9f1a" : ""; });
+          panel.querySelectorAll("[data-mat]").forEach(d => { d.style.borderLeftColor = d === mk ? "#ff9f1a" : "transparent"; }); }
+      }
       if (!md && !mdOn && au._zg && presets.some(p => p.set && (p.set.scene === "M" || p.set.blook === "milkdrop"))) loadMilk();
+      // warm-up (Steve 2026-12-27: "PrezA to PrezB: about 5 s before MilkDrop started; PrezB to PrezC was perfect"): a
+      // MilkDrop preset feeds on its own previous frames, so started cold it grows out of black for seconds. When a marked
+      // MilkDrop preset is due within 6 s, it is loaded and run unseen until its mark, then simply shown
+      // as Element 3's look, MilkDrop takes Element 3's opacity (Steve 2026-12-27: "opacity 25% on ooze > MilkDrop: it
+      // ignores it"); as the whole scene (M) it stays full
+      mdCanvas.style.opacity = String(set.scene !== "M" ? (set.opa && set.opa.ooze != null ? set.opa.ooze : 1) : 1);
+      if (warmSet) {
+        if (mdCur !== warmSet.mdp) { mdCur = warmSet.mdp; md.loadPreset(mdPresets[mdCur], 0); }
+        mdCanvas.style.display = "block"; mdCanvas.style.opacity = "0"; mdRender(1);
+      }
       if (mdOn && set.scene !== "M") {
         if (!md) loadMilk();
         else { if (set.mdp && set.mdp !== mdCur && mdPresets[set.mdp]) { mdCur = set.mdp; md.loadPreset(mdPresets[mdCur], 0); }
@@ -798,15 +847,48 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
   // events (beats, hits, note-ons), curves (a level over time) or a gate (on/off holds: both its note-ons as events
   // and its on/off as a curve). An element lists only the tracks it can read.
   const TRACKS = [
-    {id: "beats", name: "master beats", ev: () => beats},
+    {id: "beats", get name() { return window.zetaBeatsEst ? "estimated beats (librosa)" : "master beats"; }, ev: () => beats},
     {id: "snare", name: "laczi-snare", ev: () => snares},
     {id: "envelope", name: "frenchy-bass-notes", ev: () => gate ? gate.times : [], cv: t => gateAt(t)},
     {id: "bass", name: "bass low (30-120 Hz)", cv: t => bass ? curveAt(bass, t) : 0},
     {id: "highs", name: "highs (4-10 kHz)", cv: t => highs ? curveAt(highs, t) : 0},
+    // the live track (Steve 2026-12-27: "why is the ooze not doing anything with the live music?"): heard from the sound
+    // as it plays, so it works on every tape; bass hits as events, the bass level as a curve. Reacting, not knowing:
+    // it cannot run ahead of the sound
+    {id: "live", name: "live (heard as it plays)", ev: () => liveEv, cv: t => liveAt(t)},
   ];
+  // which tracks this tape really has; an element whose picked tracks are all empty falls back to the live one
+  const hasData = t => t.id === "live" || (t.id === "bass" ? !!bass : t.id === "highs" ? !!highs : t.id === "envelope" ? !!gate : t.ev().length > 0);
+  // live listening: the bass band (30-150 Hz) of the analyser in dB, scaled against its own recent peak, 60 times a
+  // second; a bass hit = a jump well above the last tenth of a second
+  let liveHist = [], liveEv = [], livePeak = -40, liveLast = -1;
+  function liveTick(now) {
+    if (!au._zan) return;
+    if (liveHist.length && now < liveHist[liveHist.length - 1][0] - 0.5) { liveHist = []; liveEv = []; }   // a jump back
+    const an = au._zan[0], f = new Float32Array(an.frequencyBinCount), hz = an.context.sampleRate / an.fftSize;
+    an.getFloatFrequencyData(f);
+    let pw = 0; for (let i = Math.max(1, Math.floor(30 / hz)); i < Math.ceil(150 / hz); i++) pw += Math.pow(10, f[i] / 10);
+    const db = 10 * Math.log10(pw + 1e-12);
+    livePeak = Math.max(db, livePeak - 0.02);
+    const v = Math.max(0, Math.min(1, (db - (livePeak - 24)) / 24));
+    const recent = liveHist.slice(-6).map(h => h[1]), avg = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : v;
+    if (!au.paused && v > 0.55 && v - avg > 0.18 && now - liveLast > 0.22) { liveEv.push(now); liveLast = now; if (liveEv.length > 64) liveEv.shift(); }
+    if (!au.paused) { liveHist.push([now, v]); if (liveHist.length > 900) liveHist.shift(); }
+  }
+  function liveAt(t) {
+    if (!liveHist.length) return 0;
+    let lo = 0, hi = liveHist.length - 1;
+    if (t >= liveHist[hi][0]) return liveHist[hi][1];
+    if (t <= liveHist[0][0]) return 0;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (liveHist[m][0] <= t) lo = m; else hi = m; }
+    return liveHist[lo][1];
+  }
   function curveAt(c, t) { const x = (t - c.t0) / c.dt, i = Math.floor(x);
     return i < 0 || i + 1 >= c.values.length ? 0 : c.values[i] + (c.values[i + 1] - c.values[i]) * (x - i); }
-  const trackList = el => (set.trk[el] || []).map(id => TRACKS.find(t => t.id === id)).filter(Boolean);
+  const trackList = el => {
+    const L = (set.trk[el] || []).map(id => TRACKS.find(t => t.id === id)).filter(Boolean), ok = L.filter(hasData);
+    return ok.length ? ok : [TRACKS.find(t => t.id === "live")];
+  };
   // events of an element: the union of its tracks' events; the master beats carry the chosen rhythm when the element
   // is the rings; each event keeps where it came from (the snare's tone gives its star an angle)
   function eventsOf(el) {
@@ -875,7 +957,11 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       const an = au._zan[0], f = new Float32Array(an.frequencyBinCount), hz = an.context.sampleRate / an.fftSize;
       an.getFloatFrequencyData(f);
       const band = (a, b) => { let pw = 0; for (let i = Math.max(1, Math.floor(a / hz)); i < Math.min(f.length, Math.ceil(b / hz)); i++) pw += Math.pow(10, f[i] / 10); return 10 * Math.log10(pw + 1e-12); };
-      [band(20, 250), band(250, 4000), band(4000, 16000)].forEach((db, k) => { live[k][liveI % LIVE] = Math.max(0, Math.min(1, (db + 70) / 60)); });
+      // each band against its own recent peak over 24 dB, like the live track (Steve 2026-12-27: "live bass isn't
+      // responding to the bass at all"; a fixed -70..-10 dBFS scale left an old tape's bass as a flat line)
+      const lp = meters.lp || (meters.lp = [-40, -40, -40]);
+      [band(20, 250), band(250, 4000), band(4000, 16000)].forEach((db, k) => { lp[k] = Math.max(db, lp[k] - 0.02);
+        live[k][liveI % LIVE] = Math.max(0, Math.min(1, (db - (lp[k] - 24)) / 24)); });
       liveI++;
     }
     const W = meterCv.width, rows = [
@@ -913,7 +999,8 @@ L("opacity", `<select data-opa="rain" style="${sel}">${opt([0, 0.1, 0.25, 0.5, 0
       }
     });
     g.fillStyle = "#fff"; g.fillRect(X0 + WW - 1, top, 1, rows.length * RH);          // now
-    g.fillStyle = mdState.startsWith("error") ? "#ff8a8a" : "#888"; g.fillText(mdState ? "MilkDrop: " + mdState : "", 6, H - 5);
+    g.fillStyle = mdState.startsWith("error") ? "#ff8a8a" : "#888"; const BL = window.zetaBeatLanes || [], bc = BL.find(l => now >= l.a - 2 && now <= l.b + 2);
+    g.fillText("beats from: " + (bc ? bc.src : BL.length ? "none here" : "none") + (mdState ? "  ·  MilkDrop: " + mdState : ""), 6, H - 5);
   }
   // M: MilkDrop (Steve 2026-12-26 12:54, Phase 1 exploration): the classic Winamp visualizer's presets through
   // butterchurn (MIT, a WebGL port), loaded only when scene M is picked (about 0.85 MB from the jsDelivr CDN). Unlike

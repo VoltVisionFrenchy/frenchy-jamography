@@ -116,6 +116,11 @@
      "listened": true
     },
     {
+     "title": "Banter: Frenchy said: Thank you for coming... we will make it worth your while.",
+     "start": 1134.0,
+     "confirmed": true
+    },
+    {
      "title": "Banter: Frenchy said: dedicated to yous guys",
      "start": 1567.5,
      "confirmed": true,
@@ -1962,7 +1967,7 @@
      ]
     },
     {
-     "title": "Banter: Crowd said: Crowd said: I gotta get outta here. Come on hun.",
+     "title": "Banter: Crowd said: I gotta get outta here. Come on hun.",
      "start": 1429.0,
      "confirmed": true,
      "reviews": [
@@ -2793,7 +2798,7 @@
      ]
     },
     {
-     "title": "Banter: Jonny said: Jonny said: I want everyone here to know that Epicenter productions promised us hookers this evening",
+     "title": "Banter: Jonny said: I want everyone here to know that Epicenter productions promised us hookers this evening",
      "start": 2258.0,
      "confirmed": true,
      "reviews": [
@@ -3277,23 +3282,361 @@
    "duration": 1160,
    "songs": [
     {
+     "title": "Banter: Jonny said: Halloween Talk1 (to parse)",
+     "start": 3.8,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: I dream of Genie!! There you go....",
+     "start": 18.4,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: ladies and gentlemen, this is Jon Johnson taking treats to women",
+     "start": 48.9,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: ladies and gentlemen, for this next number, I will do absolutely nothing",
+     "start": 62.8,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
      "title": "Hang 10 Rob",
      "start": 68.0,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ],
+     "listened": true,
+     "passes": {
+      "banter": true
+     }
+    },
+    {
+     "title": "Banter: Jonny said: who put that shit in my drink?",
+     "start": 148.4,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: hes a bad mamajamma",
+     "start": 160.8,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: I think I can see your house from here.",
+     "start": 169.2,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: hey ma! Is that you?",
+     "start": 175.5,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jeff said: we got a couple more for you",
+     "start": 200.7,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 6,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: massively embarrassing marijuana talk and then faceplant flub",
+     "start": 218.7,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 1,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
     },
     {
      "title": "Over the Outside",
-     "start": 198.0,
-     "confirmed": true
+     "start": 219.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ],
+     "listened": true,
+     "passes": {
+      "banter": true
+     }
+    },
+    {
+     "title": "Note: this song is purposely marked late to cut out frenchy's embarrassing beginning and then flub",
+     "start": 222.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 1,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Fire: awesome fire!",
+     "start": 394.4,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ],
+     "end": 724.2
+    },
+    {
+     "title": "Banter: Jonny: slam dancer",
+     "start": 724.1,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: thanks to yolk",
+     "start": 729.4,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 7.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: we would also like to thank jimmyT",
+     "start": 748.2,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Beggars Night Banquet",
+     "start": 755.6,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: We've got a mailing list too",
+     "start": 779.3,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: if you can write your name and your address we will send you free shit",
+     "start": 783.1,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: we've got CDs, T-shirts, Love for Sale!!",
+     "start": 787.3,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: Love For Sale",
+     "start": 788.8,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 10,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Jonny said: This one is called You Want To, its dedicated to the punk rock era, hold onto your jammies",
+     "start": 792.2,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
+    },
+    {
+     "title": "Banter: Frenchy said: When I was in 11th grade, I got sent home from school to wash my hair..because I had Liberty Spikes.....this is dedicated to all people who wore Liberty Spikes",
+     "start": 798.6,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ]
     },
     {
      "title": "You want To",
      "start": 809.5,
-     "confirmed": true
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 8.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ],
+     "listened": true,
+     "passes": {
+      "banter": true
+     }
+    },
+    {
+     "title": "Fire: Jonny: When in this life....you are faced with decisions...questions....",
+     "start": 1012.7,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-27"
+      }
+     ],
+     "end": 1159.8
     }
    ],
    "recorded_by": "Prez",
-   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)"
+   "provenance": "Prez tape > boom box? (2020 transfer; master WAV 24-bit 44.1 kHz)",
+   "sound": 6
   },
   {
    "date": "1998-12-31",
@@ -3342,8 +3685,13 @@
      "confirmed": true
     },
     {
+     "title": "Banter: intro",
+     "start": 851.9,
+     "confirmed": true
+    },
+    {
      "title": "Prez",
-     "start": 852.0,
+     "start": 851.9,
      "confirmed": true,
      "reviews": [
       {

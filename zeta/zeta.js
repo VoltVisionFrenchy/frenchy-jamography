@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "405310cf", "edit.js": "a5881125"};
+  const SUBV = {"viz.js": "855533d7", "edit.js": "9186cd6b"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -85,7 +85,7 @@
     g.gain.value = Math.pow(10, boostDb / 20); au._zg = g;
     // the meters listen after the boost, before the limiter: red at the top = the boost is pushing into the limiter
     const split = actx.createChannelSplitter(2); g.connect(split);
-    au._zan = [0, 1].map(ch => { const a = actx.createAnalyser(); a.fftSize = 1024; split.connect(a, ch); return a; });
+    au._zan = [0, 1].map(ch => { const a = actx.createAnalyser(); a.fftSize = 1024; a.smoothingTimeConstant = 0.4; split.connect(a, ch); return a; });
   };
   // every tape from this site goes through the audio engine, so the meters always have something to show (Steve 2026-12-12 20:16)
   document.addEventListener("play", e => { if (e.target.tagName === "AUDIO") { route(e.target); if (actx) actx.resume(); meterGo(); } }, true);
@@ -509,6 +509,34 @@
     };
     bar.appendChild(vb);
   };
+  // V opens and closes the Viz on every Tapes view (Steve 2026-12-27: "V doesn't work in Highlights"); by Show has its
+  // own key handler, so this one serves the pages without it (by Song, Highlights)
+  document.addEventListener("keydown", e => {
+    if (document.getElementById("player") || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+    const au2 = window.zetaTapePlayer;
+    // 1 to 9 = song 1 to 9 of the tape playing, arrows = 5 s (Shift: 1 s), as on by Show (Steve 2026-12-27: "the number
+    // hotkeys jump to a certain song; I used it all the time")
+    // Highlights: 1 to 9 = clip 1 to 9 of the reel (Steve 2026-12-27)
+    const reelClips = document.querySelectorAll("#reel .clip");
+    if (/^[1-9]$/.test(e.key) && reelClips.length) { const c = reelClips[+e.key - 1]; if (c) { c.click(); c.scrollIntoView({block: "nearest"}); } e.preventDefault(); return; }
+    if (/^[1-9]$/.test(e.key) && au2 && au2.dataset.file) {
+      const go = d => { const sh = d.shows.find(x => x.file === au2.dataset.file); if (!sh) return;
+        const songs = sh.songs.filter(x => !/^\s*\(?\s*(banter|joke|note|moment|flub|fire|groove|quote|comment)!*\s*:/i.test(x.title)).sort((p, q) => p.start - q.start);
+        const x = songs[+e.key - 1]; if (x) { au2.currentTime = x.start; au2.play(); } };
+      if (window.zetaSongsData) go(window.zetaSongsData);
+      else fetch(base + "songs.json").then(r => r.json()).then(d => { window.zetaSongsData = d; go(d); });
+      e.preventDefault(); return;
+    }
+    if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && au2 && au2.src) {
+      au2.currentTime = Math.max(0, Math.min(au2.duration || 1e9, (au2.currentTime || 0) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 5)));
+      e.preventDefault(); return;
+    }
+    if (e.key !== "v" && e.key !== "V") return;
+    if (window.zetaViz && window.zetaViz.isOpen()) window.zetaViz.shut();
+    else { const vb = document.querySelector("[data-viz]"); if (vb) vb.click(); else return; }
+    e.preventDefault();
+  });
   // which tape a player holds, for edit mode and the Viz (they read au.dataset.file)
   window.zetaSetTape = (au, file) => { if (au.dataset.file !== file) { au.dataset.file = file; document.dispatchEvent(new CustomEvent("zeta:tape", {detail: {file}})); } };
   // Shows: one shared player in a bar at the bottom (Steve 2026-12-05: one thing plays at a time, so one
@@ -568,6 +596,7 @@
         player.preload = "metadata"; player.addEventListener("loadedmetadata", go, {once:true}); player.load(); sync();
       } else go();
     };
+    window.zetaPlayFrom = playFrom;                          // edit mode's all-marks list jumps to any tape (2026-12-27)
     document.querySelectorAll("button.play").forEach(b => b.addEventListener("click", e => {
       e.preventDefault();                       // the button sits in the fold-out line: play, do not fold
       const show = b.closest(".show"); show.open = true;
