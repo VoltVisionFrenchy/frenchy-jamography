@@ -181,6 +181,11 @@
       '<button type="button" data-b="1" title="1 dB louder">+</button>';
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return; setBoost(b.classList.contains("lv") ? 0 : boostDb + +b.dataset.b); };
     paintBoost(el); bar.append(el);
+    // phones: a simple player (GL#50, Jeff 2026-12-28: "too technical"): Play, the song and time, the waveform to drag and
+    // Comment; volume, level meter, zoom and Viz wait behind "More" (zeta.css hides them until body.pmore)
+    const mb = document.createElement("button"); mb.type = "button"; mb.className = "pmorebtn"; mb.textContent = "⋯ More";
+    mb.title = "volume, zoom and Viz"; mb.onclick = () => { document.body.classList.toggle("pmore"); mb.textContent = document.body.classList.contains("pmore") ? "✕ Less" : "⋯ More"; };
+    bar.append(mb);
   });
   // Home: apparitions (Steve 2026-12-11). The logo and its tag line glide up or down (alternating) into the black space;
   // in the room left on the other side a random gallery picture fades in from black, holds, fades out; the logo glides

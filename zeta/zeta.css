@@ -656,3 +656,12 @@ button.vote:not(.cmt):not(.has):not(.mine), .song:hover button.vote:not(.cmt):no
   background: none; color: var(--dim); border-color: #444; }
 button.vote:not(.cmt):not(.has):not(.mine):hover { color: var(--text); border-color: var(--accent); background: none; }
 span.vg { display: inline-block; white-space: nowrap; }
+
+/* the simple phone player (GL#50, 2026-12-28): extras behind "More" */
+button.pmorebtn { display: none; font: inherit; font-size: .8rem; border: 1px solid #666; color: var(--dim); background: none;
+  border-radius: 999px; padding: 0 9px; margin-left: 6px; cursor: pointer; }
+@media (max-width: 560px) {
+  button.pmorebtn { display: inline-block; }
+  body:not(.pmore) .boost, body:not(.pmore) canvas.vu, body:not(.pmore) [data-viz], body:not(.pmore) .wzoom { display: none !important; }
+  body:not(.pmore) .hasvu { padding-right: 8px !important; }
+}
