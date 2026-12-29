@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="../img/rosette-icon.svg" type="image/svg+xml"><link rel="icon" href="../img/rosette-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../img/rosette-180.png">
-<link rel="stylesheet" href="../zeta.css?v=46401c9d">
+<link rel="stylesheet" href="../zeta.css?v=8adaa531">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -58,7 +58,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=3a1006c0"></script>
+<script src="../zeta.js?v=c4405fc2"></script>
 <script src="../wave.js?v=90fa5122"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -92,7 +92,7 @@
     const wc = want && all.find(c => c.file === want[1] && Math.abs(c.start - +want[2]) < 0.6);
     if (wc) on.add(wc.kind);
     showReel();
-    reel.addEventListener("click", e => { const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
+    reel.addEventListener("click", e => { if (e.target.closest("button")) return; const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
     if (wc) { const i = clips.indexOf(wc); if (i >= 0) { play(i); reel.querySelectorAll(".clip")[i].scrollIntoView({block: "center"}); } }
   });
   // ONE list of highlights, best-rated first (unrated last), then by date; the chips are toggles that add or remove a kind,
@@ -114,12 +114,12 @@
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
       ${c.stars >= 0 || likesOf(c) ? `<span class="r" title="rating = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${likesOf(c)} likes x 2">&#9733; ${sc(c)}</span>` : ""}</span>
       <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span>
-      ${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}</div>`).join("");
+      ${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}<button type="button" class="cmtb" data-cmt title="Leave a comment for the band (only the band sees it)">&#128172; Comment</button></div>`).join("");
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
       el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
       el.querySelector(".d").textContent = c.kind === "banter" || !c.song ? "" : c.text;        // the band's words, light (desktop)
-      el.querySelector(".w").textContent = `${c.short} · ${Math.round(c.len)} s`;
+      el.querySelector(".w").textContent = c.short;   // no length in seconds (Steve 2026-12-28: "not necessary")
       el.title = `${c.text}\n${c.where}, at ${mmss(c.start)}`; });
     paintLikes();
     if (was) { cur = clips.indexOf(was); reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === cur)); }
@@ -134,10 +134,12 @@
   function paintLikes(){
     reel.querySelectorAll(".clip").forEach((el, i) => { const b = el.querySelector("button.vote"), c = clips[i]; if (!b) return;
       const n = likesOf(c), mine = !!liked[keyOf(c) + "|" + c.file];
-      b.querySelector("span").textContent = n || ""; b.classList.toggle("mine", mine);
+      b.querySelector("span").textContent = n || ""; b.classList.toggle("mine", mine); b.classList.toggle("has", n > 0);
       b.title = (mine ? "Un-like this version of " : "Like this version of ") + c.song + (n ? ` · ${n} like${n > 1 ? "s" : ""} so far` : ""); });
   }
   reel.addEventListener("click", e => {
+    const cb = e.target.closest("[data-cmt]");
+    if (cb) { e.stopPropagation(); const c = clips[+cb.closest(".clip").dataset.i]; if (window.zetaComment) zetaComment(c.song || c.text, c.file, c.start); return; }
     const b = e.target.closest("button.vote"); if (!b) return;
     e.stopPropagation();
     const c = clips[+b.closest(".clip").dataset.i], song = keyOf(c), key = song + "|" + c.file, undo = !!liked[key];

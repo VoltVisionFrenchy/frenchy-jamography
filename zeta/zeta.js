@@ -501,6 +501,10 @@
     vb.type = "button"; vb.textContent = "◎ Viz"; vb.title = "visualization (V opens and closes)"; vb.dataset.viz = "1";
     vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
     vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
+    const addCmt = () => { if (bar.querySelector(".cmtb")) return; if (!window.zetaCommentBtn) return setTimeout(addCmt, 300);
+      const np = () => { const n = document.getElementById("np"); return (n && n.textContent.trim()) || "this tape"; };
+      bar.appendChild(window.zetaCommentBtn(np, () => au.dataset.file || "", () => au.currentTime || 0)); };
+    addCmt();
     vb.onclick = () => {
       if (!window.zetaViz || !window.zetaViz.isOpen()) zetaVizLoading();
       const go = () => window.zetaViz.open(au);
@@ -807,7 +811,7 @@
   const VOTE_URL = "https://script.google.com/macros/s/AKfycbx0wkCeVmKcc4Od1opZDNZX1hcJlyn4v9JMqwCZzHjj0QXSPRtkX0j5kRsXrwyi4BpH/exec";   // Steve's "Zeta votes" Sheet (public on purpose)
   window.zetaVoteUrl = VOTE_URL;
   // Tapes votes too (Steve 2026-12-06): each song line there has a "+" for that version, shared with by Song
-  if (VOTE_URL && document.querySelector(".song .ver, .ev.sg[data-song]")) {
+  if (VOTE_URL && document.querySelector(".song .ver, .ev.sg[data-song], #reel, audio")) {
     const store = (k, v) => v === undefined ? JSON.parse(localStorage.getItem(k) || "null") : localStorage.setItem(k, JSON.stringify(v));
     let voter = store("zetaVoter"); if (!voter) { voter = Math.random().toString(36).slice(2, 12); store("zetaVoter", voter); }
     // liked versions, "song|file" -> true; older browsers kept one pick per song (zetaVotes): carried over
@@ -838,14 +842,14 @@
       document.querySelectorAll(".votewhy").forEach(x => x.remove());
       const d = document.createElement("div"); d.className = "votewhy";
       d.innerHTML = (voted ? '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>'
-                           : '<b>' + vote.song.replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";") + '</b> <span>Your comment (only the band sees it)</span>') +
+                           : '<b>' + (vote.song + (vote.at ? " at " + vote.at : "")).replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";") + '</b> <span>Your comment (only the band sees it)</span>') +
         '<input maxlength="500" placeholder="what do you like about this one?"><button data-a="send">Send</button>' +
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
       const inp = d.querySelector("input");
       const close = () => d.remove();
       const go = () => { const text = inp.value.trim(); if (!text) return close();
-        const c = {...vote, kind: "comment", text};
+        const {at, ...v} = vote, c = {...v, kind: "comment", text: (at ? "[at " + at + "] " : "") + text};
         send(c).then(() => say("Thanks! The band will read it."))
           .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([c])); say("Saved; it will be sent when you are back online"); });
         close(); };
@@ -853,6 +857,17 @@
       inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape") close(); });
       setTimeout(() => { if (document.activeElement !== inp && !inp.value) close(); }, 15000);   // goes away if unused
     };
+    // a plain Comment button everywhere (GL#50, Jeff 2026-12-28 couldn't find how to comment): Tapes, by Song,
+    // Highlights and the player bar; from the player it is pinned to the moment. If the Sheet isn't taking comments,
+    // the button says so instead of hiding
+    window.zetaComment = (song, file, t) => {
+      if (!canComment) { say("Comments are off for a moment; please try again later"); return; }
+      const at = t != null ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "";
+      const go = () => askWhy({song, version: file, voter, name: store("zetaName") || "", at}, false);
+      store("zetaName") === null ? askName(go) : go(); };
+    window.zetaCommentBtn = (song, file, t) => { const c = document.createElement("button"); c.type = "button"; c.className = "cmtb";
+      c.innerHTML = "&#128172; Comment"; c.title = "Leave a comment for the band (only the band sees it)";
+      c.onclick = e => { e.stopPropagation(); window.zetaComment(song(), file(), t ? t() : null); }; return c; };
     const paint = () => {
       // trophy: the 10 highest counts on the site (ties included, at least 2 +1s); two versions of one song is fine
       const all = Object.values(tallies).flatMap(t => Object.values(t)).sort((a, b) => b - a);
@@ -863,7 +878,7 @@
         const rt = b.parentNode && b.parentNode.querySelector("button.rt[data-band]");   // the star: band x 5 + likes x 2
         if (rt) { const band = +rt.dataset.band, sc = Math.round(band * 5 + n * 2); rt.querySelector("b").textContent = sc;
           rt.title = `Rating ${sc} = band ${Math.round(band * 10) / 10} x 5 + ${n} like${n === 1 ? "" : "s"} x 2; click to see each band rating`; }
-        b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]);
+        b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]); b.classList.toggle("has", n > 0);
         b.title = (liked[song + "|" + b.dataset.version] ? "Un-like: remove your like for this version of " + song
                                                         : "Like this version of " + song + " (one click; click again to undo)")
                   + (n ? " \u00b7 " + n + " like" + (n > 1 ? "s" : "") + " so far" : "");
@@ -894,19 +909,10 @@
             .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([vote])); say("Saved; it will be sent when you are back online"); });
         };
         v.after(b);
-        // Tapes: a third pill, "Comment", without voting (Steve 2026-12-06 22:06); by Song stays two pills (many dates)
-        if (!v.classList.contains("ver")) {
-          // "⋯": more actions (Steve 2026-12-08); for now "Leave a comment", room for more later
-          const c = document.createElement("span"); c.className = "more";
-          c.innerHTML = '<button type="button" class="vote cmt" title="More: leave a comment">&#8943;</button>' +
-                        '<span class="morepop"><button type="button" data-a="comment">Leave a comment</button></span>';
-          c.querySelector(".cmt").onclick = e => { e.stopPropagation(); const open = c.classList.contains("open");
-            document.querySelectorAll(".more.open, .rt.open").forEach(x => x.classList.remove("open")); c.classList.toggle("open", !open); };
-          c.querySelector("[data-a=comment]").onclick = e => { e.stopPropagation(); c.classList.remove("open");
-            const go = () => askWhy({song, version: file, voter, name: store("zetaName") || ""}, false);
-            store("zetaName") === null ? askName(go) : go(); };
-          b.after(c);
-        }
+        // a date and its heart wrap together (Steve 2026-12-28: a heart alone at the start of the next line)
+        if (v.classList.contains("ver")) { const g = document.createElement("span"); g.className = "vg"; v.before(g); g.append(v, b); }
+        // by Song: no Comment in the list, only in the player bar (Steve 2026-12-28: "comment up top = no, in the player = yes")
+        if (!v.classList.contains("ver")) b.after(window.zetaCommentBtn(() => song, () => file));
       }
     });
     fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; document.body.classList.toggle("cancomment", canComment); paint(); }).catch(() => paint());

@@ -644,3 +644,15 @@ main.hero .hjump[hidden] { display: none; }
   #nowbar .nbtop .boost .lv { min-width: 4.2em; }
   .wzoom { top: auto !important; bottom: 20px; }
 }
+
+/* the plain Comment button (GL#50, 2026-12-28): a word, always shown */
+button.cmtb { font: inherit; font-size: .8rem; border: 1px solid var(--accent); color: var(--accent); background: none;
+  border-radius: 999px; padding: 0 9px; margin-left: 6px; cursor: pointer; white-space: nowrap; }
+button.cmtb:hover { color: var(--text); border-color: var(--text); }
+
+/* hearts (Steve 2026-12-28: the solid pills were as loud as the dates): no likes yet = a small dim outline; with likes =
+   filled with the count; yours = yellow */
+button.vote:not(.cmt):not(.has):not(.mine), .song:hover button.vote:not(.cmt):not(.has):not(.mine) {
+  background: none; color: var(--dim); border-color: #444; }
+button.vote:not(.cmt):not(.has):not(.mine):hover { color: var(--text); border-color: var(--accent); background: none; }
+span.vg { display: inline-block; white-space: nowrap; }
