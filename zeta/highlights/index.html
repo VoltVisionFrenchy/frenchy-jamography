@@ -58,8 +58,8 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=cb7f25e5"></script>
-<script src="../wave.js?v=7fea3ca5"></script>
+<script src="../zeta.js?v=3a1006c0"></script>
+<script src="../wave.js?v=90fa5122"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
 // one reel per type, best-rated first (the average of the band's stars; unrated last), played back to back.
@@ -177,7 +177,9 @@
     wave.marks(c.show.songs.map(x => isMo2(x.title)
       ? {t: x.start, kind: (x.title.match(/^\s*\(?\s*(fire|note|groove|quote)!*\s*:/i) || [, "moment"])[1].toLowerCase(), len: x.end > x.start ? x.end - x.start : isFire(x.title) ? lenOf(x.title) : 0}
       : {t: x.start, label: x.title, kind: x.confirmed ? "song" : "est"}));
-    wave.zoom(Math.max(0, c.start - 45), c.start + c.len + 45);
+    // the whole tape, as after Fit, with the highlight lit (GL#50, Jeff 2026-12-28: zoomed in, he didn't know he was in a
+    // highlight or where in the song, and couldn't get to its start)
+    wave.zoom(0, 1e9); wave.select(c.start, c.start + c.len);
     if (window.zetaSetTape) zetaSetTape(au, c.show.file);
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();

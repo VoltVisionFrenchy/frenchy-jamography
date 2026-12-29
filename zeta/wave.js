@@ -223,7 +223,24 @@ window.ZetaWave = function (canvas, audio) {
     }
     redraw();
   }, {passive: false});
-  canvas.addEventListener("mousedown", e => { drag = {x: e.clientX, v: view()}; dragged = false; });
+  // drag the playhead (GL#50, Jeff 2026-12-28: he put his finger on the playhead and dragged; nothing happened): press,
+  // drag, let go, and it plays from there; the playhead follows the finger. A finger always scrubs; a mouse scrubs when
+  // the whole tape shows or when it grabs the playhead (zoomed in, dragging elsewhere still pans). Not in edit mode
+  let scrub = null;
+  canvas.style.touchAction = "none";
+  canvas.addEventListener("pointerdown", e => {
+    if (edit || gutter || e.button > 0) return;
+    const dpr = window.devicePixelRatio || 1, [a, b] = view(), G = gutter * dpr;
+    const near = Math.abs(xOf(e) - (G + ((audio.currentTime || 0) - a) / (b - a) * (canvas.width - G))) < 12 * dpr;
+    if (e.pointerType === "mouse" && v1 > v0 && !near) return;
+    scrub = e.pointerId; drag = null; canvas.setPointerCapture(e.pointerId);
+    audio.currentTime = tOf(e); redraw();
+  });
+  canvas.addEventListener("pointermove", e => { if (scrub !== e.pointerId) return; audio.currentTime = tOf(e); redraw(); });
+  canvas.addEventListener("pointerup", e => { if (scrub !== e.pointerId) return; scrub = null; dragged = true;
+    audio.currentTime = tOf(e); audio.play(); redraw(); });
+  canvas.addEventListener("pointercancel", () => { scrub = null; });
+  canvas.addEventListener("mousedown", e => { if (scrub != null) return; drag = {x: e.clientX, v: view()}; dragged = false; });
   window.addEventListener("mousemove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) dragged = true;

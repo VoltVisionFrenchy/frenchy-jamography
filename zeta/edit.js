@@ -4,6 +4,8 @@
 // Step 1 and 2: an Edit button in the Tapes player bar; each JAMS file for the playing tape becomes a lane under the
 // waveform, shown or hidden with one click, and played as clicks with one click ("a markup layer, then play or mute it").
 (function () {
+  // today's date on the laptop's clock (Steve 2026-12-28: ratings made in the evening were dated tomorrow, in UTC)
+  const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const BAR = "#nowbar .nbtop, .hlbar";                       // the player bar on by Show, by Song and Highlights
   const ready = () => window.zetaTapeWave && window.zetaTapePlayer && document.querySelector(BAR);
   const wait = setInterval(() => { if (ready()) { clearInterval(wait); start(); } }, 300);
@@ -595,7 +597,8 @@
             [-1, -0.5, 0.5, 1].map(d => `<button type="button" data-nudge="${i}:${d}" style="${nb}">${d > 0 ? "+" : ""}${d}</button>`).join("") +
             `<button type="button" data-here="${i}" title="start = the playhead" style="${nb}">\u2193now</button>` +
             (mo ? "" : `<button type="button" data-atstart="${i}" title="a moment exactly at this song's start (the kind picked in the toolbar), part of the song" style="${nb}">\u2795\u{1F4AC}</button>`) +
-            (mo ? `<button type="button" data-end="${i}" title="this moment ends at the playhead${x.end ? " (now " + mmss(x.end) + ")" : ""}" style="${nb}">\u21E5${x.end ? mmss(x.end) : "end"}</button>` : "") +
+            (mo ? `<button type="button" data-end="${i}" title="this moment ends at the playhead${x.end ? " (now " + mmss(x.end) + ")" : ""}" style="${nb}">\u21E5${x.end ? mmss(x.end) : "end"}</button>` +
+              `<button type="button" data-endsong="${i}" title="this moment ends where the song ends (the next song's start): a whole song as a highlight" style="${nb}">\u21E5song</button>` : "") +
             (mo && /^\s*\(?\s*(banter|quote|joke)/i.test(x.title) ? `<button type="button" data-note="${i}" title="the full transcript of this moment${x.note ? " (written)" : ""}" style="${nb}${x.note ? ";color:#ff9f1a !important" : ""}">\u{1F4DD}</button>` : "") +
             `<button type="button" data-del="${i}" title="remove" style="${nb}">\u2715</button></td></tr>` + batRow +
           (i === openNote ? `<tr><td class="strip" style="background:${KIND(x.title)}"></td><td colspan="10" style="padding:3px 0 6px">` +
@@ -640,7 +643,7 @@
         const i = +inp.dataset.i, f = inp.dataset.f, x = songs[i];
         if (inp.tagName === "SELECT") inp.onchange = () => { inp.blur();
           if (f === "stars") { const rv = (x.reviews || []).filter(r => r.by !== "frenchy"), old = (x.reviews || []).find(r => r.by === "frenchy");
-            if (inp.value !== "" || (old && old.text)) rv.push({by: "frenchy", stars: inp.value === "" ? null : +inp.value, text: (old && old.text) || "", at: new Date().toISOString().slice(0, 10)});
+            if (inp.value !== "" || (old && old.text)) rv.push({by: "frenchy", stars: inp.value === "" ? null : +inp.value, text: (old && old.text) || "", at: localDay()});
             x.reviews = rv; }
           if (f === "sound") { if (inp.value === "") delete x.sound; else x.sound = +inp.value; }
           changed(); };
@@ -650,7 +653,7 @@
           if (f === "title") { if (!inp.value.trim()) return; x.title = inp.value.trim(); }
           if (f === "credits") { if (inp.value.trim()) x.credits = inp.value.trim(); else delete x.credits; }
           if (f === "comment") { const rv = (x.reviews || []).filter(r => r.by !== "frenchy"), me = (x.reviews || []).find(r => r.by === "frenchy") || {by: "frenchy", stars: null};
-            rv.push(Object.assign({}, me, {text: inp.value.trim(), at: me.at || new Date().toISOString().slice(0, 10)})); x.reviews = rv; }
+            rv.push(Object.assign({}, me, {text: inp.value.trim(), at: me.at || localDay()})); x.reviews = rv; }
           changed(); drawTable(); };
       });
       T.querySelectorAll("[data-kindof]").forEach(c => c.onchange = () => { const x = songs[c.dataset.kindof];
@@ -689,6 +692,11 @@
         const what = prompt(T.querySelector("[data-kind]").value + " at " + mmss(x.start) + " (the start of " + x.title + "):"); if (!what) return;
         songs.splice(i + 1, 0, {title: T.querySelector("[data-kind]").value + ": " + what.trim(), start: x.start, confirmed: true}); changed(); drawTable(); });
       T.querySelectorAll("[data-here]").forEach(b => b.onclick = () => { const x = songs[b.dataset.here]; x.start = Math.round((au.currentTime || 0) * 10) / 10; x.confirmed = true; changed(); drawTable(); });
+      // a whole song as a highlight without catching the moment by ear (Steve 2026-12-28: pressing the next song's
+      // number starts it playing, so the end button then catches the wrong spot)
+      T.querySelectorAll("[data-endsong]").forEach(b => b.onclick = () => { const x = songs[+b.dataset.endsong];
+        const nx = songs.find(y => y.start > x.start + 1 && !isMoment(y.title));
+        x.end = nx ? nx.start : Math.round((au.duration || x.start) * 10) / 10; changed(); drawTable(); });
       T.querySelectorAll("[data-end]").forEach(b => b.onclick = () => { const x = songs[b.dataset.end]; const t = Math.round((au.currentTime || 0) * 10) / 10; if (t > x.start) { x.end = t; changed(); drawTable(); } });
       T.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { const x = songs[b.dataset.del]; if (!confirm("Remove \u201c" + x.title + "\u201d?")) return; songs.splice(+b.dataset.del, 1); changed(); drawTable(); });
       T.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {

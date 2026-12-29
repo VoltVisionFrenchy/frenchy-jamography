@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "855533d7", "edit.js": "9186cd6b"};
+  const SUBV = {"viz.js": "855533d7", "edit.js": "ecf475df"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -618,7 +618,10 @@
       const show = [...document.querySelectorAll(".show")].find(x => filesOf(x).includes(player.dataset.file));
       const songs = show ? songsOf(show) : [], fi = show ? filesOf(show).indexOf(player.dataset.file) : 0, now = player.currentTime || 0;
       const cur = songs.reduce((c, a, i) => { const [f, t] = where(show, a); return f < fi || (f === fi && t <= now + 0.5) ? i : c; }, -1);
-      const go = i => { if (songs[i]) songs[i].click(); };
+      // paused stays paused (Steve 2026-12-28: "it starts playing, so I cannot grab the timestamp")
+      const go = i => { if (!songs[i]) return; const was = player.paused; songs[i].click();
+        if (was) { const hold = () => player.pause(); player.pause(); player.addEventListener("play", hold);
+          setTimeout(() => player.removeEventListener("play", hold), 1500); } };   // a side change starts playing later
       const zoom = z => { const b = document.querySelector(`#nowbar button[data-z="${z}"]`); if (b) b.click(); };
       const k = e.key;
       if (/^[1-9]$/.test(k)) go(+k - 1);

@@ -3685,11 +3685,6 @@
      "confirmed": true
     },
     {
-     "title": "Banter: intro",
-     "start": 851.9,
-     "confirmed": true
-    },
-    {
      "title": "Prez",
      "start": 851.9,
      "confirmed": true,
@@ -3703,6 +3698,25 @@
      ]
     },
     {
+     "title": "Fire: Prez, entire song is nice!",
+     "start": 851.9,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-28"
+      }
+     ],
+     "end": 1053.0
+    },
+    {
+     "title": "Banter: intro",
+     "start": 851.9,
+     "confirmed": true
+    },
+    {
      "title": "Bee",
      "start": 1053.0,
      "confirmed": true,
@@ -3714,6 +3728,20 @@
        "at": "2026-12-25"
       }
      ]
+    },
+    {
+     "title": "Fire: Bee, entire song is nice!",
+     "start": 1053.0,
+     "confirmed": true,
+     "reviews": [
+      {
+       "by": "frenchy",
+       "stars": 9.5,
+       "text": "",
+       "at": "2026-12-28"
+      }
+     ],
+     "end": 1346.0
     },
     {
      "title": "Watch Me Stand",
