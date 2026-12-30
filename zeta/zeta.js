@@ -5,7 +5,7 @@
   const ver = ((document.currentScript && document.currentScript.src) || "").split("?v=")[1] || "";
   // the scripts this one loads, each tagged with its own content hash, so a phone never keeps an old copy after a
   // Publish (Steve 2026-12-26: "the presets aren't on mobile"); written by scripts/bump_assets.py
-  const SUBV = {"viz.js": "855533d7", "edit.js": "ecf475df"};
+  const SUBV = {"viz.js": "855533d7", "edit.js": "30b2e038"};
 
   // Where a tape plays from (Steve 2026-12-05: audio must keep working until archive.org is ready, then switch
   // without a seam). A show with "archive" in songs.json ("identifier/file.mp3") plays from archive.org; if that
@@ -181,11 +181,17 @@
       '<button type="button" data-b="1" title="1 dB louder">+</button>';
     el.onclick = e => { const b = e.target.closest("button"); if (!b) return; setBoost(b.classList.contains("lv") ? 0 : boostDb + +b.dataset.b); };
     paintBoost(el); bar.append(el);
-    // phones: a simple player (GL#50, Jeff 2026-12-28: "too technical"): Play, the song and time, the waveform to drag and
-    // Comment; volume, level meter, zoom and Viz wait behind "More" (zeta.css hides them until body.pmore)
-    const mb = document.createElement("button"); mb.type = "button"; mb.className = "pmorebtn"; mb.textContent = "⋯ More";
-    mb.title = "volume, zoom and Viz"; mb.onclick = () => { document.body.classList.toggle("pmore"); mb.textContent = document.body.classList.contains("pmore") ? "✕ Less" : "⋯ More"; };
-    bar.append(mb);
+    // Simple (the default) or Advanced player, on every screen (Steve 2026-12-29, after Jeff: "simplify"): Simple shows
+    // Play, the time, the waveform and Comment; Advanced adds the length, volume trim, Viz, Edit, level meter and zoom.
+    // Remembered in the browser; zeta.css hides the extras unless body.uiadv
+    const mb = document.createElement("button"); mb.type = "button"; mb.className = "uimode";
+    const paintMode = () => { const adv = document.body.classList.contains("uiadv");
+      mb.textContent = adv ? "Advanced" : "Simple"; mb.title = adv ? "switch to the Simple player" : "switch to the Advanced player (volume, Viz, zoom, meters)"; };
+    mb.onclick = () => { const adv = document.body.classList.toggle("uiadv"); try { localStorage.setItem("zetaUI", adv ? "adv" : "simple"); } catch (e) {}
+      document.querySelectorAll("button.uimode").forEach(b => b.dispatchEvent(new Event("zpaint"))); };
+    mb.addEventListener("zpaint", paintMode);
+    try { if (localStorage.getItem("zetaUI") === "adv") document.body.classList.add("uiadv"); } catch (e) {}
+    paintMode(); bar.append(mb);
   });
   // Home: apparitions (Steve 2026-12-11). The logo and its tag line glide up or down (alternating) into the black space;
   // in the room left on the other side a random gallery picture fades in from black, holds, fades out; the logo glides
@@ -500,6 +506,8 @@
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 30000);                    // never stuck: gone after 30 s whatever happens
   };
+  // trying the shaded banner behind the player's top row (Steve 2026-12-29, option c): add ?banner to the address
+  if (!/[?&]nobanner/.test(location.search)) document.documentElement.classList.add("banner");   // on while Steve judges; ?nobanner = without
   window.zetaAddViz = (bar, au) => {
     if (!bar || bar.querySelector("[data-viz]")) return;
     const vb = document.createElement("button");
@@ -559,7 +567,7 @@
     const mm = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
     if (nbplay) {
       nbplay.onclick = () => { player.paused ? player.play() : player.pause(); };
-      const tick = () => { nbtime.textContent = `${mm(player.currentTime || 0)} / ${mm(player.duration || 0)}`;
+      const tick = () => { nbtime.innerHTML = `${mm(player.currentTime || 0)}<span class="tdur"> / ${mm(player.duration || 0)}</span>`;
                            nbplay.innerHTML = player.paused ? "&#9654;" : "&#10074;&#10074;"; };
       ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => player.addEventListener(ev, tick));
     }
@@ -737,7 +745,7 @@
       fetch(base + "songs.json").then(r => r.json()).then(d => { data = d; });
       nbplay.onclick = () => { pinned = true; clearTimeout(timer); pv.paused ? pv.play() : pv.pause(); };
       ["timeupdate", "play", "pause", "loadedmetadata"].forEach(ev => pv.addEventListener(ev, () => {
-        nbtime.textContent = `${mm(pv.currentTime || 0)} / ${mm(pv.duration || 0)}`;
+        nbtime.innerHTML = `${mm(pv.currentTime || 0)}<span class="tdur"> / ${mm(pv.duration || 0)}</span>`;
         nbplay.innerHTML = pv.paused ? "&#9654;" : "&#10074;&#10074;"; }));
     }
     const frame = el => {                     // the bar: this recording's waveform and marks, around the song
@@ -849,12 +857,14 @@
       d.innerHTML = (voted ? '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>'
                            : '<b>' + (vote.song + (vote.at ? " at " + vote.at : "")).replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";") + '</b> <span>Your comment (only the band sees it)</span>') +
         '<input maxlength="500" placeholder="what do you like about this one?"><button data-a="send">Send</button>' +
+        (vote.atSec != null ? '<label class="pubchk" title="after the band approves it, your comment shows at this moment on the timeline for everyone"><input type="checkbox" data-a="pub"> Public (on the timeline, once approved)</label>' : "") +
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
       const inp = d.querySelector("input");
       const close = () => d.remove();
       const go = () => { const text = inp.value.trim(); if (!text) return close();
-        const {at, ...v} = vote, c = {...v, kind: "comment", text: (at ? "[at " + at + "] " : "") + text};
+        const pub = !!(d.querySelector("[data-a=pub]") || {}).checked;
+        const {at, atSec, ...v} = vote, c = {...v, kind: "comment", text: (at ? "[at " + at + "] " : "") + text, at: atSec != null ? atSec : "", public: pub};
         send(c).then(() => say("Thanks! The band will read it."))
           .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([c])); say("Saved; it will be sent when you are back online"); });
         close(); };
@@ -868,7 +878,7 @@
     window.zetaComment = (song, file, t) => {
       if (!canComment) { say("Comments are off for a moment; please try again later"); return; }
       const at = t != null ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}` : "";
-      const go = () => askWhy({song, version: file, voter, name: store("zetaName") || "", at}, false);
+      const go = () => askWhy({song, version: file, voter, name: store("zetaName") || "", at, atSec: t != null ? Math.round(t * 10) / 10 : null}, false);
       store("zetaName") === null ? askName(go) : go(); };
     window.zetaCommentBtn = (song, file, t) => { const c = document.createElement("button"); c.type = "button"; c.className = "cmtb";
       c.innerHTML = "&#128172; Comment"; c.title = "Leave a comment for the band (only the band sees it)";
@@ -920,7 +930,7 @@
         if (!v.classList.contains("ver")) b.after(window.zetaCommentBtn(() => song, () => file));
       }
     });
-    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; document.body.classList.toggle("cancomment", canComment); paint(); }).catch(() => paint());
+    fetch(VOTE_URL).then(r => r.json()).then(d => { tallies = d.tallies || {}; canComment = !!d.comments; document.body.classList.toggle("cancomment", canComment); window.zetaTimed = d.timed || {}; paint(); }).catch(() => paint());
     if (queue.length) flush();
   }
 })();

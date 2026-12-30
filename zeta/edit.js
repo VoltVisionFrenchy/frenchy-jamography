@@ -14,7 +14,7 @@
   function start() {
     const wave = window.zetaTapeWave, au = window.zetaTapePlayer, top = document.querySelector(BAR);
     const css = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
-    const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "✎ Edit"; btn.title = "edit mode (laptop only); key E";
+    const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "✎ Edit"; btn.classList.add("edbtn"); btn.title = "edit mode (laptop only); key E";
     btn.style.cssText = css; top.appendChild(btn);
     const panel = document.createElement("div");
     panel.style.cssText = "display:none;gap:6px;flex-wrap:wrap;align-items:center;font:12px Segoe UI,sans-serif;color:#ccc;padding:3px 0";

@@ -657,11 +657,20 @@ button.vote:not(.cmt):not(.has):not(.mine), .song:hover button.vote:not(.cmt):no
 button.vote:not(.cmt):not(.has):not(.mine):hover { color: var(--text); border-color: var(--accent); background: none; }
 span.vg { display: inline-block; white-space: nowrap; }
 
-/* the simple phone player (GL#50, 2026-12-28): extras behind "More" */
-button.pmorebtn { display: none; font: inherit; font-size: .8rem; border: 1px solid #666; color: var(--dim); background: none;
-  border-radius: 999px; padding: 0 9px; margin-left: 6px; cursor: pointer; }
-@media (max-width: 560px) {
-  button.pmorebtn { display: inline-block; }
-  body:not(.pmore) .boost, body:not(.pmore) canvas.vu, body:not(.pmore) [data-viz], body:not(.pmore) .wzoom { display: none !important; }
-  body:not(.pmore) .hasvu { padding-right: 8px !important; }
-}
+
+/* Simple (default) or Advanced player (Steve 2026-12-29): Simple hides the length, volume trim, Viz, Edit, level meter
+   and zoom; Comment stays */
+button.uimode { font: inherit; font-size: .8rem; border: 1px solid #666; color: var(--dim); background: none; border-radius: 999px;
+  padding: 0 9px; margin-left: 6px; cursor: pointer; white-space: nowrap; }
+button.uimode:hover { color: var(--text); border-color: var(--accent); }
+body:not(.uiadv) .tdur, body:not(.uiadv) .boost, body:not(.uiadv) [data-viz], body:not(.uiadv) .edbtn,
+body:not(.uiadv) canvas.vu, body:not(.uiadv) .wzoom { display: none !important; }
+body:not(.uiadv) .hasvu { padding-right: 8px !important; }
+/* the Simple/Advanced toggle in the far right corner, out of the way; time, song and Comment stay in front (Steve 2026-12-29) */
+button.uimode { margin-left: auto; order: 99; }
+/* option c (on trial with ?banner): the player's top row on a lighter band, apart from the waveform below */
+html.banner #nowbar .nbtop, html.banner .hlbar { background: #1c2029 !important; border: 1px solid #343a48; border-radius: 8px; padding: 4px 8px; margin-bottom: 9px; }
+/* player bar buttons stay one line each (Steve 2026-12-29: Viz and Edit wrapped onto two lines); the song text gives way */
+#nowbar .nbtop > *:not(#np), .hlbar > *:not(#now) { flex-shrink: 0; white-space: nowrap; }
+#np, .hlbar #now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.votewhy label.pubchk { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; cursor: pointer; }

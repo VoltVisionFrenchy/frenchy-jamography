@@ -18,6 +18,7 @@ window.ZetaWave = function (canvas, audio) {
     .map(([k, t, tip]) => `<button type="button" data-z="${k}" title="${tip}" style="font:12px Segoe UI,sans-serif;padding:1px 8px;` +
          `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
   wrap.appendChild(bar);
+
   let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false, sel = null;   // sel = [t0, t1] lit (edit mode)
   let gutter = 0;                                           // css px on the left for lane headers (edit mode, Ableton style)
   const LANE = 24;                                          // css px per lane row
@@ -42,7 +43,7 @@ window.ZetaWave = function (canvas, audio) {
     }
     // lanes (edit mode) get their own strip under the waveform, so the waveform shrinks instead of being covered
     const laneH = lanes.length * LANE * dpr;               // every lane keeps its row (hidden = empty row), like Ableton
-    const W = canvas.width, H = canvas.height, top = 15 * dpr, bot = 14 * dpr + laneH, mid = top + (H - top - bot) / 2;
+    const W = canvas.width, H = canvas.height, top = 19 * dpr, bot = 14 * dpr + laneH, mid = top + (H - top - bot) / 2;
     const half = (H - top - bot) / 2, accent = css("--accent") || "#759ef0";
     g.clearRect(0, 0, W, H);
     const G = gutter * dpr, WW = W - G;                     // the time axis runs from G to W
@@ -65,8 +66,10 @@ window.ZetaWave = function (canvas, audio) {
     // the selected song lit, as in Recording Markup (Steve 2026-12-27, retirement checklist row 41)
     if (sel) { g.fillStyle = "rgba(255,159,26,0.16)"; g.fillRect(X(sel[0]), top, Math.max(2, X(sel[1]) - X(sel[0])), H - top - bot); }
     // markers: songs as lines with a label on top, moments as an icon underneath
-    g.font = `${10.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
+    g.font = `700 ${13.5 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
     const rowEnd = [-1, -1];                                // two label rows, so close songs both keep their names
+    // song flags (Steve 2026-12-29): each name in a small tab on its song line; the song playing now has its flag lit
+    const curM = marks.filter(o => o.label && o.t <= now + 0.05).pop();
     for (const m of marks) {
       const x = X(m.t);
       if (m.kind === "fire") {                              // a fire clip: shaded for its length (30 s unless given)
@@ -79,7 +82,7 @@ window.ZetaWave = function (canvas, audio) {
       if (m.kind !== "song" && m.kind !== "est") {   // moments: fire, note, groove, quote, other (Steve 2026-12-06)
         g.font = `${11 * dpr}px Segoe UI Emoji, sans-serif`;
         g.fillText({fire: "\u{1F525}", note: "\u{1F3B5}", groove: "\u{1F30A}", quote: "\u{1F3AD}"}[m.kind] || "\u{1F4AC}", x - 6 * dpr, H - bot + 1 * dpr);
-        g.font = `${10.5 * dpr}px Segoe UI, sans-serif`;
+        g.font = `700 ${13.5 * dpr}px Segoe UI, sans-serif`;
         continue;
       }
       g.strokeStyle = m.kind === "est" ? "#ff6b6bb0" : "#ffffffb0"; g.lineWidth = dpr;
@@ -87,24 +90,64 @@ window.ZetaWave = function (canvas, audio) {
       g.beginPath(); g.moveTo(x + 0.5, top - 2 * dpr); g.lineTo(x + 0.5, H - bot); g.stroke(); g.setLineDash([]);
       // the song's number as an inverse pill before its name, matching keys 1-9 (Steve 2026-12-24)
       const num = /^\d+$/.test(m.num || "") ? m.num : "", pw = num ? (num.length > 1 ? 18 : 13) * dpr : 0;
-      const tw = g.measureText(m.label).width + (num ? pw + 3 * dpr : 0);
+      // every song keeps its label, cut short with an ellipsis to fit its own stretch (GL#51, Steve 2026-12-28 22:51)
+      const nx = marks.find(o => o.t > m.t + 0.01 && o.label), room = (nx ? X(nx.t) : W) - x - 6 * dpr - (num ? pw + 3 * dpr : 0);
+      const lf = `${m === curM ? 700 : 400} ${13.5 * dpr}px Segoe UI, sans-serif`;   // only the song playing is bold (Steve 2026-12-29)
+      g.font = lf;
+      let lab = m.label;
+      if (g.measureText(lab).width > room) {
+        while (lab.length > 1 && g.measureText(lab + "…").width > room) lab = lab.slice(0, -1);
+        lab = lab.length > 1 ? lab + "…" : "";
+      }
+      const tw = g.measureText(lab).width + (num ? pw + 3 * dpr : 0);
       const lx = Math.max(G, Math.min(x + 3 * dpr, W - tw - 2 * dpr));
       const row = lx > rowEnd[0] ? 0 : lx > rowEnd[1] ? 1 : (rowEnd[0] <= rowEnd[1] ? 0 : 1);
       const ly = row === 0 ? 1 * dpr : top + 1 * dpr;
-      if (row === 1) { g.fillStyle = "#000c"; g.fillRect(lx - 2 * dpr, ly - 1 * dpr, tw + 4 * dpr, 13 * dpr); }
+      const isCur = m === curM, fh = 17.5 * dpr, cy = ly - 1 * dpr + fh / 2;   // text centred in its flag (Steve 2026-12-29)
+      // the playing song: a filled blue flag; the others: an outline only (Steve 2026-12-29), on the page's own black so
+      // the waveform doesn't show through the name
+      if (lab || num) { g.beginPath(); g.roundRect(lx - 3 * dpr + 0.5, ly - 1 * dpr + 0.5, tw + 6 * dpr - 1, fh - 1, 3 * dpr);
+        g.fillStyle = isCur ? accent : "#0b0b0b"; g.fill();
+        if (!isCur) { g.strokeStyle = "#8a8a8a"; g.lineWidth = dpr; g.stroke(); } }
       let tx = lx;
       if (num) {
-        const ph = 12 * dpr, r = ph / 2;
-        g.fillStyle = m.kind === "est" ? "#ff8a8a" : (css("--accent") || "#759ef0");
-        g.beginPath(); g.moveTo(lx + r, ly); g.lineTo(lx + pw - r, ly); g.arc(lx + pw - r, ly + r, r, -Math.PI / 2, Math.PI / 2);
-        g.lineTo(lx + r, ly + ph); g.arc(lx + r, ly + r, r, Math.PI / 2, 3 * Math.PI / 2); g.fill();
-        g.fillStyle = "#111"; g.font = `bold ${9.5 * dpr}px Segoe UI, sans-serif`; g.textAlign = "center";
-        g.fillText(num, lx + pw / 2, ly + 1 * dpr); g.textAlign = "left"; g.font = `${10.5 * dpr}px Segoe UI, sans-serif`;
+        const ph = 13 * dpr, r = ph / 2, py = cy - ph / 2;
+        g.fillStyle = isCur ? "#111" : m.kind === "est" ? "#ff8a8a" : (css("--accent") || "#759ef0");
+        g.beginPath(); g.moveTo(lx + r, py); g.lineTo(lx + pw - r, py); g.arc(lx + pw - r, py + r, r, -Math.PI / 2, Math.PI / 2);
+        g.lineTo(lx + r, py + ph); g.arc(lx + r, py + r, r, Math.PI / 2, 3 * Math.PI / 2); g.fill();
+        g.fillStyle = isCur ? accent : "#111"; g.font = `bold ${11 * dpr}px Segoe UI, sans-serif`; g.textAlign = "center";
+        g.textBaseline = "middle"; g.fillText(num, lx + pw / 2, cy + 0.5 * dpr); g.textAlign = "left"; g.font = lf;
         tx = lx + pw + 3 * dpr;
       }
-      g.fillStyle = m.kind === "est" ? "#ff8a8a" : "#eaeaea";
-      g.fillText(m.label, tx, ly);
+      g.fillStyle = isCur ? "#111" : m.kind === "est" ? "#ff8a8a" : "#eaeaea";
+      g.textBaseline = "middle"; g.fillText(lab, tx, cy + 0.5 * dpr); g.textBaseline = "top";
       rowEnd[row] = lx + tw + 8 * dpr;
+    }
+    // timed comments (GL#55, like SoundCloud): the public, band-approved comments for this tape as small bubbles under
+    // the waveform; nearby ones merge with a count; hovering shows the words
+    const tfile = audio.dataset.file || decodeURIComponent((audio.currentSrc || audio.src || "").split("/").pop() || "");
+    const tc = ((window.zetaTimed || {})[tfile] || []).filter(c => c.at >= a && c.at <= b).sort((p, q) => p.at - q.at);
+    if (tc.length) {
+      const groups = [];
+      tc.forEach(c => { const x = X(c.at), gL = groups[groups.length - 1];
+        if (gL && x - gL.x < 14 * dpr) gL.list.push(c); else groups.push({x, list: [c]}); });
+      const by = H - bot + 1 * dpr;
+      let tip = null;
+      groups.forEach(gr => {
+        g.fillStyle = "#ffd23f"; g.beginPath(); g.roundRect(gr.x - 6 * dpr, by, 12 * dpr, 10 * dpr, 3 * dpr); g.fill();
+        g.beginPath(); g.moveTo(gr.x - 2 * dpr, by + 10 * dpr); g.lineTo(gr.x, by + 13 * dpr); g.lineTo(gr.x + 2 * dpr, by + 10 * dpr); g.fill();
+        if (gr.list.length > 1) { g.fillStyle = "#111"; g.font = `bold ${8.5 * dpr}px Segoe UI, sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+          g.fillText(String(gr.list.length), gr.x, by + 1 * dpr); g.textAlign = "left"; }
+        if (hoverX >= 0 && Math.abs(hoverX - gr.x) < 8 * dpr) tip = gr;
+      });
+      if (tip) {
+        g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
+        const lines = tip.list.slice(0, 4).map(c => (c.name || "someone") + ": " + c.text.replace(/^\[at [^\]]*\]\s*/, ""));
+        const w = Math.min(W * 0.7, Math.max(...lines.map(l => g.measureText(l).width)) + 12 * dpr), h = lines.length * 14 * dpr + 6 * dpr;
+        const tx = Math.max(G, Math.min(tip.x - w / 2, W - w)), ty = Math.max(0, by - h - 2 * dpr);
+        g.fillStyle = "#111e"; g.fillRect(tx, ty, w, h); g.strokeStyle = "#ffd23f"; g.lineWidth = dpr; g.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
+        g.fillStyle = "#eee"; lines.forEach((l, k) => g.fillText(l, tx + 6 * dpr, ty + 4 * dpr + k * 14 * dpr, w - 12 * dpr));
+      }
     }
     // annotation lanes (edit mode, GL#37): one thin band per shown lane above the bottom edge, a tick per event,
     // brighter for higher confidence; lanes = [{name, color, times: [s on this tape], conf: [0..1]}]
