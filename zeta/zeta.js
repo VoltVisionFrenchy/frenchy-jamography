@@ -523,6 +523,15 @@
         const n = document.getElementById("np") || document.getElementById("now"); return (n && n.textContent.trim()) || "this tape"; };
       bar.appendChild(window.zetaCommentBtn(np, () => au.dataset.file || "", () => au.currentTime || 0)); };
     addCmt();
+    // full screen (Steve 2026-12-29: "in landscape, how to hide the browser bars?"): a ⛶ button, shown on a phone held
+    // sideways (zeta.css); one tap hides the browser's bars, a second brings them back. Browsers allow it only after a tap
+    const de = document.documentElement;
+    if (de.requestFullscreen && !bar.querySelector(".fsbtn")) {
+      const fb = document.createElement("button"); fb.type = "button"; fb.className = "fsbtn"; fb.textContent = "⛶";
+      fb.title = "full screen (hide the browser's bars)";
+      fb.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else de.requestFullscreen().catch(() => {}); };
+      bar.appendChild(fb);
+    }
     vb.onclick = () => {
       if (!window.zetaViz || !window.zetaViz.isOpen()) zetaVizLoading();
       const go = () => window.zetaViz.open(au);

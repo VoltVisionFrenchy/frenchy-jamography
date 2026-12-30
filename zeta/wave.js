@@ -19,7 +19,8 @@ window.ZetaWave = function (canvas, audio) {
          `border-radius:6px;border:1px solid #666;background:#000b;color:#ddd;cursor:pointer;line-height:1.4">${t}</button>`).join("");
   wrap.appendChild(bar);
 
-  let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false, sel = null;   // sel = [t0, t1] lit (edit mode)
+  let peaks = null, dur = 0, marks = [], lanes = [], hoverX = -1, queued = false, sel = null;
+  let bubbles = [], pinTip = null;                          // comment bubbles as last drawn; the one tapped open (phones)   // sel = [t0, t1] lit (edit mode)
   let gutter = 0;                                           // css px on the left for lane headers (edit mode, Ableton style)
   const LANE = 24;                                          // css px per lane row
   let v0 = 0, v1 = 0;                                       // visible window in seconds; v1 = 0 means the whole tape
@@ -125,7 +126,7 @@ window.ZetaWave = function (canvas, audio) {
     }
     // timed comments (GL#55, like SoundCloud): the public, band-approved comments for this tape as small bubbles under
     // the waveform; nearby ones merge with a count; hovering shows the words
-    let tipDraw = null;
+    let tipDraw = null; bubbles = [];
     const tfile = audio.dataset.file || decodeURIComponent((audio.currentSrc || audio.src || "").split("/").pop() || "");
     const tc = ((window.zetaTimed || {})[tfile] || []).filter(c => c.at >= a && c.at <= b).sort((p, q) => p.at - q.at);
     if (tc.length) {
@@ -140,7 +141,9 @@ window.ZetaWave = function (canvas, audio) {
         if (gr.list.length > 1) { g.fillStyle = "#111"; g.font = `bold ${8.5 * dpr}px Segoe UI, sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
           g.fillText(String(gr.list.length), gr.x, by + 1 * dpr); g.textAlign = "left"; }
         if (hoverX >= 0 && Math.abs(hoverX - gr.x) < 8 * dpr) tip = gr;
+        if (pinTip != null && gr.list.some(c => c.at === pinTip)) tip = tip || gr;
       });
+      bubbles = groups.map(gr => ({x: gr.x, y: by, at: gr.list[0].at}));
       // drawn last, over the playhead and the hover time (Steve 2026-12-29: superimposed text)
       if (tip) tipDraw = () => {
         g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
@@ -276,6 +279,11 @@ window.ZetaWave = function (canvas, audio) {
   canvas.style.touchAction = "none";
   canvas.addEventListener("pointerdown", e => {
     if (edit || gutter || e.button > 0) return;
+    // a tap on a comment bubble opens its words (phones have no hover; Steve 2026-12-29); a tap elsewhere closes them
+    { const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect(), px = xOf(e), py = (e.clientY - r.top) * dpr;
+      const hit = bubbles.find(bb => Math.abs(px - bb.x) < 12 * dpr && py >= bb.y - 6 * dpr);
+      if (hit) { pinTip = pinTip === hit.at ? null : hit.at; dragged = true; redraw(); e.preventDefault(); return; }
+      if (pinTip != null) { pinTip = null; redraw(); } }
     const dpr = window.devicePixelRatio || 1, [a, b] = view(), G = gutter * dpr;
     const near = Math.abs(xOf(e) - (G + ((audio.currentTime || 0) - a) / (b - a) * (canvas.width - G))) < 12 * dpr;
     if (e.pointerType === "mouse" && v1 > v0 && !near) return;
