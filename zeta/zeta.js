@@ -191,6 +191,11 @@
       document.querySelectorAll("button.uimode").forEach(b => b.dispatchEvent(new Event("zpaint"))); };
     mb.addEventListener("zpaint", paintMode);
     try { if (localStorage.getItem("zetaUI") === "adv") document.body.classList.add("uiadv"); } catch (e) {}
+    // a phone or tablet decides by how it is held (Steve 2026-12-29): upright = Simple, sideways = Advanced; no button
+    // there (zeta.css hides it), so the song name gets the room
+    const touch = matchMedia("(pointer: coarse)"), land = matchMedia("(orientation: landscape)");
+    const byTurn = () => { if (touch.matches) { document.body.classList.toggle("uiadv", land.matches); paintMode(); } };
+    land.addEventListener("change", byTurn); byTurn();
     paintMode(); bar.append(mb);
   });
   // Home: apparitions (Steve 2026-12-11). The logo and its tag line glide up or down (alternating) into the black space;

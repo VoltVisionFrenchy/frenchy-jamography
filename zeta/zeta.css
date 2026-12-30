@@ -675,3 +675,6 @@ button.uimode { margin-left: auto; order: 99; }
 #np, .hlbar #now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .votewhy label.pubchk { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; cursor: pointer; }
 .votewhy .asname { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; } .votewhy .asname a { color: var(--accent); }
+@media (pointer: coarse) { button.uimode { display: none !important; } }   /* phones: held upright = Simple, sideways = Advanced */
+/* never off the edge: on a narrow screen or a phone the player bar wraps whole buttons onto a second row (Steve 2026-12-29) */
+@media (max-width: 900px), (pointer: coarse) { #nowbar .nbtop, .hlbar { flex-wrap: wrap; row-gap: 4px; } #np, .hlbar #now { flex: 1 1 8em; } }
