@@ -506,8 +506,6 @@
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 30000);                    // never stuck: gone after 30 s whatever happens
   };
-  // trying the shaded banner behind the player's top row (Steve 2026-12-29, option c): add ?banner to the address
-  if (!/[?&]nobanner/.test(location.search)) document.documentElement.classList.add("banner");   // on while Steve judges; ?nobanner = without
   window.zetaAddViz = (bar, au) => {
     if (!bar || bar.querySelector("[data-viz]")) return;
     const vb = document.createElement("button");
@@ -515,7 +513,9 @@
     vb.style.cssText = "font:12px Segoe UI,sans-serif;padding:1px 9px;border-radius:9px;border:1px solid #888;background:#0008;color:#ddd;cursor:pointer;margin-left:6px";
     vb.tabIndex = -1; vb.addEventListener("mousedown", e => e.preventDefault());
     const addCmt = () => { if (bar.querySelector(".cmtb")) return; if (!window.zetaCommentBtn) return setTimeout(addCmt, 300);
-      const np = () => { const n = document.getElementById("np"); return (n && n.textContent.trim()) || "this tape"; };
+      // the song under the playhead, from the waveform's song labels; else the now-playing line
+      const np = () => { const w = au._zwave, s = w && w.songAt(au.currentTime || 0); if (s) return s;
+        const n = document.getElementById("np") || document.getElementById("now"); return (n && n.textContent.trim()) || "this tape"; };
       bar.appendChild(window.zetaCommentBtn(np, () => au.dataset.file || "", () => au.currentTime || 0)); };
     addCmt();
     vb.onclick = () => {
@@ -857,18 +857,22 @@
       d.innerHTML = (voted ? '<b>Thanks, your vote counts!</b> <span>Want to say why? (optional, only the band sees it)</span>'
                            : '<b>' + (vote.song + (vote.at ? " at " + vote.at : "")).replace(/[&<>"]/g, ch => "&#" + ch.charCodeAt(0) + ";") + '</b> <span>Your comment (only the band sees it)</span>') +
         '<input maxlength="500" placeholder="what do you like about this one?"><button data-a="send">Send</button>' +
+        // who it is from, and a way to change it (Steve 2026-12-29: a name typed long ago by mistake showed on the timeline)
+        (voted ? "" : '<span class="asname">as <b></b> <a href="#" data-a="rename">change</a></span>') +
         (vote.atSec != null ? '<label class="pubchk" title="after the band approves it, your comment shows at this moment on the timeline for everyone"><input type="checkbox" data-a="pub"> Public (on the timeline, once approved)</label>' : "") +
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
       const inp = d.querySelector("input");
       const close = () => d.remove();
+      const nm = d.querySelector(".asname b"); if (nm) nm.textContent = vote.name || "anonymous";
       const go = () => { const text = inp.value.trim(); if (!text) return close();
         const pub = !!(d.querySelector("[data-a=pub]") || {}).checked;
         const {at, atSec, ...v} = vote, c = {...v, kind: "comment", text: (at ? "[at " + at + "] " : "") + text, at: atSec != null ? atSec : "", public: pub};
         send(c).then(() => say("Thanks! The band will read it."))
           .catch(() => { store("zetaVoteQueue", (store("zetaVoteQueue") || []).concat([c])); say("Saved; it will be sent when you are back online"); });
         close(); };
-      d.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (a === "send") go(); if (a === "x") close(); });
+      d.addEventListener("click", e => { const a = e.target.dataset && e.target.dataset.a; if (a === "send") go(); if (a === "x") close();
+        if (a === "rename") { e.preventDefault(); store("zetaName", null); askName(() => { vote.name = store("zetaName") || ""; if (nm) nm.textContent = vote.name || "anonymous"; inp.focus(); }); } });
       inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); if (e.key === "Escape") close(); });
       setTimeout(() => { if (document.activeElement !== inp && !inp.value) close(); }, 15000);   // goes away if unused
     };

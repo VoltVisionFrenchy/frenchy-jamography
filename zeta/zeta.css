@@ -668,9 +668,10 @@ body:not(.uiadv) canvas.vu, body:not(.uiadv) .wzoom { display: none !important; 
 body:not(.uiadv) .hasvu { padding-right: 8px !important; }
 /* the Simple/Advanced toggle in the far right corner, out of the way; time, song and Comment stay in front (Steve 2026-12-29) */
 button.uimode { margin-left: auto; order: 99; }
-/* option c (on trial with ?banner): the player's top row on a lighter band, apart from the waveform below */
-html.banner #nowbar .nbtop, html.banner .hlbar { background: #1c2029 !important; border: 1px solid #343a48; border-radius: 8px; padding: 4px 8px; margin-bottom: 9px; }
+/* the player's top row on a lighter band, apart from the waveform below (Steve 2026-12-29: option c) */
+#nowbar .nbtop, .hlbar { background: #1c2029 !important; border: 1px solid #343a48; border-radius: 8px; padding: 4px 8px; margin-bottom: 9px; }
 /* player bar buttons stay one line each (Steve 2026-12-29: Viz and Edit wrapped onto two lines); the song text gives way */
 #nowbar .nbtop > *:not(#np), .hlbar > *:not(#now) { flex-shrink: 0; white-space: nowrap; }
 #np, .hlbar #now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .votewhy label.pubchk { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; cursor: pointer; }
+.votewhy .asname { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; } .votewhy .asname a { color: var(--accent); }

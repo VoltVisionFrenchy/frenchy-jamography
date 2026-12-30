@@ -125,6 +125,7 @@ window.ZetaWave = function (canvas, audio) {
     }
     // timed comments (GL#55, like SoundCloud): the public, band-approved comments for this tape as small bubbles under
     // the waveform; nearby ones merge with a count; hovering shows the words
+    let tipDraw = null;
     const tfile = audio.dataset.file || decodeURIComponent((audio.currentSrc || audio.src || "").split("/").pop() || "");
     const tc = ((window.zetaTimed || {})[tfile] || []).filter(c => c.at >= a && c.at <= b).sort((p, q) => p.at - q.at);
     if (tc.length) {
@@ -140,14 +141,15 @@ window.ZetaWave = function (canvas, audio) {
           g.fillText(String(gr.list.length), gr.x, by + 1 * dpr); g.textAlign = "left"; }
         if (hoverX >= 0 && Math.abs(hoverX - gr.x) < 8 * dpr) tip = gr;
       });
-      if (tip) {
+      // drawn last, over the playhead and the hover time (Steve 2026-12-29: superimposed text)
+      if (tip) tipDraw = () => {
         g.font = `${11 * dpr}px Segoe UI, sans-serif`; g.textBaseline = "top";
         const lines = tip.list.slice(0, 4).map(c => (c.name || "someone") + ": " + c.text.replace(/^\[at [^\]]*\]\s*/, ""));
         const w = Math.min(W * 0.7, Math.max(...lines.map(l => g.measureText(l).width)) + 12 * dpr), h = lines.length * 14 * dpr + 6 * dpr;
         const tx = Math.max(G, Math.min(tip.x - w / 2, W - w)), ty = Math.max(0, by - h - 2 * dpr);
         g.fillStyle = "#111e"; g.fillRect(tx, ty, w, h); g.strokeStyle = "#ffd23f"; g.lineWidth = dpr; g.strokeRect(tx + 0.5, ty + 0.5, w - 1, h - 1);
         g.fillStyle = "#eee"; lines.forEach((l, k) => g.fillText(l, tx + 6 * dpr, ty + 4 * dpr + k * 14 * dpr, w - 12 * dpr));
-      }
+      };
     }
     // annotation lanes (edit mode, GL#37): one thin band per shown lane above the bottom edge, a tick per event,
     // brighter for higher confidence; lanes = [{name, color, times: [s on this tape], conf: [0..1]}]
@@ -189,7 +191,7 @@ window.ZetaWave = function (canvas, audio) {
     if (G) { g.fillStyle = "#000"; g.fillRect(0, 0, G, H); }   // the header column stays clean
     // playhead, hover time, zoom badge
     if (pos >= G && pos <= W) { g.fillStyle = "#fff"; g.fillRect(pos - dpr, top - 2 * dpr, 2 * dpr, H - top + 2 * dpr); }   // the playhead runs through the lanes too
-    if (hoverX >= G) {
+    if (hoverX >= G && !tipDraw) {
       const t = a + (hoverX - G) / WW * span;
       g.fillStyle = "#ffffff60"; g.fillRect(hoverX, top, dpr, H - top - bot);
       g.fillStyle = "#fff"; g.fillText(mmss(t), Math.min(hoverX + 4 * dpr, W - 40 * dpr), H - bot - 13 * dpr);
@@ -199,6 +201,7 @@ window.ZetaWave = function (canvas, audio) {
       g.fillStyle = "#000a"; g.fillRect(W - tw - 10 * dpr, H - bot - 14 * dpr, tw + 8 * dpr, 13 * dpr);
       g.fillStyle = "#759ef0"; g.fillText(s, W - tw - 6 * dpr, H - bot - 13 * dpr);
     }
+    if (tipDraw) tipDraw();
   }
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
   // the lane editor (Steve 2026-12-26, GL#47): one lane at a time. In its row: click an empty spot to add (a hit, or a
@@ -294,12 +297,14 @@ window.ZetaWave = function (canvas, audio) {
   canvas.addEventListener("mouseleave", () => { hoverX = -1; redraw(); });
   ["timeupdate", "seeked", "loadedmetadata", "play", "pause"].forEach(ev => audio.addEventListener(ev, redraw));
   window.addEventListener("resize", redraw);
-  return {
+  const api = {
     load(url) { peaks = null; v0 = v1 = 0; pending = null; redraw();
                 fetch(url).then(r => r.json()).then(d => { peaks = d.peaks; dur = d.duration;
                   if (pending) { clampView(...pending); pending = null; } redraw(); }).catch(() => {}); },
     // show only seconds a to b (used by the Highlights reel to frame a fire clip)
     zoom(a, b) { if (peaks) clampView(a, b); else pending = [a, b]; redraw(); },
+    // the song playing at time t (its label on the waveform), for comments from the player (Steve 2026-12-29)
+    songAt(t) { const m = marks.filter(o => o.label && o.t <= t + 0.05).pop(); return m ? m.label : ""; },
     select(a, b) { sel = a == null ? null : [a, b]; redraw(); },
     marks(list) { marks = (list || []).slice().sort((a, b) => a.t - b.t); redraw(); },
     lanes(list) { lanes = list || []; redraw(); },
@@ -307,4 +312,6 @@ window.ZetaWave = function (canvas, audio) {
     editLane(ed) { edit = ed || null; eDrag = null; redraw(); },
     laneRow: LANE
   };
+  audio._zwave = api;
+  return api;
 };
