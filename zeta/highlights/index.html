@@ -28,7 +28,7 @@
   @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } .clip .d { display: none; } }
   /* the heart and Comment: beside the title on a wide screen, on their own row under it on a phone (GL#51) */
   .clip .acts { display: flex; gap: 6px; align-items: center; }
-  @media (max-width: 560px) { .clip { flex-wrap: wrap; } .clip .acts { flex-basis: 100%; padding-left: calc(3.2em + 12px); } }
+  .clip .acts { margin-left: auto; flex-shrink: 0; }   /* the heart on the right of the title lines, phones too (Steve 2026-12-31) */
   .ctl { flex-wrap: wrap; }
   /* the player pinned at the bottom, like Recording Markup (Steve 2026-12-12 16:06); shown once a clip plays */
   .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #050506; border-top: 1px solid #3a3f4d;
@@ -61,7 +61,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=378ff57f"></script>
+<script src="../zeta.js?v=27b1a360"></script>
 <script src="../wave.js?v=5099a022"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -175,7 +175,7 @@
     reel.querySelectorAll(".clip").forEach((el, k) => el.classList.toggle("on", k === i));
     document.body.classList.add("hlon");
     now.textContent = `${c.kind === "banter" ? c.text : c.song || c.text}, ${c.short}`;
-    const go = () => { au.currentTime = c.start; au.play(); };
+    const go = () => { ours = true; au.currentTime = c.start; au.volume = 0; reelOn = true; au.play(); };
     const src = c.archive ? "https://archive.org/download/" + c.archive : "../audio/" + c.file;
     // the clip's recording on the timeline, framed around the fire section, with its songs and moments marked
     wave.load("../peaks/" + c.file.replace(/\.mp3$/, ".json"));
@@ -189,12 +189,25 @@
     if (au.getAttribute("src") !== src) { au.src = src; au.preload = "metadata"; au.addEventListener("loadedmetadata", go, {once: true}); au.load(); }
     else go();
   }
-  function stop(){ au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
-  // past the clip's end the tape plays on (Steve 2026-12-12 16:11); the card lets go of its highlight
-  au.addEventListener("timeupdate", () => {
-    const c = clips[cur]; if (!c || au.paused) return;
-    if (au.currentTime >= c.start + c.len) { cur = -1; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); now.textContent = c.short; }
+  function stop(){ reelOn = false; au.volume = 1; au.pause(); now.textContent = ""; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); }
+  // the reel (GL#56, Steve and Jeff 2026-12-30: hands-free, e.g. driving): each highlight plays from its start to its end,
+  // fades in (1 s) and out (2.5 s), then flows into the next one in the list as filtered, and after the last back to the
+  // first. Driven by the player's own time updates, so it keeps going with the screen locked. Dragging the playhead
+  // outside the highlight (to hear the whole song) stops the reel; the tape then just plays on
+  const FIN = 1, FOUT = 2.5;
+  let reelOn = false, ours = false;
+  au.addEventListener("seeked", () => {
+    if (ours) { ours = false; return; }
+    const c = clips[cur]; if (reelOn && c && (au.currentTime < c.start - 1 || au.currentTime > c.start + c.len)) endReel(c);
   });
+  function endReel(c) { reelOn = false; au.volume = 1; cur = -1; reel.querySelectorAll(".clip").forEach(el => el.classList.remove("on")); if (c) now.textContent = c.short; }
+  au.addEventListener("timeupdate", () => {
+    const c = clips[cur]; if (!c || au.paused || !reelOn) return;
+    const t = au.currentTime, end = c.start + c.len;
+    if (t >= end) { play(clips.length ? (cur + 1) % clips.length : 0); return; }
+    au.volume = Math.max(0, Math.min(1, (t - c.start) / FIN, (end - t) / FOUT));
+  });
+  au.addEventListener("pause", () => { if (!reelOn) au.volume = 1; });
 })();
 </script>
 </body>

@@ -514,11 +514,12 @@
   // phone held sideways (GL#51, Steve 2026-12-30 04:46): the tabs and the filter bar slide away when scrolling down and
   // come back on a small scroll up; the player stays at the bottom (zeta.css: body.hidebars)
   { const touch = matchMedia("(pointer: coarse)"), land = matchMedia("(orientation: landscape)"), nav = document.querySelector("nav.top");
-    let lastY = scrollY;
+    let hi = scrollY, lo = scrollY;   // the furthest point since the bars last changed (Steve 2026-12-31: slow scrolling up never brought them back)
     const setH = () => { if (nav) document.documentElement.style.setProperty("--navh", nav.offsetHeight + "px"); };
     addEventListener("scroll", () => { if (!touch.matches || !land.matches) { document.body.classList.remove("hidebars"); return; }
-      const y = scrollY; if (y > lastY + 6 && y > 60) document.body.classList.add("hidebars"); else if (y < lastY - 6) document.body.classList.remove("hidebars");
-      lastY = y; }, {passive: true});
+      const y = scrollY, hidden = document.body.classList.contains("hidebars");
+      if (hidden) { hi = Math.max(hi, y); if (hi - y > 12 || y < 30) { document.body.classList.remove("hidebars"); lo = y; } }
+      else { lo = Math.min(lo, y); if (y - lo > 24 && y > 60) { document.body.classList.add("hidebars"); hi = y; } } }, {passive: true});
     addEventListener("resize", setH); setH(); }
   window.zetaAddViz = (bar, au) => {
     if (!bar || bar.querySelector("[data-viz]")) return;
