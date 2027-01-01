@@ -692,3 +692,4 @@ button.fsbtn { display: none; font: inherit; font-size: .9rem; border: 1px solid
 }
 /* the comment window: a big close button (GL#51, 2026-12-30 05:41) */
 .votewhy button[data-a="x"] { font-size: 1.6rem; line-height: 1; padding: 4px 12px; min-width: 44px; min-height: 44px; color: var(--text); }
+.clip a.r { text-decoration: none; }

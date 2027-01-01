@@ -295,7 +295,8 @@ window.ZetaWave = function (canvas, audio) {
     }
     // a tap on a comment bubble opens its words (phones have no hover; Steve 2026-12-29); a tap elsewhere closes them
     { const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect(), px = xOf(e), py = (e.clientY - r.top) * dpr;
-      const hit = bubbles.find(bb => Math.abs(px - bb.x) < 12 * dpr && py >= bb.y - 6 * dpr);
+      // a finger is wide: a generous zone, anywhere in the lower half of the waveform near the bubble (Steve 2026-12-31: "it scrubbed instead")
+      const fat = e.pointerType !== "mouse", hit = bubbles.find(bb => Math.abs(px - bb.x) < (fat ? 24 : 12) * dpr && py >= (fat ? canvas.height * 0.5 : bb.y - 6 * dpr));
       if (hit) { pinTip = pinTip === hit.at ? null : hit.at; dragged = true; redraw(); e.preventDefault(); return; }
       if (pinTip != null) { pinTip = null; redraw(); } }
     const dpr = window.devicePixelRatio || 1, [a, b] = view(), G = gutter * dpr;

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="../img/rosette-icon.svg" type="image/svg+xml"><link rel="icon" href="../img/rosette-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../img/rosette-180.png">
-<link rel="stylesheet" href="../zeta.css?v=c4cdb9a3">
+<link rel="stylesheet" href="../zeta.css?v=3f370d84">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -61,8 +61,8 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=d985b03e"></script>
-<script src="../wave.js?v=3634c043"></script>
+<script src="../zeta.js?v=ce2c7469"></script>
+<script src="../wave.js?v=b2e4ed47"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
 // one reel per type, best-rated first (the average of the band's stars; unrated last), played back to back.
@@ -95,7 +95,7 @@
     const wc = want && all.find(c => c.file === want[1] && Math.abs(c.start - +want[2]) < 0.6);
     if (wc) on.add(wc.kind);
     showReel();
-    reel.addEventListener("click", e => { if (e.target.closest("button")) return; const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
+    reel.addEventListener("click", e => { if (e.target.closest("button, a")) return; const el = e.target.closest(".clip"); if (el) play(+el.dataset.i); });
     if (wc) { const i = clips.indexOf(wc); if (i >= 0) { play(i); reel.querySelectorAll(".clip")[i].scrollIntoView({block: "center"}); } }
   });
   // ONE list of highlights, best-rated first (unrated last), then by date; the chips are toggles that add or remove a kind,
@@ -115,7 +115,7 @@
     clips = all.filter(c => on.has(c.kind)).sort((a, b) => sc(b) - sc(a) || a.where.localeCompare(b.where) || a.start - b.start);
     if (!clips.length) { reel.innerHTML = `<p class="dim">Nothing marked of that kind yet.</p>`; return; }
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
-      ${c.stars >= 0 || likesOf(c) ? `<span class="r" title="rating = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${likesOf(c)} likes x 2">&#9733; ${sc(c)}</span>` : ""}</span>
+      ${c.stars >= 0 || likesOf(c) ? `<a class="r" href="../progress/#rating" title="${zetaScoreTip(c.stars, likesOf(c))}">&#9733; ${sc(c).toFixed(1)}</a>` : ""}</span>
       <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span>
       <span class="acts">${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}</span></div>`).join("");   // no Comment on the cards: you comment while listening, in the player (GL#51, Steve 2026-12-30 05:41)
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip

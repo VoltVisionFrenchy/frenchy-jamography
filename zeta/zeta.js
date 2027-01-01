@@ -66,8 +66,12 @@
     if (!au) return;
     e.preventDefault(); au.paused ? au.play() : au.pause();
   }, true);
-  // One rating everywhere (Steve 2026-12-12 22:11, option A): star = band average x 5 + fans' likes x 2
-  window.zetaScore = (band, likes) => Math.round((band >= 0 ? band : 0) * 5 + (likes || 0) * 2);
+  // One rating everywhere, out of 10 with one decimal (GL#52, Steve 2026-12-29 08:10: "nobody knows what 48 means").
+  // Start from the band's average stars (0 to 10; a neutral 5 when the band hasn't rated it); each fan like closes 15%
+  // of the gap that is left to 10, so likes always lift it and it never passes 10. Explained on the Lab page (#rating)
+  window.zetaScore = (band, likes) => { const b = band >= 0 ? band : 5, n = likes || 0;
+    return Math.round((b + (10 - b) * (1 - Math.pow(0.85, n))) * 10) / 10; };
+  window.zetaScoreTip = (band, likes) => `Rating ${zetaScore(band, likes).toFixed(1)} of 10: band ${band >= 0 ? Math.round(band * 10) / 10 : "not rated yet (5)"}, lifted by ${likes || 0} fan like${likes === 1 ? "" : "s"}; how it works: Lab page`;
   // Louder (Steve 2026-12-12 16:47; 17:25: steps of 1 dB with the level shown): most tapes were never mastered and are too
   // quiet on a phone with headphones. "- [+3 dB] +" in the player bar, -6 to +12 dB, remembered per browser; the middle
   // shows the level, a tap on it goes back to 0. Web Audio gain, then a limiter so peaks don't crackle. Only for audio from
@@ -370,8 +374,8 @@
         const meta = c => { if (!hm) return;
           if (!c) { hm.innerHTML = ""; return; }
           const n = likesOf(c), sc = zetaScore(c.stars, n);
-          // one star: band x 5 + likes x 2 (Steve 2026-12-12 22:11); nothing when there is neither
-          hm.innerHTML = c.stars >= 0 || n ? `<span class="r" title="rating ${sc} = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${n} like${n === 1 ? "" : "s"} x 2">&#9733; ${sc}</span>` : ""; };
+          // one rating out of 10 (GL#52); nothing when there is neither band stars nor likes
+          hm.innerHTML = c.stars >= 0 || n ? `<span class="r" title="${zetaScoreTip(c.stars, n)}">&#9733; ${sc.toFixed(1)}</span>` : ""; };
         const label = () => {                             // playing: what plays; paused or idle: what this picture would play
           const p = pics[+eraSlider.value], c = gigOf(p);
           meta(cur && !hau.paused ? cur : c);
@@ -923,7 +927,7 @@
         const song = b.dataset.song, n = (tallies[song] || {})[b.dataset.version] || 0;
         b.querySelector("span").textContent = n || "";   // ♥ 3: the count inside the like pill (GitHub-star style)
         const rt = b.parentNode && b.parentNode.querySelector("button.rt[data-band]");   // the star: band x 5 + likes x 2
-        if (rt) { const band = +rt.dataset.band, sc = Math.round(band * 5 + n * 2); rt.querySelector("b").textContent = sc;
+        if (rt) { const band = +rt.dataset.band, sc = zetaScore(band, n).toFixed(1); rt.querySelector("b").textContent = sc;
           rt.title = `Rating ${sc} = band ${Math.round(band * 10) / 10} x 5 + ${n} like${n === 1 ? "" : "s"} x 2; click to see each band rating`; }
         b.classList.toggle("mine", !!liked[song + "|" + b.dataset.version]); b.classList.toggle("has", n > 0);
         b.title = (liked[song + "|" + b.dataset.version] ? "Un-like: remove your like for this version of " + song
