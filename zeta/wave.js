@@ -276,9 +276,23 @@ window.ZetaWave = function (canvas, audio) {
   // drag, let go, and it plays from there; the playhead follows the finger. A finger always scrubs; a mouse scrubs when
   // the whole tape shows or when it grabs the playhead (zoomed in, dragging elsewhere still pans). Not in edit mode
   let scrub = null;
+  // two fingers (GL#58, Steve 2026-12-31: no modes, the finger count decides, like phone maps): pinch zooms around the
+  // fingers, sliding both pans. A first finger that turns into a pinch never moved the playhead: a finger seeks only once
+  // it moves or lifts
+  const pts = new Map(); let pinch = null;
+  const pinchState = () => { const [p1, p2] = [...pts.values()]; return {d: Math.max(8, Math.abs(p1 - p2)), m: (p1 + p2) / 2}; };
   canvas.style.touchAction = "none";
   canvas.addEventListener("pointerdown", e => {
     if (edit || gutter || e.button > 0) return;
+    if (e.pointerType !== "mouse") {
+      pts.set(e.pointerId, xOf(e));
+      if (pts.size === 2) {
+        scrub = null; dragged = true; const st = pinchState(), [a0, b0] = view(), G = gutter * (window.devicePixelRatio || 1);
+        pinch = {d0: st.d, span: b0 - a0, tm: a0 + (st.m - G) / (canvas.width - G) * (b0 - a0)};
+        canvas.setPointerCapture(e.pointerId); return;
+      }
+      if (pts.size > 2) return;
+    }
     // a tap on a comment bubble opens its words (phones have no hover; Steve 2026-12-29); a tap elsewhere closes them
     { const dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect(), px = xOf(e), py = (e.clientY - r.top) * dpr;
       const hit = bubbles.find(bb => Math.abs(px - bb.x) < 12 * dpr && py >= bb.y - 6 * dpr);
@@ -288,12 +302,25 @@ window.ZetaWave = function (canvas, audio) {
     const near = Math.abs(xOf(e) - (G + ((audio.currentTime || 0) - a) / (b - a) * (canvas.width - G))) < 12 * dpr;
     if (e.pointerType === "mouse" && v1 > v0 && !near) return;
     scrub = e.pointerId; drag = null; canvas.setPointerCapture(e.pointerId);
-    audio.currentTime = tOf(e); redraw();
+    if (e.pointerType === "mouse") { audio.currentTime = tOf(e); redraw(); }
   });
-  canvas.addEventListener("pointermove", e => { if (scrub !== e.pointerId) return; audio.currentTime = tOf(e); redraw(); });
-  canvas.addEventListener("pointerup", e => { if (scrub !== e.pointerId) return; scrub = null; dragged = true;
-    audio.currentTime = tOf(e); audio.play(); redraw(); });
-  canvas.addEventListener("pointercancel", () => { scrub = null; });
+  canvas.addEventListener("pointermove", e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, xOf(e));
+    if (pinch && pts.size >= 2) {
+      const st = pinchState(), G = gutter * (window.devicePixelRatio || 1), WW = canvas.width - G;
+      const span = Math.max(5, Math.min(length(), pinch.span * pinch.d0 / st.d)), a1 = pinch.tm - (st.m - G) / WW * span;
+      clampView(a1, a1 + span); redraw(); return;
+    }
+    if (scrub !== e.pointerId) return; audio.currentTime = tOf(e); redraw();
+  });
+  const lift = e => {
+    pts.delete(e.pointerId);
+    if (pinch) { if (pts.size < 2) pinch = null; scrub = null; dragged = true; return; }
+    if (scrub !== e.pointerId) return; scrub = null;
+    if (e.type === "pointerup") { dragged = true; audio.currentTime = tOf(e); audio.play(); redraw(); }
+  };
+  canvas.addEventListener("pointerup", lift);
+  canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("mousedown", e => { if (scrub != null) return; drag = {x: e.clientX, v: view()}; dragged = false; });
   window.addEventListener("mousemove", e => {
     if (!drag) return;

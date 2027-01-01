@@ -435,8 +435,10 @@
         const L = real.filter(x => x.listened && (x.reviews || []).some(r => r.by === "frenchy") && (x.sound != null || sh.sound != null)).length;
         const T = real.filter(x => x.confirmed).length, B = real.filter(x => x.passes && x.passes.banter).length;
         const unk = real.some(x => /\?/.test(x.title));
-        const dot = !n ? "white" : unk ? "purple" : L === n && T === n && B === n ? "green" : real.some(x => x.listened) ? "yellow" : "red";
-        return {n, L, T, B, dot};
+        // banters still without an end (GL#57, Steve 2026-12-31: "we cannot use default lengths"): a tape isn't done until 0
+        const E = sh.songs.filter(x => /^\s*\(?\s*banter/i.test(x.title) && !(x.end > x.start)).length;
+        const dot = !n ? "white" : unk ? "purple" : L === n && T === n && B === n && !E ? "green" : real.some(x => x.listened) ? "yellow" : "red";
+        return {n, L, T, B, E, dot};
       };
       const C = {green: "#7fe08f", yellow: "#ffd27a", red: "#ff8a8a", purple: "#c9a7ff", white: "#999"};
       document.querySelectorAll("details.show[data-file], .sideblk[data-file]").forEach(el => {
@@ -444,10 +446,10 @@
         if (el.matches("details.show") && el.querySelector(".sideblk[data-file]")) return;    // its sides carry their own
         const r = st(sh); if (r.dot in tally) tally[r.dot]++;
         const b = document.createElement("span"); b.className = "zov";
-        b.title = `${r.n} songs: ${r.L} listened (rated, sound), ${r.T} timed, ${r.B} banter done`;
+        b.title = `${r.n} songs: ${r.L} listened (rated, sound), ${r.T} timed, ${r.B} banter done` + (r.E ? `; ${r.E} banter without an end (GL#57)` : "");
         b.style.cssText = "display:inline-flex;align-items:center;gap:5px;font:12px Segoe UI,sans-serif;color:#bbb;margin:0 8px;white-space:nowrap";
         b.innerHTML = `<span style="width:11px;height:11px;border-radius:50%;background:${C[r.dot]};display:inline-block"></span>` +
-          `<span>\u{1F442}${r.L} \u23F1${r.T} \u{1F4AC}${r.B} / ${r.n}</span>`;
+          `<span>\u{1F442}${r.L} \u23F1${r.T} \u{1F4AC}${r.B} / ${r.n}</span>` + (r.E ? `<span style="color:#ff9f1a" title="banters without an end (GL#57)">\u21E5${r.E}</span>` : "");
         const host = el.querySelector(":scope > summary") || el;
         host.insertBefore(b, host.firstChild);
       });
