@@ -28,7 +28,8 @@
   @media (max-width: 560px) { .clip .w { margin-left: 0; flex-basis: 100%; } .clip .d { display: none; } }
   /* the heart and Comment: beside the title on a wide screen, on their own row under it on a phone (GL#51) */
   .clip .acts { display: flex; gap: 6px; align-items: center; }
-  .clip .acts { margin-left: auto; flex-shrink: 0; }   /* the heart on the right of the title lines, phones too (Steve 2026-12-31) */
+  .clip .acts { margin-left: auto; flex-shrink: 0; }
+  .clip.vizpin { margin-top: 14px; border-style: dashed; border-color: #7aa2ff; cursor: pointer; } .clip.vizpin .f { font-size: 1.4rem; color: #7aa2ff; }   /* the heart on the right of the title lines, phones too (Steve 2026-12-31) */
   .ctl { flex-wrap: wrap; }
   /* the player pinned at the bottom, like Recording Markup (Steve 2026-12-12 16:06); shown once a clip plays */
   .dock { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #050506; border-top: 1px solid #3a3f4d;
@@ -61,7 +62,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=ce2c7469"></script>
+<script src="../zeta.js?v=2c890886"></script>
 <script src="../wave.js?v=b2e4ed47"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -208,6 +209,15 @@
     au.volume = Math.max(0, Math.min(1, (t - c.start) / FIN, (end - t) / FOUT));
   });
   au.addEventListener("pause", () => { if (!reelOn) au.volume = 1; });
+  // keep the Viz findable without its tab (GL#53, Steve 2026-12-31: option a, at the bottom of the list): one card,
+  // "Watch this one", plays Prez (Big Blue Ball 2) and opens the Viz with it
+  const pin = document.createElement("div"); pin.className = "clip vizpin";
+  pin.innerHTML = `<span class="lead"><span class="f">&#9678;</span></span><span class="body"><span class="t">Watch this one</span>` +
+    `<span class="w">Prez with the Viz &middot; Big Blue Ball 2, NYE 1998</span></span>`;
+  reel.after(pin);
+  pin.onclick = () => {
+    const i = clips.findIndex(c => /^prez$/i.test(c.song || "") && /BigBlueBall2/i.test(c.file)); if (i < 0) return;
+    play(i); const vb = document.querySelector(".hlbar [data-viz]"); if (vb) setTimeout(() => vb.click(), 400); };
 })();
 </script>
 </body>

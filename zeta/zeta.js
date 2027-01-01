@@ -25,13 +25,16 @@
   // Tapes opens on Highlights, the best of the tapes first (Steve 2026-12-12 17:23: guide the visitor)
   // Home first as alpha, Story last as zeta (Steve 2026-12-12 21:30); folders named in words (22:10): story/, fans/,
   // progress/, gallery/; the old Greek-named folders (and home/) only forward to them
+  // five tabs (GL#53, Steve 2026-12-29: seven was too many): the Viz lives in the player's Viz button, and the Lab (how
+  // the project is going, the method, the rating formula) folds into Story
   const MENU = [["", "&alpha;", "Home"], ["highlights/", "&beta;", "Tapes"], ["fans/", "&gamma;", "Fans"],
-                ["progress/", "&delta;", "Lab"], ["gallery/", "&epsilon;", "Gallery"], ["story/", "&zeta;", "Story"], ["playground/", "&eta;", "Viz"]];
+                ["gallery/", "&delta;", "Gallery"], ["story/", "&epsilon;", "Story"]];
   const menu = document.querySelector("nav.top span");
   if (menu) {
     const here = location.pathname.replace(/index\.html$/, "");
     menu.innerHTML = MENU.map(([h, g, w]) => {
-      const on = here.endsWith("/zeta/" + h) || (h === "highlights/" && /\/zeta\/(shows|songs)\/$/.test(here));   // all Tapes views
+      const on = here.endsWith("/zeta/" + h) || (h === "highlights/" && /\/zeta\/(shows|songs)\/$/.test(here))   // all Tapes views
+        || (h === "story/" && /\/zeta\/(progress|playground)\/$/.test(here));                                   // the Lab and the Viz page sit under Story
       if (on) document.body.classList.add("tabbed");
       return `<a class="g${on ? " on" : ""}" href="${base}${h}"><b>${g}</b><small>${w}</small></a>`;
     }).join("");
