@@ -675,10 +675,20 @@ button.uimode { margin-left: auto; order: 99; }
 #np, .hlbar #now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .votewhy label.pubchk { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; cursor: pointer; }
 .votewhy .asname { display: block; font-size: .8rem; color: var(--dim); margin-top: 4px; } .votewhy .asname a { color: var(--accent); }
-@media (pointer: coarse) { button.uimode { display: none !important; } }   /* phones: held upright = Simple, sideways = Advanced */
+@media (pointer: coarse) and (orientation: portrait) { button.uimode { display: none !important; } }   /* upright phone: Simple only, no button (GL#51) */
 /* never off the edge: on a narrow screen or a phone the player bar wraps whole buttons onto a second row (Steve 2026-12-29) */
 @media (max-width: 900px), (pointer: coarse) { #nowbar .nbtop, .hlbar { flex-wrap: wrap; row-gap: 4px; } #np, .hlbar #now { flex: 1 1 8em; } }
 /* the full screen button: only on a phone or tablet held sideways */
 button.fsbtn { display: none; font: inherit; font-size: .9rem; border: 1px solid #666; color: var(--text); background: none;
   border-radius: 999px; padding: 0 9px; cursor: pointer; }
-@media (pointer: coarse) and (orientation: landscape) { button.fsbtn { display: inline-block; } }
+@media (pointer: coarse) { button.fsbtn { display: inline-block; } }   /* full screen on phones, upright too (GL#51, 2026-12-30 04:44) */
+/* phone held sideways (GL#51, 2026-12-30 04:46): tabs and filter bar stay at the top but slide away while scrolling down;
+   the tabs show the Greek letters only */
+@media (pointer: coarse) and (orientation: landscape) {
+  nav.top { position: sticky; top: 0; z-index: 20; transition: transform .25s; }
+  .fbar { position: sticky; top: var(--navh, 40px); z-index: 19; background: #0b0d12; transition: transform .25s; }
+  body.hidebars nav.top, body.hidebars .fbar { transform: translateY(calc(-100% - var(--navh, 40px) - 20px)); }
+  nav.top span a.g small { display: none; }
+}
+/* the comment window: a big close button (GL#51, 2026-12-30 05:41) */
+.votewhy button[data-a="x"] { font-size: 1.6rem; line-height: 1; padding: 4px 12px; min-width: 44px; min-height: 44px; color: var(--text); }

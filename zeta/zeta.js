@@ -191,10 +191,10 @@
       document.querySelectorAll("button.uimode").forEach(b => b.dispatchEvent(new Event("zpaint"))); };
     mb.addEventListener("zpaint", paintMode);
     try { if (localStorage.getItem("zetaUI") === "adv") document.body.classList.add("uiadv"); } catch (e) {}
-    // a phone or tablet decides by how it is held (Steve 2026-12-29): upright = Simple, sideways = Advanced; no button
-    // there (zeta.css hides it), so the song name gets the room
+    // a phone or tablet always opens in Simple (GL#51, Steve 2026-12-30 04:42: "I don't agree with defaulting to
+    // Advanced"): upright, Simple only and no button (no room); sideways, the button is back and Advanced is one tap away
     const touch = matchMedia("(pointer: coarse)"), land = matchMedia("(orientation: landscape)");
-    const byTurn = () => { if (touch.matches) { document.body.classList.toggle("uiadv", land.matches); paintMode(); } };
+    const byTurn = () => { if (touch.matches) { document.body.classList.remove("uiadv"); paintMode(); } };
     land.addEventListener("change", byTurn); byTurn();
     paintMode(); bar.append(mb);
   });
@@ -511,6 +511,15 @@
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 30000);                    // never stuck: gone after 30 s whatever happens
   };
+  // phone held sideways (GL#51, Steve 2026-12-30 04:46): the tabs and the filter bar slide away when scrolling down and
+  // come back on a small scroll up; the player stays at the bottom (zeta.css: body.hidebars)
+  { const touch = matchMedia("(pointer: coarse)"), land = matchMedia("(orientation: landscape)"), nav = document.querySelector("nav.top");
+    let lastY = scrollY;
+    const setH = () => { if (nav) document.documentElement.style.setProperty("--navh", nav.offsetHeight + "px"); };
+    addEventListener("scroll", () => { if (!touch.matches || !land.matches) { document.body.classList.remove("hidebars"); return; }
+      const y = scrollY; if (y > lastY + 6 && y > 60) document.body.classList.add("hidebars"); else if (y < lastY - 6) document.body.classList.remove("hidebars");
+      lastY = y; }, {passive: true});
+    addEventListener("resize", setH); setH(); }
   window.zetaAddViz = (bar, au) => {
     if (!bar || bar.querySelector("[data-viz]")) return;
     const vb = document.createElement("button");
@@ -877,7 +886,11 @@
         '<button data-a="x" aria-label="close">&times;</button>';
       document.body.appendChild(d);
       const inp = d.querySelector("input");
-      const close = () => d.remove();
+      // a tap outside the window closes it (GL#51, Steve 2026-12-30 05:41), unless the name window is open over it
+      const outside = e => { if (!d.isConnected) return document.removeEventListener("pointerdown", outside, true);
+        if (!d.contains(e.target) && !e.target.closest(".votename, .namebox, [data-a=anon], [data-a=name]")) close(); };
+      setTimeout(() => document.addEventListener("pointerdown", outside, true), 0);
+      const close = () => { d.remove(); document.removeEventListener("pointerdown", outside, true); };
       const nm = d.querySelector(".asname b"); if (nm) nm.textContent = vote.name || "anonymous";
       const go = () => { const text = inp.value.trim(); if (!text) return close();
         const pub = !!(d.querySelector("[data-a=pub]") || {}).checked;

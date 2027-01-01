@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Tapes: Highlights -- Zeta Cauliflower</title>
 <link rel="icon" href="../img/rosette-icon.svg" type="image/svg+xml"><link rel="icon" href="../img/rosette-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../img/rosette-180.png">
-<link rel="stylesheet" href="../zeta.css?v=b0fe3814">
+<link rel="stylesheet" href="../zeta.css?v=c4cdb9a3">
 <style>
   .reel { margin-top: 10px; }
   /* one clip (Steve 2026-12-12 16:06, GL#29): icon with the rating under it | the song | the show's short name */
@@ -61,7 +61,7 @@
 <div class="reel" id="reel">Loading...</div>
 </main>
 <footer class="back"><a href="../../">&larr; Frenchy Jamography</a></footer>
-<script src="../zeta.js?v=72a7b488"></script>
+<script src="../zeta.js?v=378ff57f"></script>
 <script src="../wave.js?v=5099a022"></script>
 <script>
 // Highlights reels (Steve 2026-12-05, three reels 2026-12-06): every Fire, Groove or Quote clip in songs.json,
@@ -117,7 +117,7 @@
     reel.innerHTML = clips.map((c, i) => `<div class="clip" data-i="${i}"><span class="lead"><span class="f" title="${NAME[c.kind]}">${ICON[c.kind]}</span>
       ${c.stars >= 0 || likesOf(c) ? `<span class="r" title="rating = band ${c.stars >= 0 ? Math.round(c.stars * 10) / 10 : 0} x 5 + ${likesOf(c)} likes x 2">&#9733; ${sc(c)}</span>` : ""}</span>
       <span class="body"><span class="t"></span><span class="d"></span><span class="w"></span></span>
-      <span class="acts">${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}<button type="button" class="cmtb" data-cmt title="Leave a comment for the band (only the band sees it)">&#128172; Comment</button></span></div>`).join("");
+      <span class="acts">${c.kind !== "banter" && c.song ? `<button type="button" class="vote" aria-label="like">&#9829;<span></span></button>` : ""}</span></div>`).join("");   // no Comment on the cards: you comment while listening, in the player (GL#51, Steve 2026-12-30 05:41)
     // the song is the focus; the band's words for the moment and the full show line stay in the tooltip
     reel.querySelectorAll(".clip").forEach((el, i) => { const c = clips[i];
       el.querySelector(".t").textContent = c.kind === "banter" ? c.text : c.song || c.text;   // banter: the words are the point
